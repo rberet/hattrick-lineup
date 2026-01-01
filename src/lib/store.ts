@@ -1,0 +1,203 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { Player, Lineup, LineupPlayer, TacticType } from '@/types/hattrick';
+import { v4 as uuidv4 } from 'uuid';
+
+interface AppState {
+  players: Player[];
+  lineups: Lineup[];
+  currentLineupId: string | null;
+  teamName: string;
+  
+  // Player actions
+  setPlayers: (players: Player[]) => void;
+  addPlayer: (player: Player) => void;
+  updatePlayer: (id: string, updates: Partial<Player>) => void;
+  removePlayer: (id: string) => void;
+  clearPlayers: () => void;
+  
+  // Lineup actions
+  createLineup: (name: string, formation: string) => string;
+  updateLineup: (id: string, updates: Partial<Lineup>) => void;
+  deleteLineup: (id: string) => void;
+  setCurrentLineup: (id: string | null) => void;
+  
+  // Lineup player actions
+  setLineupPlayer: (lineupId: string, lineupPlayer: LineupPlayer) => void;
+  setLineupPlayers: (lineupId: string, lineupPlayers: LineupPlayer[]) => void;
+  removeLineupPlayer: (lineupId: string, position: string) => void;
+  clearLineupPlayers: (lineupId: string) => void;
+  setLineupTactic: (lineupId: string, tactic: TacticType) => void;
+  setLineupCaptain: (lineupId: string, playerId: string | undefined) => void;
+  setLineupSetPiecesTaker: (lineupId: string, playerId: string | undefined) => void;
+  
+  // Team actions
+  setTeamName: (name: string) => void;
+  
+  // Import/Export
+  importData: (data: { players?: Player[]; lineups?: Lineup[]; teamName?: string }) => void;
+  exportData: () => { players: Player[]; lineups: Lineup[]; teamName: string };
+}
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => ({
+      players: [],
+      lineups: [],
+      currentLineupId: null,
+      teamName: 'My Team',
+      
+      // Player actions
+      setPlayers: (players) => set({ players }),
+      
+      addPlayer: (player) => set((state) => ({
+        players: [...state.players, player],
+      })),
+      
+      updatePlayer: (id, updates) => set((state) => ({
+        players: state.players.map((p) => (p.id === id ? { ...p, ...updates } : p)),
+      })),
+      
+      removePlayer: (id) => set((state) => ({
+        players: state.players.filter((p) => p.id !== id),
+        lineups: state.lineups.map((lineup) => ({
+          ...lineup,
+          players: lineup.players.filter((lp) => lp.playerId !== id),
+          captain: lineup.captain === id ? undefined : lineup.captain,
+          setPiecesTaker: lineup.setPiecesTaker === id ? undefined : lineup.setPiecesTaker,
+          penalties: lineup.penalties === id ? undefined : lineup.penalties,
+        })),
+      })),
+      
+      clearPlayers: () => set({ players: [] }),
+      
+      // Lineup actions
+      createLineup: (name, formation) => {
+        const id = uuidv4();
+        const lineup: Lineup = {
+          id,
+          name,
+          formation,
+          players: [],
+          tacticType: 'normal',
+          tacticSkill: 0,
+          createdAt: new Date(),
+        };
+        set((state) => ({
+          lineups: [...state.lineups, lineup],
+          currentLineupId: id,
+        }));
+        return id;
+      },
+      
+      updateLineup: (id, updates) => set((state) => ({
+        lineups: state.lineups.map((l) => (l.id === id ? { ...l, ...updates } : l)),
+      })),
+      
+      deleteLineup: (id) => set((state) => ({
+        lineups: state.lineups.filter((l) => l.id !== id),
+        currentLineupId: state.currentLineupId === id ? null : state.currentLineupId,
+      })),
+      
+      setCurrentLineup: (id) => set({ currentLineupId: id }),
+      
+      // Lineup player actions
+      setLineupPlayer: (lineupId, lineupPlayer) => set((state) => ({
+        lineups: state.lineups.map((lineup) => {
+          if (lineup.id !== lineupId) return lineup;
+          
+          // Remove player from any other position first
+          const filteredPlayers = lineup.players.filter(
+            (lp) => lp.position !== lineupPlayer.position && lp.playerId !== lineupPlayer.playerId
+          );
+          
+          return {
+            ...lineup,
+            players: [...filteredPlayers, lineupPlayer],
+          };
+        }),
+      })),
+      
+      setLineupPlayers: (lineupId, lineupPlayers) => set((state) => ({
+        lineups: state.lineups.map((lineup) => {
+          if (lineup.id !== lineupId) return lineup;
+          return {
+            ...lineup,
+            players: lineupPlayers,
+          };
+        }),
+      })),
+      
+      removeLineupPlayer: (lineupId, position) => set((state) => ({
+        lineups: state.lineups.map((lineup) => {
+          if (lineup.id !== lineupId) return lineup;
+          return {
+            ...lineup,
+            players: lineup.players.filter((lp) => lp.position !== position),
+          };
+        }),
+      })),
+      
+      clearLineupPlayers: (lineupId) => set((state) => ({
+        lineups: state.lineups.map((lineup) => {
+          if (lineup.id !== lineupId) return lineup;
+          return {
+            ...lineup,
+            players: [],
+            captain: undefined,
+            setPiecesTaker: undefined,
+            penalties: undefined,
+          };
+        }),
+      })),
+      
+      setLineupTactic: (lineupId, tactic) => set((state) => ({
+        lineups: state.lineups.map((lineup) => {
+          if (lineup.id !== lineupId) return lineup;
+          return { ...lineup, tacticType: tactic };
+        }),
+      })),
+      
+      setLineupCaptain: (lineupId, playerId) => set((state) => ({
+        lineups: state.lineups.map((lineup) => {
+          if (lineup.id !== lineupId) return lineup;
+          return { ...lineup, captain: playerId };
+        }),
+      })),
+      
+      setLineupSetPiecesTaker: (lineupId, playerId) => set((state) => ({
+        lineups: state.lineups.map((lineup) => {
+          if (lineup.id !== lineupId) return lineup;
+          return { ...lineup, setPiecesTaker: playerId };
+        }),
+      })),
+      
+      // Team actions
+      setTeamName: (name) => set({ teamName: name }),
+      
+      // Import/Export
+      importData: (data) => set((state) => ({
+        players: data.players || state.players,
+        lineups: data.lineups || state.lineups,
+        teamName: data.teamName || state.teamName,
+      })),
+      
+      exportData: () => {
+        const state = get();
+        return {
+          players: state.players,
+          lineups: state.lineups,
+          teamName: state.teamName,
+        };
+      },
+    }),
+    {
+      name: 'hattrick-lineup-storage',
+      partialize: (state) => ({
+        players: state.players,
+        lineups: state.lineups,
+        teamName: state.teamName,
+      }),
+    }
+  )
+);
