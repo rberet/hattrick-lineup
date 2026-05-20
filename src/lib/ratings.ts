@@ -1,4 +1,5 @@
 import { Player, Position, PlayerOrder, LineupPlayer, TeamRatings } from '@/types/hattrick';
+import { getValidOrdersForPosition } from '@/lib/formations';
 
 // Contribution weights for each position/order combination
 // Based on Hattrick's match engine calculations
@@ -411,39 +412,22 @@ export function optimizeLineup(
     positionPriority(a.position) - positionPriority(b.position)
   );
 
-  // Valid orders for generic positions
-  const orders: PlayerOrder[] = ['normal', 'offensive', 'defensive', 'towardsMiddle', 'towardsWing'];
-
   for (const slot of sortedSlots) {
     let bestPlayer: Player | null = null;
     let bestScore = -1;
     let bestOrder: PlayerOrder = 'normal';
 
+    // Get valid orders for this position from the centralized definition
+    const validOrders = getValidOrdersForPosition(slot.position) as PlayerOrder[];
+
     for (const player of availablePlayers) {
       if (assignedPlayerIds.has(player.id)) continue;
 
-      // Check all valid orders for this position
-      for (const order of orders) {
-        // Optimization: Skip invalid orders for certain positions to save compute
-        // e.g. Keeper only has 'normal'
-        if (slot.position === 'keeper' && order !== 'normal') continue;
-        
-        // Basic order validity check based on matrix existence or imported key existence
-        // For calculated ratings, if matrix entry is missing it returns 0s, resulting in low score.
-        // For imported ratings, getImportedRatingKey returns null if invalid.
-        
+      for (const order of validOrders) {
         // If using imported ratings, strictly check if key exists
         if (player.positionRatings) {
            const key = getImportedRatingKey(slot.position, order);
            if (!key || player.positionRatings[key] === undefined) continue;
-        } else {
-           // For calculated, check if the matrix has this order defined
-           // We can optimistically check; if it returns 0 contribution, score is low.
-           // However, let's roughly filter to standard Hattrick orders
-           if (slot.position.includes('CentralDefender') && ['towardsMiddle', 'defensive'].includes(order)) continue; // No Def/TM for CD usually (except new HT changes? sticking to standard)
-           if (slot.position.includes('Back') && ['towardsWing'].includes(order)) continue;
-           if (slot.position.includes('Winger') && ['towardsWing'].includes(order)) continue; // Winger has TM, Off, Def, Normal
-           if (slot.position.includes('Forward') && ['offensive', 'towardsMiddle'].includes(order)) continue; // FW has Def, TW, Normal
         }
 
         const score = getPlayerSuitabilityScore(player, slot.position, order);
@@ -467,3 +451,103 @@ export function optimizeLineup(
 
   return result;
 }
+
+// Reserve position categories matching Hattrick's reserve slots
+export type ReserveCategory = 'goalkeeper' | 'defender' | 'wingback' | 'midfielder' | 'forward' | 'winger' | 'extra';
+
+export interface ReserveSlot {
+  category: ReserveCategory;
+  player?: Player;
+  rating?: number;
+}
+
+// Get the primary position type for scoring reserve suitability
+const RESERVE_CATEGORY_POSITIONS: Record<ReserveCategory, Position> = {
+  goalkeeper: 'keeper',
+  defender: 'centralDefender',
+  wingback: 'rightBack',
+  midfielder: 'innerMidfield',
+  forward: 'centralForward',
+  winger: 'rightWinger',
+  extra: 'innerMidfield', // Extra can be any position
+};
+
+// Get best player for a reserve category from available players
+export function getBestPlayerForReserve(
+  availablePlayers: Player[],
+  category: ReserveCategory,
+  excludeIds: Set<string> = new Set()
+): { player: Player | undefined; rating: number } {
+  const position = RESERVE_CATEGORY_POSITIONS[category];
+  let bestPlayer: Player | undefined;
+  let bestRating = -1;
+
+  for (const player of availablePlayers) {
+    if (excludeIds.has(player.id)) continue;
+    if (player.injuryLevel > 0 || player.cards >= 2) continue;
+
+    const rating = getPlayerSuitabilityScore(player, position, 'normal');
+    if (rating > bestRating) {
+      bestRating = rating;
+      bestPlayer = player;
+    }
+  }
+
+  return { player: bestPlayer, rating: bestRating };
+}
+
+// Get best players for all reserve slots (2 slots per category)
+export function getBestReserves(
+  allPlayers: Player[],
+  lineupPlayerIds: Set<string>,
+  slotsPerCategory: number = 2
+): Record<ReserveCategory, ReserveSlot[]> {
+  const categories: ReserveCategory[] = ['goalkeeper', 'defender', 'wingback', 'midfielder', 'forward', 'winger', 'extra'];
+  const result: Record<ReserveCategory, ReserveSlot[]> = {
+    goalkeeper: [],
+    defender: [],
+    wingback: [],
+    midfielder: [],
+    forward: [],
+    winger: [],
+    extra: [],
+  };
+
+  // Get available players (not in lineup)
+  const availablePlayers = allPlayers.filter(
+    (p) => !lineupPlayerIds.has(p.id) && p.injuryLevel <= 0 && p.cards < 2
+  );
+
+  const assignedToReserve = new Set<string>();
+
+  // First pass: assign best player to each category
+  for (const category of categories) {
+    for (let slot = 0; slot < slotsPerCategory; slot++) {
+      const { player, rating } = getBestPlayerForReserve(
+        availablePlayers,
+        category,
+        assignedToReserve
+      );
+
+      if (player) {
+        result[category].push({ category, player, rating });
+        assignedToReserve.add(player.id);
+      } else {
+        result[category].push({ category });
+      }
+    }
+  }
+
+  return result;
+}
+
+// Get category label for display
+export const RESERVE_CATEGORY_LABELS: Record<ReserveCategory, string> = {
+  goalkeeper: 'Goalkeeper',
+  defender: 'Defender',
+  wingback: 'Wing Back',
+  midfielder: 'Midfielder',
+  forward: 'Forward',
+  winger: 'Winger',
+  extra: 'Extra',
+};

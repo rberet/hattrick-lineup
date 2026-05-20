@@ -185,3 +185,24 @@ export const ORDER_LABELS: Record<string, string> = {
   towardsMiddle: 'Towards Middle',
   towardsWing: 'Towards Wing',
 };
+
+// Valid orders per position type in Hattrick
+export function getValidOrdersForPosition(position: Position): string[] {
+  if (position === 'keeper') return ['normal'];
+  if (position === 'rightBack' || position === 'leftBack') {
+    return ['normal', 'offensive', 'defensive', 'towardsMiddle'];
+  }
+  if (position === 'rightCentralDefender' || position === 'centralDefender' || position === 'leftCentralDefender') {
+    return ['normal', 'offensive', 'towardsWing'];
+  }
+  if (position === 'rightWinger' || position === 'leftWinger') {
+    return ['normal', 'offensive', 'defensive', 'towardsMiddle'];
+  }
+  if (position === 'rightInnerMidfield' || position === 'innerMidfield' || position === 'leftInnerMidfield') {
+    return ['normal', 'offensive', 'defensive', 'towardsWing'];
+  }
+  if (position === 'rightForward' || position === 'centralForward' || position === 'leftForward') {
+    return ['normal', 'defensive', 'towardsWing'];
+  }
+  return ['normal'];
+}

@@ -19,10 +19,24 @@ import {
 } from '@/components/ui/tooltip';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Player, Position, PlayerOrder } from '@/types/hattrick';
-import { FORMATIONS, getFormationById, POSITION_LABELS, ORDER_LABELS } from '@/lib/formations';
+import { FORMATIONS, getFormationById, POSITION_LABELS, ORDER_LABELS, getValidOrdersForPosition } from '@/lib/formations';
 import { useAppStore } from '@/lib/store';
 import { calculateTeamRatings, getRatingColor, optimizeLineup, calculatePlayerRating } from '@/lib/ratings';
-import { User, X, RotateCcw, Shield, Swords, Target, Sparkles, Shirt, Plus } from 'lucide-react';
+import { User, X, RotateCcw, Shield, Swords, Target, Sparkles, Shirt, Plus, ClipboardCopy, Check, LayoutGrid, List } from 'lucide-react';
+import { BasicLineupView } from '@/components/BasicLineupView';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { generateLineupBBCode, copyToClipboard, CopyLineupOptions, HATTRICK_POSITION_NAMES } from '@/lib/bbcode';
+import { MatchInfo } from '@/types/hattrick';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface LineupBuilderProps {
@@ -30,9 +44,24 @@ interface LineupBuilderProps {
 }
 
 export function LineupBuilder({ lineupId }: LineupBuilderProps) {
-  const { players, lineups, setLineupPlayer, setLineupPlayers, removeLineupPlayer, updateLineup, clearLineupPlayers } = useAppStore();
+  const { players, lineups, teamName, setLineupPlayer, setLineupPlayers, removeLineupPlayer, updateLineup, clearLineupPlayers } = useAppStore();
   const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
   const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
+  const [copyDialogOpen, setCopyDialogOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [matchInfo, setMatchInfo] = useState<MatchInfo>({
+    homeTeam: '',
+    awayTeam: teamName || 'My Team',
+    matchDate: new Date().toLocaleDateString('en-GB'),
+    matchTime: '20:00',
+    matchId: '',
+  });
+  const [copyOptions, setCopyOptions] = useState<CopyLineupOptions>({
+    includeMatchHeader: true,
+    includeReserves: true,
+    includeCaptainAndSetPieces: true,
+  });
+  const [viewMode, setViewMode] = useState<'field' | 'basic'>('field');
 
   const lineup = lineups.find((l) => l.id === lineupId);
   const formation = lineup ? getFormationById(lineup.formation) : null;
@@ -97,6 +126,20 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
     setDraggedPlayerId(null);
   };
 
+  const handleCopyLineup = async () => {
+    if (!lineup) return;
+    
+    const options: CopyLineupOptions = {
+      ...copyOptions,
+      matchInfo: copyOptions.includeMatchHeader ? matchInfo : undefined,
+    };
+    
+    const bbcode = generateLineupBBCode(players, lineup, options);
+    await copyToClipboard(bbcode);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   const getPlayerAtPosition = (position: Position): Player | undefined => {
     const lineupPlayer = lineup.players.find((lp) => lp.position === position);
     if (!lineupPlayer) return undefined;
@@ -157,12 +200,172 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
               <Sparkles className="w-4 h-4 mr-2" />
               Auto-Optimize
             </Button>
+            <Dialog open={copyDialogOpen} onOpenChange={setCopyDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="hover:bg-green-50 hover:text-green-700 hover:border-green-300"
+                >
+                  <ClipboardCopy className="w-4 h-4 mr-2" />
+                  Copy BBCode
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Copy Lineup as BBCode</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 pt-2">
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="includeMatch"
+                        checked={copyOptions.includeMatchHeader}
+                        onCheckedChange={(checked) =>
+                          setCopyOptions((prev) => ({ ...prev, includeMatchHeader: !!checked }))
+                        }
+                      />
+                      <Label htmlFor="includeMatch" className="text-sm font-medium cursor-pointer">
+                        Include match header
+                      </Label>
+                    </div>
+                    
+                    {copyOptions.includeMatchHeader && (
+                      <div className="ml-6 space-y-3 p-3 bg-muted/50 rounded-lg border">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1.5">
+                            <Label htmlFor="homeTeam" className="text-xs">Home Team</Label>
+                            <Input
+                              id="homeTeam"
+                              value={matchInfo.homeTeam}
+                              onChange={(e) => setMatchInfo((prev) => ({ ...prev, homeTeam: e.target.value }))}
+                              placeholder="Opponent"
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="awayTeam" className="text-xs">Away Team</Label>
+                            <Input
+                              id="awayTeam"
+                              value={matchInfo.awayTeam}
+                              onChange={(e) => setMatchInfo((prev) => ({ ...prev, awayTeam: e.target.value }))}
+                              placeholder="Your Team"
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1.5">
+                            <Label htmlFor="matchDate" className="text-xs">Date</Label>
+                            <Input
+                              id="matchDate"
+                              value={matchInfo.matchDate}
+                              onChange={(e) => setMatchInfo((prev) => ({ ...prev, matchDate: e.target.value }))}
+                              placeholder="DD.MM.YYYY"
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="matchTime" className="text-xs">Time</Label>
+                            <Input
+                              id="matchTime"
+                              value={matchInfo.matchTime}
+                              onChange={(e) => setMatchInfo((prev) => ({ ...prev, matchTime: e.target.value }))}
+                              placeholder="HH:MM"
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="matchId" className="text-xs">Match ID (optional)</Label>
+                          <Input
+                            id="matchId"
+                            value={matchInfo.matchId}
+                            onChange={(e) => setMatchInfo((prev) => ({ ...prev, matchId: e.target.value }))}
+                            placeholder="e.g., 760914664"
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="includeReserves"
+                        checked={copyOptions.includeReserves}
+                        onCheckedChange={(checked) =>
+                          setCopyOptions((prev) => ({ ...prev, includeReserves: !!checked }))
+                        }
+                      />
+                      <Label htmlFor="includeReserves" className="text-sm font-medium cursor-pointer">
+                        Include reserves
+                      </Label>
+                    </div>
+
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="includeCaptain"
+                        checked={copyOptions.includeCaptainAndSetPieces}
+                        onCheckedChange={(checked) =>
+                          setCopyOptions((prev) => ({ ...prev, includeCaptainAndSetPieces: !!checked }))
+                        }
+                      />
+                      <Label htmlFor="includeCaptain" className="text-sm font-medium cursor-pointer">
+                        Include captain & set pieces
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+                <DialogFooter className="mt-4">
+                  <Button
+                    onClick={handleCopyLineup}
+                    className={copied ? 'bg-green-600 hover:bg-green-600' : ''}
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-4 h-4 mr-2" />
+                        Copied!
+                      </>
+                    ) : (
+                      <>
+                        <ClipboardCopy className="w-4 h-4 mr-2" />
+                        Copy to Clipboard
+                      </>
+                    )}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
-          <Badge variant="outline" className="bg-background">
-            {lineup.players.length}/11 Players
-          </Badge>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center border rounded-md">
+              <Button
+                variant={viewMode === 'field' ? 'secondary' : 'ghost'}
+                size="sm"
+                className="h-8 px-2 rounded-r-none"
+                onClick={() => setViewMode('field')}
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </Button>
+              <Button
+                variant={viewMode === 'basic' ? 'secondary' : 'ghost'}
+                size="sm"
+                className="h-8 px-2 rounded-l-none"
+                onClick={() => setViewMode('basic')}
+              >
+                <List className="w-4 h-4" />
+              </Button>
+            </div>
+            <Badge variant="outline" className="bg-background">
+              {lineup.players.length}/11 Players
+            </Badge>
+          </div>
         </div>
 
+        {viewMode === 'basic' ? (
+          <BasicLineupView lineupId={lineupId} />
+        ) : (
+          <>
         {/* Football Field */}
         <div className="relative aspect-3/4 bg-green-600 rounded-2xl overflow-hidden border-8 border-white/20 shadow-2xl">
           {/* Field Pattern/Grass */}
@@ -358,6 +561,8 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
             </Card>
           </motion.div>
         )}
+          </>
+        )}
       </div>
 
       {/* Player Selection Panel */}
@@ -488,9 +693,9 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {Object.entries(ORDER_LABELS).map(([key, label]) => (
+                              {getValidOrdersForPosition(lp.position).map((key) => (
                                 <SelectItem key={key} value={key} className="text-xs">
-                                  {label}
+                                  {ORDER_LABELS[key]}
                                 </SelectItem>
                               ))}
                             </SelectContent>

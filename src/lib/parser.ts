@@ -98,7 +98,7 @@ export function parseHattrickXML(xmlString: string): Player[] {
       ScorerSkill: getNumber('ScorerSkill'),
       SetPiecesSkill: getNumber('SetPiecesSkill'),
       Specialty: getNumber('Specialty'),
-      InjuryLevel: getNumber('InjuryLevel') - 1, // -1 means healthy
+      InjuryLevel: getNumber('InjuryLevel'),
       Cards: getNumber('Cards'),
       TransferListed: getBool('TransferListed'),
       NationalTeamID: getNumber('NationalTeamID') || undefined,
@@ -205,7 +205,7 @@ function parsePlayerObject(obj: unknown): Player {
       setPieces: getNumber(['SetPiecesSkill', 'setPiecesSkill', 'setPieces', 'set_pieces'], 0),
     },
     specialty: SPECIALTY_MAP[specialtyValue] || 'none',
-    injuryLevel: getNumber(['InjuryLevel', 'injuryLevel', 'injury'], 0) - 1,
+    injuryLevel: getNumber(['InjuryLevel', 'injuryLevel', 'injury'], -1),
     cards: getNumber(['Cards', 'cards'], 0),
     transferListed: getBool(['TransferListed', 'transferListed', 'transfer_listed']),
     nationalTeamId: getNumber(['NationalTeamID', 'nationalTeamId'], 0) || undefined,
@@ -265,6 +265,7 @@ const CSV_COLUMN_MAPPINGS: Record<string, string> = {
   'warnings': 'cards',
   'warning status': 'cards',
   'transfer listed': 'transferListed',
+  'positioned': 'positioned',
   
   // Personality
   'agreeability': 'agreeability',
@@ -374,7 +375,10 @@ export function parseHattrickCSV(csvString: string): Player[] {
     });
 
     // Only create player if we have an ID or name
+    // Skip non-players (coach/staff have Positioned = -1)
     if (playerData.playerId || playerData.name) {
+      const positioned = parseInt(playerData.positioned || '100', 10);
+      if (positioned === -1) continue; // Skip coach/staff entries
       players.push(createPlayerFromCSVData(playerData, i));
     }
   }
@@ -423,7 +427,7 @@ function createPlayerFromCSVData(data: Record<string, string>, rowIndex: number)
 
   // Parse mother club bonus (could be "1", "true", "Da", etc.)
   const mcbRaw = (data.motherClubBonus || '').toLowerCase();
-  const motherClubBonus = mcbRaw === '1' || mcbRaw === 'true' || mcbRaw === 'da' || mcbRaw === 'yes';
+  const motherClubBonus = mcbRaw === '1' || mcbRaw === 'true' || mcbRaw === 'da' || mcbRaw === 'yes' || mcbRaw === '♥';
 
   // Parse transfer listed
   const tlRaw = (data.transferListed || '').toLowerCase();
@@ -499,7 +503,7 @@ function createPlayerFromCSVData(data: Record<string, string>, rowIndex: number)
       setPieces: parseInt(data.setPieces || '0', 10),
     },
     specialty,
-    injuryLevel: isNaN(injuryLevel) ? -1 : injuryLevel - 1,
+    injuryLevel: isNaN(injuryLevel) ? -1 : injuryLevel,
     cards,
     transferListed,
     agreeability,

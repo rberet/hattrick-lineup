@@ -74,7 +74,7 @@ export interface Player {
   motherClubBonus: boolean;
   skills: PlayerSkills;
   specialty: Specialty;
-  injuryLevel: number; // -1 = healthy, 0+ = weeks injured
+  injuryLevel: number; // -1 = healthy, 0 = bruised (playable), >0 = weeks injured (unavailable)
   cards: number; // 0 = none, 1 = yellow, 2 = suspended
   transferListed: boolean;
   nationalTeamId?: number;
@@ -116,6 +116,16 @@ export interface LineupPlayer {
   order: PlayerOrder;
 }
 
+export interface MatchInfo {
+  homeTeam: string;
+  awayTeam: string;
+  matchDate: string;
+  matchTime: string;
+  matchId?: string;
+}
+
+export type PlayStyle = 'defensive' | 'neutral' | 'offensive';
+
 export interface Lineup {
   id: string;
   name: string;
@@ -126,6 +136,8 @@ export interface Lineup {
   penalties?: string;
   tacticType: TacticType;
   tacticSkill: number;
+  playStyle?: PlayStyle;
+  matchInfo?: MatchInfo;
   createdAt: Date;
 }
 

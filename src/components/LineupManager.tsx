@@ -57,10 +57,17 @@ export function LineupManager() {
     if (!lineup) return;
     
     const newId = createLineup(`${lineup.name} (Copy)`, lineup.formation);
-    const newLineup = lineups.find((l) => l.id === newId);
-    if (newLineup) {
-      updateLineup(newId, { players: [...lineup.players] });
-    }
+    // updateLineup works even though lineups state hasn't re-rendered yet,
+    // because zustand's set() applies immediately to the store
+    updateLineup(newId, {
+      players: [...lineup.players],
+      captain: lineup.captain,
+      setPiecesTaker: lineup.setPiecesTaker,
+      penalties: lineup.penalties,
+      tacticType: lineup.tacticType,
+      tacticSkill: lineup.tacticSkill,
+      playStyle: lineup.playStyle,
+    });
   };
 
   const handleRename = (id: string) => {
@@ -243,12 +250,10 @@ export function LineupManager() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="grid grid-cols-1 xl:grid-cols-4 gap-6"
+            className="space-y-6"
           >
-            <div className="xl:col-span-3">
-              <LineupBuilder lineupId={currentLineup.id} />
-            </div>
-            <div className="space-y-6">
+            <LineupBuilder lineupId={currentLineup.id} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <TeamRatingsCard lineupId={currentLineup.id} />
               <MatchPredictor lineupId={currentLineup.id} />
             </div>

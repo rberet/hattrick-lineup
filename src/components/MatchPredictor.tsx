@@ -65,9 +65,12 @@ function calculateMatchPrediction(
 
   // Win probability calculation using Poisson-like approximation
   const goalDiff = expectedHomeGoals - expectedAwayGoals;
-  const homeWinProb = 1 / (1 + Math.exp(-goalDiff * 0.8));
+  const rawHomeWinProb = 1 / (1 + Math.exp(-goalDiff * 0.8));
   const drawProb = Math.max(0, 0.25 - Math.abs(goalDiff) * 0.05);
-  const awayWinProb = 1 - homeWinProb - drawProb;
+  // Distribute remaining probability proportionally between home/away win
+  const remaining = 1 - drawProb;
+  const homeWinProb = rawHomeWinProb * remaining;
+  const awayWinProb = (1 - rawHomeWinProb) * remaining;
 
   return {
     homeRatings: adjustedHomeRatings,
