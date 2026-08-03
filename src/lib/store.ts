@@ -39,6 +39,31 @@ interface AppState {
   exportData: () => { players: Player[]; lineups: Lineup[]; teamName: string };
 }
 
+function pruneLineupReferences(lineups: Lineup[], players: Player[]): Lineup[] {
+  const playerIds = new Set(players.map((player) => player.id));
+
+  return lineups.map((lineup) => {
+    const lineupPlayers = lineup.players.filter((lineupPlayer) =>
+      playerIds.has(lineupPlayer.playerId)
+    );
+    const lineupPlayerIds = new Set(lineupPlayers.map((lineupPlayer) => lineupPlayer.playerId));
+
+    return {
+      ...lineup,
+      players: lineupPlayers,
+      captain: lineup.captain && lineupPlayerIds.has(lineup.captain) ? lineup.captain : undefined,
+      setPiecesTaker:
+        lineup.setPiecesTaker && lineupPlayerIds.has(lineup.setPiecesTaker)
+          ? lineup.setPiecesTaker
+          : undefined,
+      penalties:
+        lineup.penalties && lineupPlayerIds.has(lineup.penalties)
+          ? lineup.penalties
+          : undefined,
+    };
+  });
+}
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
@@ -48,7 +73,12 @@ export const useAppStore = create<AppState>()(
       teamName: 'My Team',
       
       // Player actions
-      setPlayers: (players) => set({ players }),
+      setPlayers: (players) => set((state) => {
+        return {
+          players,
+          lineups: pruneLineupReferences(state.lineups, players),
+        };
+      }),
       
       addPlayer: (player) => set((state) => ({
         players: [...state.players, player],
@@ -69,7 +99,16 @@ export const useAppStore = create<AppState>()(
         })),
       })),
       
-      clearPlayers: () => set({ players: [] }),
+      clearPlayers: () => set((state) => ({
+        players: [],
+        lineups: state.lineups.map((lineup) => ({
+          ...lineup,
+          players: [],
+          captain: undefined,
+          setPiecesTaker: undefined,
+          penalties: undefined,
+        })),
+      })),
       
       // Lineup actions
       createLineup: (name, formation) => {
@@ -176,11 +215,16 @@ export const useAppStore = create<AppState>()(
       setTeamName: (name) => set({ teamName: name }),
       
       // Import/Export
-      importData: (data) => set((state) => ({
-        players: data.players || state.players,
-        lineups: data.lineups || state.lineups,
-        teamName: data.teamName || state.teamName,
-      })),
+      importData: (data) => set((state) => {
+        const players = data.players ?? state.players;
+        const lineups = data.lineups ?? state.lineups;
+
+        return {
+          players,
+          lineups: pruneLineupReferences(lineups, players),
+          teamName: data.teamName ?? state.teamName,
+        };
+      }),
       
       exportData: () => {
         const state = get();

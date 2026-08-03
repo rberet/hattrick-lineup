@@ -9,21 +9,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { Player, Position, PlayerOrder, Lineup, TacticType, PlayStyle } from '@/types/hattrick';
-import { POSITION_LABELS, ORDER_LABELS, getFormationById, getValidOrdersForPosition } from '@/lib/formations';
+import { Player, Position, PlayerOrder, Lineup } from '@/types/hattrick';
+import { getFormationById, getValidOrdersForPosition } from '@/lib/formations';
 import { 
   getBestReserves, 
-  ReserveCategory, 
-  RESERVE_CATEGORY_LABELS,
-  calculatePlayerRating 
+  ReserveCategory,
 } from '@/lib/ratings';
 import { useAppStore } from '@/lib/store';
-import { User } from 'lucide-react';
 
 interface BasicLineupViewProps {
   lineupId: string;
-  onPlayerSelect?: (position: Position) => void;
 }
 
 // Position definitions matching Hattrick's layout order (Croatian labels)
@@ -64,7 +59,7 @@ const ORDER_LABELS_HR: Record<PlayerOrder, string> = {
   towardsWing: 'Prema krilu',
 };
 
-export function BasicLineupView({ lineupId, onPlayerSelect }: BasicLineupViewProps) {
+export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
   const { players, lineups, setLineupPlayer, updateLineup } = useAppStore();
 
   const lineup = lineups.find((l) => l.id === lineupId);

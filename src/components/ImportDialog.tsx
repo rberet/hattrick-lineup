@@ -16,9 +16,45 @@ import { Upload, FileText, Download, AlertCircle, CheckCircle, Code, Database } 
 import { parseHattrickData, generateSamplePlayers } from '@/lib/parser';
 import { useAppStore } from '@/lib/store';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Lineup } from '@/types/hattrick';
 
 interface ImportDialogProps {
   trigger?: React.ReactNode;
+}
+
+function parseApplicationBackup(text: string): { lineups: Lineup[]; teamName?: string } | null {
+  try {
+    const value: unknown = JSON.parse(text);
+    if (typeof value !== 'object' || value === null) return null;
+
+    const backup = value as Record<string, unknown>;
+    if (!Array.isArray(backup.players) || !Array.isArray(backup.lineups)) return null;
+
+    const lineups = backup.lineups
+      .filter((lineup): lineup is Record<string, unknown> =>
+        typeof lineup === 'object' &&
+        lineup !== null &&
+        typeof (lineup as Record<string, unknown>).id === 'string' &&
+        typeof (lineup as Record<string, unknown>).name === 'string' &&
+        typeof (lineup as Record<string, unknown>).formation === 'string' &&
+        Array.isArray((lineup as Record<string, unknown>).players)
+      )
+      .map((lineup) => ({
+        ...lineup,
+        createdAt: new Date(
+          typeof lineup.createdAt === 'string' || typeof lineup.createdAt === 'number'
+            ? lineup.createdAt
+            : Date.now()
+        ),
+      })) as unknown as Lineup[];
+
+    return {
+      lineups,
+      teamName: typeof backup.teamName === 'string' ? backup.teamName : undefined,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function ImportDialog({ trigger }: ImportDialogProps) {
@@ -27,7 +63,28 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
   const [success, setSuccess] = useState<string | null>(null);
   const [textData, setTextData] = useState('');
   const [isDragging, setIsDragging] = useState(false);
-  const { setPlayers, players } = useAppStore();
+  const { setPlayers, importData, players } = useAppStore();
+
+  const importText = (text: string): string => {
+    const parsedPlayers = parseHattrickData(text);
+
+    if (parsedPlayers.length === 0) {
+      throw new Error('No players found in the data');
+    }
+
+    const backup = parseApplicationBackup(text);
+    if (backup) {
+      importData({
+        players: parsedPlayers,
+        lineups: backup.lineups,
+        teamName: backup.teamName,
+      });
+      return `Successfully restored ${parsedPlayers.length} players and ${backup.lineups.length} lineups`;
+    }
+
+    setPlayers(parsedPlayers);
+    return `Successfully imported ${parsedPlayers.length} players`;
+  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -41,15 +98,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
 
     try {
       const text = await file.text();
-      const parsedPlayers = parseHattrickData(text);
-      
-      if (parsedPlayers.length === 0) {
-        setError('No players found in the file');
-        return;
-      }
-
-      setPlayers(parsedPlayers);
-      setSuccess(`Successfully imported ${parsedPlayers.length} players`);
+      setSuccess(importText(text));
       setTimeout(() => setOpen(false), 1500);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to parse file');
@@ -85,15 +134,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
     }
 
     try {
-      const parsedPlayers = parseHattrickData(textData);
-      
-      if (parsedPlayers.length === 0) {
-        setError('No players found in the data');
-        return;
-      }
-
-      setPlayers(parsedPlayers);
-      setSuccess(`Successfully imported ${parsedPlayers.length} players`);
+      setSuccess(importText(textData));
       setTextData('');
       setTimeout(() => setOpen(false), 1500);
     } catch (err) {

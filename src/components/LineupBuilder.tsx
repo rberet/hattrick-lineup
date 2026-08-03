@@ -21,8 +21,17 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Player, Position, PlayerOrder } from '@/types/hattrick';
 import { FORMATIONS, getFormationById, POSITION_LABELS, ORDER_LABELS, getValidOrdersForPosition } from '@/lib/formations';
 import { useAppStore } from '@/lib/store';
-import { calculateTeamRatings, getRatingColor, optimizeLineup, calculatePlayerRating } from '@/lib/ratings';
-import { User, X, RotateCcw, Shield, Swords, Target, Sparkles, Shirt, Plus, ClipboardCopy, Check, LayoutGrid, List } from 'lucide-react';
+import {
+  calculateTeamRatings,
+  getRatingColor,
+  optimizeLineup,
+  calculatePlayerRating,
+  getPlayerSuitabilityBreakdown,
+  getBestOrderForPosition,
+  rankFormationsForPlayers,
+  RatingContext,
+} from '@/lib/ratings';
+import { User, X, RotateCcw, Shield, Swords, Target, Sparkles, Shirt, Plus, ClipboardCopy, Check, LayoutGrid, List, Trophy } from 'lucide-react';
 import { BasicLineupView } from '@/components/BasicLineupView';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,7 +44,7 @@ import {
   DialogTrigger,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { generateLineupBBCode, copyToClipboard, CopyLineupOptions, HATTRICK_POSITION_NAMES } from '@/lib/bbcode';
+import { generateLineupBBCode, copyToClipboard, CopyLineupOptions } from '@/lib/bbcode';
 import { MatchInfo } from '@/types/hattrick';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -62,6 +71,11 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
     includeCaptainAndSetPieces: true,
   });
   const [viewMode, setViewMode] = useState<'field' | 'basic'>('field');
+  const [formationRecommendation, setFormationRecommendation] = useState<{
+    name: string;
+    averageScore: number;
+    filledSlots: number;
+  } | null>(null);
 
   const lineup = lineups.find((l) => l.id === lineupId);
   const formation = lineup ? getFormationById(lineup.formation) : null;
@@ -77,6 +91,27 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
     if (!lineup) return null;
     return calculateTeamRatings(players, lineup.players);
   }, [players, lineup]);
+
+  const rankedPlayersForSelectedPosition = useMemo(() => {
+    if (!lineup || !selectedPosition) return [];
+
+    const ratingContext: RatingContext = {
+      tacticType: lineup.tacticType,
+      playStyle: lineup.playStyle,
+    };
+
+    return availablePlayers
+      .map((player) => ({
+        player,
+        recommendation: getBestOrderForPosition(player, selectedPosition, ratingContext),
+      }))
+      .sort(
+        (a, b) =>
+          b.recommendation.score - a.recommendation.score ||
+          b.player.tsi - a.player.tsi ||
+          a.player.lastName.localeCompare(b.player.lastName)
+      );
+  }, [availablePlayers, lineup, selectedPosition]);
 
   if (!lineup || !formation) {
     return (
@@ -102,9 +137,72 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
   };
 
   const handleAutoOptimize = () => {
-    if (!formation) return;
-    const optimized = optimizeLineup(players, formation.slots);
+    if (!formation || !lineup) return;
+    const optimized = optimizeLineup(players, formation.slots, {
+      tacticType: lineup.tacticType,
+      playStyle: lineup.playStyle,
+    });
     setLineupPlayers(lineupId, optimized);
+    setFormationRecommendation(null);
+  };
+
+  const handleBestFormation = () => {
+    if (!lineup) return;
+
+    const [best] = rankFormationsForPlayers(players, FORMATIONS, {
+      tacticType: lineup.tacticType,
+      playStyle: lineup.playStyle,
+    });
+    if (!best || best.filledSlots === 0) return;
+
+    const selectedPlayerIds = new Set(best.lineup.map((lineupPlayer) => lineupPlayer.playerId));
+    updateLineup(lineupId, {
+      formation: best.formation.id,
+      players: best.lineup,
+      captain:
+        lineup.captain && selectedPlayerIds.has(lineup.captain) ? lineup.captain : undefined,
+      setPiecesTaker:
+        lineup.setPiecesTaker && selectedPlayerIds.has(lineup.setPiecesTaker)
+          ? lineup.setPiecesTaker
+          : undefined,
+      penalties:
+        lineup.penalties && selectedPlayerIds.has(lineup.penalties)
+          ? lineup.penalties
+          : undefined,
+    });
+    setSelectedPosition(null);
+    setFormationRecommendation({
+      name: best.formation.name,
+      averageScore: best.averageScore,
+      filledSlots: best.filledSlots,
+    });
+  };
+
+  const handleFormationChange = (formationId: string) => {
+    const nextFormation = getFormationById(formationId);
+    if (!nextFormation) return;
+
+    const validPositions = new Set(nextFormation.slots.map((slot) => slot.position));
+    const nextPlayers = lineup.players.filter((lineupPlayer) =>
+      validPositions.has(lineupPlayer.position)
+    );
+    const nextPlayerIds = new Set(nextPlayers.map((lineupPlayer) => lineupPlayer.playerId));
+
+    updateLineup(lineupId, {
+      formation: formationId,
+      players: nextPlayers,
+      captain: lineup.captain && nextPlayerIds.has(lineup.captain) ? lineup.captain : undefined,
+      setPiecesTaker:
+        lineup.setPiecesTaker && nextPlayerIds.has(lineup.setPiecesTaker)
+          ? lineup.setPiecesTaker
+          : undefined,
+      penalties:
+        lineup.penalties && nextPlayerIds.has(lineup.penalties)
+          ? lineup.penalties
+          : undefined,
+    });
+    setSelectedPosition(null);
+    setFormationRecommendation(null);
   };
 
   const handleDragStart = (playerId: string) => {
@@ -117,11 +215,15 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
 
   const handleDrop = (position: Position) => {
     if (!draggedPlayerId) return;
+    const player = players.find((candidate) => candidate.id === draggedPlayerId);
+    if (!player) return;
+    const context = { tacticType: lineup.tacticType, playStyle: lineup.playStyle };
+    const { order } = getBestOrderForPosition(player, position, context);
     
     setLineupPlayer(lineupId, {
       playerId: draggedPlayerId,
       position,
-      order: 'normal',
+      order,
     });
     setDraggedPlayerId(null);
   };
@@ -165,11 +267,11 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Formation Selector & Field */}
       <div className="lg:col-span-2 space-y-4">
-        <div className="flex items-center justify-between bg-card p-3 rounded-xl border shadow-sm">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-3 bg-card p-3 rounded-xl border shadow-sm xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
             <Select
               value={lineup.formation}
-              onValueChange={(value) => updateLineup(lineupId, { formation: value })}
+              onValueChange={handleFormationChange}
             >
               <SelectTrigger className="w-32 bg-background">
                 <SelectValue />
@@ -200,6 +302,24 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
               <Sparkles className="w-4 h-4 mr-2" />
               Auto-Optimize
             </Button>
+            <TooltipProvider>
+              <Tooltip delayDuration={250}>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="default"
+                    size="sm"
+                    onClick={handleBestFormation}
+                    disabled={!players.some((player) => player.injuryLevel <= 0 && player.cards < 2)}
+                  >
+                    <Trophy className="w-4 h-4 mr-2" />
+                    Best formation
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-72">
+                  Compares every formation using the available players in your library, current tactic, and play style.
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
             <Dialog open={copyDialogOpen} onOpenChange={setCopyDialogOpen}>
               <DialogTrigger asChild>
                 <Button
@@ -337,7 +457,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
               </DialogContent>
             </Dialog>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2 xl:justify-end">
             <div className="flex items-center border rounded-md">
               <Button
                 variant={viewMode === 'field' ? 'secondary' : 'ghost'}
@@ -361,6 +481,23 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
             </Badge>
           </div>
         </div>
+
+        {formationRecommendation && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm"
+          >
+            <Trophy className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>
+              Best fit: <strong>{formationRecommendation.name}</strong>
+            </span>
+            <span className="text-muted-foreground">
+              {formationRecommendation.filledSlots}/11 positions filled - average fit{' '}
+              {formationRecommendation.averageScore.toFixed(1)}
+            </span>
+          </div>
+        )}
 
         {viewMode === 'basic' ? (
           <BasicLineupView lineupId={lineupId} />
@@ -435,7 +572,10 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                           <>
                             <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 bg-linear-to-b from-blue-500 to-blue-700 rounded-full border border-white flex items-center justify-center shadow-sm">
                                <span className="text-[10px] font-bold text-white">
-                                 {calculatePlayerRating(player, slot.position, order).toFixed(1)}
+                                 {calculatePlayerRating(player, slot.position, order, {
+                                   tacticType: lineup.tacticType,
+                                   playStyle: lineup.playStyle,
+                                 }).toFixed(1)}
                                </span>
                             </div>
                             
@@ -495,6 +635,17 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                             {player.specialty !== 'none' && <Badge variant="secondary" className="mr-1 text-[10px] h-4 px-1">{player.specialty}</Badge>}
                             TSI: {player.tsi.toLocaleString()}
                           </p>
+                          {(() => {
+                            const breakdown = getPlayerSuitabilityBreakdown(player, slot.position, order, {
+                              tacticType: lineup.tacticType,
+                              playStyle: lineup.playStyle,
+                            });
+                            return (
+                              <p className="text-xs text-muted-foreground">
+                                Base {breakdown.baseRating.toFixed(1)} + tactic {breakdown.tacticBonus.toFixed(1)} + style {breakdown.playStyleBonus.toFixed(1)}
+                              </p>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>
@@ -588,16 +739,17 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                 <CardContent className="p-0 flex-1 min-h-0">
                   <ScrollArea className="h-150 lg:h-[calc(100vh-300px)]">
                     <div className="p-4 space-y-2">
-                      {availablePlayers.length === 0 ? (
+                      {rankedPlayersForSelectedPosition.length === 0 ? (
                         <p className="text-sm text-muted-foreground text-center py-8">
                           No available players fit for this position
                         </p>
                       ) : (
-                        availablePlayers.map((player) => (
+                        rankedPlayersForSelectedPosition.map(({ player, recommendation }, index) => (
                           <PlayerSelectItem
                             key={player.id}
                             player={player}
-                            position={selectedPosition}
+                            recommendation={recommendation}
+                            rank={index + 1}
                             onSelect={handlePlayerSelect}
                           />
                         ))
@@ -715,30 +867,40 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
 
 function PlayerSelectItem({
   player,
+  recommendation,
+  rank,
   onSelect,
 }: {
   player: Player;
-  position: Position;
+  recommendation: ReturnType<typeof getBestOrderForPosition>;
+  rank: number;
   onSelect: (player: Player, order: PlayerOrder) => void;
 }) {
+  const { order, score } = recommendation;
 
   return (
     <motion.div 
       initial={{ opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
       className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:bg-accent hover:border-primary/30 transition-all cursor-pointer group"
-      onClick={() => onSelect(player, 'normal')}
+      onClick={() => onSelect(player, order)}
     >
-      <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center border group-hover:border-primary group-hover:bg-primary/10 transition-colors">
+      <div className="relative w-10 h-10 shrink-0 rounded-full bg-muted flex items-center justify-center border group-hover:border-primary group-hover:bg-primary/10 transition-colors">
         <User className="w-5 h-5 text-muted-foreground group-hover:text-primary" />
+        <span className="absolute -top-1.5 -left-1.5 min-w-5 h-5 px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center border-2 border-card">
+          {rank}
+        </span>
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold truncate">
           {player.firstName} {player.lastName}
         </p>
-        <div className="flex gap-2 text-xs text-muted-foreground">
+        <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
           <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-normal">
             Form: {player.form}
+          </Badge>
+          <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-semibold">
+            {score.toFixed(1)} · {ORDER_LABELS[order]}
           </Badge>
           {player.specialty !== 'none' && (
             <Badge variant="outline" className="h-5 px-1.5 text-[10px] font-normal">

@@ -147,6 +147,10 @@ function parsePlayerObject(obj: unknown): Player {
   }
   
   const data = obj as Record<string, unknown>;
+  const nestedSkills =
+    typeof data.skills === 'object' && data.skills !== null
+      ? data.skills as Record<string, unknown>
+      : {};
   
   // Helper to get value with multiple possible keys
   const getValue = (keys: string[], defaultValue: unknown = ''): unknown => {
@@ -177,8 +181,49 @@ function parsePlayerObject(obj: unknown): Player {
     if (typeof value === 'number') return value === 1;
     return defaultValue;
   };
+
+  const getOptionalNumber = (keys: string[]): number | undefined => {
+    const value = getValue(keys, undefined);
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value === 'string' && value.trim()) {
+      const parsed = Number.parseFloat(value.replace(',', '.'));
+      return Number.isNaN(parsed) ? undefined : parsed;
+    }
+    return undefined;
+  };
+
+  const getSkill = (keys: string[], nestedKey: string): number => {
+    let directValue: unknown;
+    for (const key of keys) {
+      if (key in data && data[key] !== undefined) {
+        directValue = data[key];
+        break;
+      }
+    }
+    const value = directValue === undefined ? nestedSkills[nestedKey] : directValue;
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value === 'string') {
+      const parsed = Number.parseInt(value, 10);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+    return 0;
+  };
   
-  const specialtyValue = getNumber(['Specialty', 'specialty'], 0);
+  const specialtyRaw = getValue(['Specialty', 'specialty'], 0);
+  const specialty = typeof specialtyRaw === 'string'
+    ? SPECIALTY_MAPPINGS[specialtyRaw.toLowerCase()] || 'none'
+    : SPECIALTY_MAP[typeof specialtyRaw === 'number' ? specialtyRaw : 0] || 'none';
+
+  const rawPositionRatings = data.positionRatings;
+  const positionRatings =
+    typeof rawPositionRatings === 'object' && rawPositionRatings !== null
+      ? Object.fromEntries(
+          Object.entries(rawPositionRatings).filter(
+            (entry): entry is [string, number] =>
+              typeof entry[1] === 'number' && Number.isFinite(entry[1])
+          )
+        )
+      : undefined;
   
   return {
     id: getString(['PlayerID', 'playerId', 'id'], uuidv4()),
@@ -195,20 +240,31 @@ function parsePlayerObject(obj: unknown): Player {
     loyalty: getNumber(['Loyalty', 'loyalty'], 0),
     motherClubBonus: getBool(['MotherClubBonus', 'motherClubBonus', 'mother_club_bonus']),
     skills: {
-      stamina: getNumber(['StaminaSkill', 'staminaSkill', 'stamina'], 0),
-      keeper: getNumber(['KeeperSkill', 'keeperSkill', 'keeper'], 0),
-      defending: getNumber(['DefenderSkill', 'defenderSkill', 'defending', 'defence'], 0),
-      playmaking: getNumber(['PlaymakerSkill', 'playmakerSkill', 'playmaking'], 0),
-      winger: getNumber(['WingerSkill', 'wingerSkill', 'winger'], 0),
-      passing: getNumber(['PassingSkill', 'passingSkill', 'passing'], 0),
-      scoring: getNumber(['ScorerSkill', 'scorerSkill', 'scoring'], 0),
-      setPieces: getNumber(['SetPiecesSkill', 'setPiecesSkill', 'setPieces', 'set_pieces'], 0),
+      stamina: getSkill(['StaminaSkill', 'staminaSkill', 'stamina'], 'stamina'),
+      keeper: getSkill(['KeeperSkill', 'keeperSkill', 'keeper'], 'keeper'),
+      defending: getSkill(['DefenderSkill', 'defenderSkill', 'defending', 'defence'], 'defending'),
+      playmaking: getSkill(['PlaymakerSkill', 'playmakerSkill', 'playmaking'], 'playmaking'),
+      winger: getSkill(['WingerSkill', 'wingerSkill', 'winger'], 'winger'),
+      passing: getSkill(['PassingSkill', 'passingSkill', 'passing'], 'passing'),
+      scoring: getSkill(['ScorerSkill', 'scorerSkill', 'scoring'], 'scoring'),
+      setPieces: getSkill(['SetPiecesSkill', 'setPiecesSkill', 'setPieces', 'set_pieces'], 'setPieces'),
     },
-    specialty: SPECIALTY_MAP[specialtyValue] || 'none',
+    specialty,
     injuryLevel: getNumber(['InjuryLevel', 'injuryLevel', 'injury'], -1),
     cards: getNumber(['Cards', 'cards'], 0),
     transferListed: getBool(['TransferListed', 'transferListed', 'transfer_listed']),
     nationalTeamId: getNumber(['NationalTeamID', 'nationalTeamId'], 0) || undefined,
+    nationality: getString(['Nationality', 'nationality']) || undefined,
+    shirtNumber: getOptionalNumber(['ShirtNumber', 'shirtNumber']),
+    coach: getString(['Coach', 'coach']) || undefined,
+    isCoach: getBool(['IsCoach', 'isCoach']),
+    weeksInClub: getOptionalNumber(['WeeksInClub', 'weeksInClub']),
+    lastMatchDate: getString(['LastMatchDate', 'lastMatchDate']) || undefined,
+    lastMatchRating: getOptionalNumber(['LastMatchRating', 'lastMatchRating']),
+    lastMatchPosition: getString(['LastMatchPosition', 'lastMatchPosition']) || undefined,
+    category: getString(['Category', 'category']) || undefined,
+    positionRatings:
+      positionRatings && Object.keys(positionRatings).length > 0 ? positionRatings : undefined,
   };
 }
 
@@ -266,6 +322,14 @@ const CSV_COLUMN_MAPPINGS: Record<string, string> = {
   'warning status': 'cards',
   'transfer listed': 'transferListed',
   'positioned': 'positioned',
+  'nationality': 'nationality',
+  'shirt number': 'shirtNumber',
+  'coach': 'coach',
+  'weeks in club': 'weeksInClub',
+  'last match date': 'lastMatchDate',
+  'last match rating': 'lastMatchRating',
+  'last match position': 'lastMatchPosition',
+  'category': 'category',
   
   // Personality
   'agreeability': 'agreeability',
@@ -294,8 +358,11 @@ const CSV_COLUMN_MAPPINGS: Record<string, string> = {
   'fw tw': 'rating_FW TW',
 
   // Bosnian/Croatian/Serbian
+  'državljanstvo': 'nationality',
+  'broj dresa': 'shirtNumber',
   'id igrača': 'playerId',
   'ime': 'name',
+  'trener': 'coach',
   'godina': 'age',
   'dana': 'ageDays',
   'plata': 'salary',
@@ -318,6 +385,10 @@ const CSV_COLUMN_MAPPINGS: Record<string, string> = {
   'upozorenja': 'cards',
   'na transfer listi': 'transferListed',
   'sedmica u klubu': 'weeksInClub',
+  'datum posljednje utakmice': 'lastMatchDate',
+  'ocjena sa posljednje utakmice': 'lastMatchRating',
+  'pozicija na posljednjoj utakmici': 'lastMatchPosition',
+  'kategorija': 'category',
 };
 
 // Specialty mappings (multi-language)
@@ -326,6 +397,7 @@ const SPECIALTY_MAPPINGS: Record<string, Specialty> = {
   'none': 'none',
   'technical': 'technical',
   'tehnički': 'technical',
+  'tehničar': 'technical',
   'quick': 'quick',
   'brz': 'quick',
   'powerful': 'powerful',
@@ -334,6 +406,7 @@ const SPECIALTY_MAPPINGS: Record<string, Specialty> = {
   'nepredvidiv': 'unpredictable',
   'head': 'head',
   'glava': 'head',
+  'glavonja': 'head',
   'regainer': 'regainer',
   'support': 'support',
 };
@@ -396,7 +469,12 @@ function parseCSVLine(line: string): string[] {
     const char = line[i];
     
     if (char === '"') {
-      inQuotes = !inQuotes;
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
     } else if (char === ',' && !inQuotes) {
       result.push(current);
       current = '';
@@ -411,6 +489,23 @@ function parseCSVLine(line: string): string[] {
 
 // Create a Player from CSV data
 function createPlayerFromCSVData(data: Record<string, string>, rowIndex: number): Player {
+  const getInteger = (key: string, defaultValue = 0): number => {
+    const parsed = Number.parseInt(data[key] || '', 10);
+    return Number.isNaN(parsed) ? defaultValue : parsed;
+  };
+
+  const getDecimal = (key: string): number | undefined => {
+    const normalized = (data[key] || '').trim().replace(',', '.');
+    if (!normalized) return undefined;
+    const parsed = Number.parseFloat(normalized);
+    return Number.isNaN(parsed) ? undefined : parsed;
+  };
+
+  const getBoolean = (key: string): boolean => {
+    const value = (data[key] || '').trim().toLowerCase();
+    return ['1', 'true', 'da', 'yes', 'x', '✓'].includes(value);
+  };
+
   // Parse name - might be single field or first/last
   let firstName = data.firstName || '';
   let lastName = data.lastName || '';
@@ -450,7 +545,7 @@ function createPlayerFromCSVData(data: Record<string, string>, rowIndex: number)
   }
 
   // Parse cards/warnings
-  const cards = parseInt(data.cards || '0', 10) || 0;
+  const cards = getInteger('cards');
 
   // Parse personality
   const agreeability = data.agreeability || '';
@@ -483,29 +578,38 @@ function createPlayerFromCSVData(data: Record<string, string>, rowIndex: number)
     id: data.playerId || `csv-${rowIndex}`,
     firstName,
     lastName,
-    age: parseInt(data.age || '17', 10),
-    ageDays: parseInt(data.ageDays || '0', 10),
-    tsi: parseInt(data.tsi || '0', 10),
-    salary: parseInt(data.salary || '0', 10),
-    form: parseInt(data.form || '5', 10),
-    experience: parseInt(data.experience || '0', 10),
-    leadership: parseInt(data.leadership || '0', 10),
-    loyalty: parseInt(data.loyalty || '0', 10),
+    age: getInteger('age', 17),
+    ageDays: getInteger('ageDays'),
+    tsi: getInteger('tsi'),
+    salary: getInteger('salary'),
+    form: getInteger('form', 5),
+    experience: getInteger('experience'),
+    leadership: getInteger('leadership'),
+    loyalty: getInteger('loyalty'),
     motherClubBonus,
     skills: {
-      stamina: parseInt(data.stamina || '0', 10),
-      keeper: parseInt(data.keeper || '0', 10),
-      defending: parseInt(data.defending || '0', 10),
-      playmaking: parseInt(data.playmaking || '0', 10),
-      winger: parseInt(data.winger || '0', 10),
-      passing: parseInt(data.passing || '0', 10),
-      scoring: parseInt(data.scoring || '0', 10),
-      setPieces: parseInt(data.setPieces || '0', 10),
+      stamina: getInteger('stamina'),
+      keeper: getInteger('keeper'),
+      defending: getInteger('defending'),
+      playmaking: getInteger('playmaking'),
+      winger: getInteger('winger'),
+      passing: getInteger('passing'),
+      scoring: getInteger('scoring'),
+      setPieces: getInteger('setPieces'),
     },
     specialty,
     injuryLevel: isNaN(injuryLevel) ? -1 : injuryLevel,
     cards,
     transferListed,
+    nationality: data.nationality || undefined,
+    shirtNumber: getDecimal('shirtNumber'),
+    coach: data.coach || undefined,
+    isCoach: getBoolean('coach'),
+    weeksInClub: getDecimal('weeksInClub'),
+    lastMatchDate: data.lastMatchDate || undefined,
+    lastMatchRating: getDecimal('lastMatchRating'),
+    lastMatchPosition: data.lastMatchPosition || undefined,
+    category: data.category || undefined,
     agreeability,
     aggressiveness,
     honesty,

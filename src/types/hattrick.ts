@@ -79,6 +79,15 @@ export interface Player {
   transferListed: boolean;
   nationalTeamId?: number;
   // Extended attributes from CSV import
+  nationality?: string;
+  shirtNumber?: number;
+  coach?: string;
+  isCoach?: boolean;
+  weeksInClub?: number;
+  lastMatchDate?: string;
+  lastMatchRating?: number;
+  lastMatchPosition?: string;
+  category?: string;
   agreeability?: string;
   aggressiveness?: string;
   honesty?: string;

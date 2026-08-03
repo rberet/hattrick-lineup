@@ -6,6 +6,7 @@ A powerful lineup builder and match predictor for the Hattrick online football m
 
 - **Player Data Import**: Import your Hattrick players via CHPP XML or JSON format
 - **Interactive Lineup Builder**: Drag-and-drop players onto a visual football field
+- **Tactic-Aware Auto-Optimize**: Globally assigns players and individual orders for the selected formation, tactic, and play style
 - **Multiple Formations**: Support for 3-5-2, 3-4-3, 4-4-2, 4-3-3, 4-5-1, 5-4-1, 5-3-2, 2-5-3
 - **Player Orders**: Set player behaviors (Normal, Offensive, Defensive, Towards Middle/Wing)
 - **Team Ratings**: Real-time calculation of midfield, defense, and attack ratings
@@ -58,6 +59,10 @@ Paste JSON data with player information. Example format:
 ### Option 3: Sample Data
 Load sample players to test the application features.
 
+### Localized CSV exports
+
+The CSV importer supports the Bosnian/Croatian/Serbian player export columns, including nationality, shirt number, coach status, specialty, availability, all skills, weeks in club, last-match information, and category. Last-match ratings are stored as historical information and are not treated as universal position ratings.
+
 ## Tech Stack
 
 - **Framework**: Next.js 16 with App Router
@@ -69,11 +74,13 @@ Load sample players to test the application features.
 
 ## Rating Calculations
 
-The app uses Hattrick's match engine formulas to calculate:
+The app uses a Hattrick-inspired approximation to calculate:
 - Position contributions to team ratings
 - Effective skill levels based on form and stamina
 - Loyalty and mother club bonuses
 - Match predictions based on rating comparisons
+
+Auto-Optimize uses the same score shown on each field position. The score combines position-specific primary and secondary skills with form, stamina, loyalty, mother-club bonus, selected tactic, play style, specialty, and experience where relevant. The assignment is solved globally so one early position cannot consume a player needed for a better overall lineup.
 
 ## License
 

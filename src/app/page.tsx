@@ -4,9 +4,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { ImportDialog } from '@/components/ImportDialog';
 import { PlayerList } from '@/components/PlayerList';
+import { WorstPlayers } from '@/components/WorstPlayers';
 import { LineupManager } from '@/components/LineupManager';
 import { useAppStore } from '@/lib/store';
-import { Users, Layout, Trophy, Download, Github } from 'lucide-react';
+import { Users, Layout, Trophy, Download, GitFork, UserMinus } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function Home() {
@@ -58,8 +59,13 @@ export default function Home() {
                 Export
               </Button>
               <Button variant="ghost" size="icon" asChild className="rounded-full">
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer">
-                  <Github className="w-5 h-5" />
+                <a
+                  href="https://github.com/rberet/hattrick-lineup"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open the Hattrick Lineup repository on GitHub"
+                >
+                  <GitFork className="w-5 h-5" />
                 </a>
               </Button>
             </motion.div>
@@ -71,7 +77,7 @@ export default function Home() {
       <main className="flex-1 container mx-auto px-4 py-8">
         <Tabs defaultValue="lineup" className="space-y-8">
           <div className="flex justify-center">
-            <TabsList className="grid w-full max-w-md grid-cols-2 p-1 bg-muted/50 backdrop-blur-sm rounded-full">
+            <TabsList className="grid w-full max-w-2xl grid-cols-3 p-1 bg-muted/50 backdrop-blur-sm rounded-full">
               <TabsTrigger value="lineup" className="rounded-full data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all duration-300">
                 <Layout className="w-4 h-4 mr-2" />
                 Lineup Builder
@@ -79,6 +85,11 @@ export default function Home() {
               <TabsTrigger value="players" className="rounded-full data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all duration-300">
                 <Users className="w-4 h-4 mr-2" />
                 Players ({players.length})
+              </TabsTrigger>
+              <TabsTrigger value="worst" className="rounded-full data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all duration-300">
+                <UserMinus className="w-4 h-4 mr-2" />
+                <span className="sm:hidden">Najgori</span>
+                <span className="hidden sm:inline">Najgori igrači</span>
               </TabsTrigger>
             </TabsList>
           </div>
@@ -90,6 +101,16 @@ export default function Home() {
           >
             <TabsContent value="lineup" className="space-y-6 m-0 focus-visible:outline-none">
               <LineupManager />
+            </TabsContent>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <TabsContent value="worst" className="space-y-6 m-0 focus-visible:outline-none">
+              <WorstPlayers />
             </TabsContent>
           </motion.div>
 
