@@ -23,6 +23,49 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Hattrick Lineup Assistant",
   description: "Build optimal lineups for your Hattrick team with player data import and team rating calculations",
+  keywords: [
+    "hattrick",
+    "lineup builder",
+    "team manager",
+    "football",
+    "soccer simulator",
+    "tactics",
+    "hattrick assistant"
+  ],
+  authors: [{ name: "Hattrick Lineup Assistant" }],
+  openGraph: {
+    title: "Hattrick Lineup Assistant",
+    description: "Build optimal lineups for your Hattrick team with player data import and team rating calculations",
+    url: "https://hattrick-lineup.vercel.app",
+    siteName: "Hattrick Lineup Assistant",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Hattrick Lineup Assistant preview",
+      }
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hattrick Lineup Assistant",
+    description: "Build optimal lineups for your Hattrick team with player data import and team rating calculations",
+    images: ["/og-image.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  }
 };
 
 export default function RootLayout({
