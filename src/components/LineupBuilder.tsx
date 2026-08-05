@@ -21,9 +21,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Player, Position, PlayerOrder } from '@/types/hattrick';
 import { FORMATIONS, getFormationById, POSITION_LABELS, ORDER_LABELS, getValidOrdersForPosition } from '@/lib/formations';
 import { useAppStore } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
 import {
   calculateTeamRatings,
-  getRatingColor,
   optimizeLineup,
   calculatePlayerRating,
   getPlayerSuitabilityBreakdown,
@@ -31,7 +31,7 @@ import {
   rankFormationsForPlayers,
   RatingContext,
 } from '@/lib/ratings';
-import { User, X, RotateCcw, Shield, Swords, Target, Sparkles, Shirt, Plus, ClipboardCopy, Check, LayoutGrid, List, Trophy } from 'lucide-react';
+import { User, X, RotateCcw, Shield, Swords, Target, Sparkles, Shirt, Plus, ClipboardCopy, Check, LayoutGrid, List, Trophy, Sliders } from 'lucide-react';
 import { BasicLineupView } from '@/components/BasicLineupView';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -54,6 +54,7 @@ interface LineupBuilderProps {
 
 export function LineupBuilder({ lineupId }: LineupBuilderProps) {
   const { players, lineups, teamName, setLineupPlayer, setLineupPlayers, removeLineupPlayer, updateLineup, clearLineupPlayers } = useAppStore();
+  const t = useI18n();
   const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
   const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
   const [copyDialogOpen, setCopyDialogOpen] = useState(false);
@@ -116,7 +117,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
   if (!lineup || !formation) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        Select or create a lineup to start building
+        {t.selectLineupToStart}
       </div>
     );
   }
@@ -267,13 +268,13 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Formation Selector & Field */}
       <div className="lg:col-span-2 space-y-4">
-        <div className="flex flex-col gap-3 bg-card p-3 rounded-xl border shadow-sm xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-2.5 bg-card p-3 rounded-xl border shadow-xs">
           <div className="flex flex-wrap items-center gap-2">
             <Select
               value={lineup.formation}
               onValueChange={handleFormationChange}
             >
-              <SelectTrigger className="w-32 bg-background">
+              <SelectTrigger className="w-28 sm:w-32 bg-background h-9 text-xs sm:text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -288,19 +289,19 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
               variant="outline"
               size="sm"
               onClick={() => clearLineupPlayers(lineupId)}
-              className="hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+              className="h-9 px-2.5 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 text-xs sm:text-sm"
             >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Clear
+              <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+              {t.clear}
             </Button>
             <Button
               variant="secondary"
               size="sm"
               onClick={handleAutoOptimize}
-              className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 shadow-none"
+              className="h-9 px-2.5 bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 shadow-none text-xs sm:text-sm"
             >
-              <Sparkles className="w-4 h-4 mr-2" />
-              Auto-Optimize
+              <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+              {t.autoOptimize}
             </Button>
             <TooltipProvider>
               <Tooltip delayDuration={250}>
@@ -310,30 +311,34 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                     size="sm"
                     onClick={handleBestFormation}
                     disabled={!players.some((player) => player.injuryLevel <= 0 && player.cards < 2)}
+                    className="h-9 px-2.5 text-xs sm:text-sm"
                   >
-                    <Trophy className="w-4 h-4 mr-2" />
-                    Best formation
+                    <Trophy className="w-3.5 h-3.5 mr-1.5" />
+                    {t.bestFormation}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="max-w-72">
-                  Compares every formation using the available players in your library, current tactic, and play style.
+                  {t.bestFormationTooltip}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
+          </div>
+
+          <div className="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/40">
             <Dialog open={copyDialogOpen} onOpenChange={setCopyDialogOpen}>
               <DialogTrigger asChild>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="hover:bg-green-50 hover:text-green-700 hover:border-green-300"
+                  className="h-9 px-2.5 hover:bg-green-50 hover:text-green-700 hover:border-green-300 text-xs sm:text-sm"
                 >
-                  <ClipboardCopy className="w-4 h-4 mr-2" />
-                  Copy BBCode
+                  <ClipboardCopy className="w-3.5 h-3.5 mr-1.5" />
+                  {t.copyBbcode}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Copy Lineup as BBCode</DialogTitle>
+                  <DialogTitle>{t.copyLineupAsBbcode}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 pt-2">
                   <div className="space-y-3">
@@ -346,7 +351,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                         }
                       />
                       <Label htmlFor="includeMatch" className="text-sm font-medium cursor-pointer">
-                        Include match header
+                        {t.includeMatchHeader}
                       </Label>
                     </div>
                     
@@ -354,29 +359,29 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                       <div className="ml-6 space-y-3 p-3 bg-muted/50 rounded-lg border">
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-1.5">
-                            <Label htmlFor="homeTeam" className="text-xs">Home Team</Label>
+                            <Label htmlFor="homeTeam" className="text-xs">{t.homeTeam}</Label>
                             <Input
                               id="homeTeam"
                               value={matchInfo.homeTeam}
                               onChange={(e) => setMatchInfo((prev) => ({ ...prev, homeTeam: e.target.value }))}
-                              placeholder="Opponent"
+                              placeholder={t.opponentPlaceholder}
                               className="h-8 text-sm"
                             />
                           </div>
                           <div className="space-y-1.5">
-                            <Label htmlFor="awayTeam" className="text-xs">Away Team</Label>
+                            <Label htmlFor="awayTeam" className="text-xs">{t.awayTeam}</Label>
                             <Input
                               id="awayTeam"
                               value={matchInfo.awayTeam}
                               onChange={(e) => setMatchInfo((prev) => ({ ...prev, awayTeam: e.target.value }))}
-                              placeholder="Your Team"
+                              placeholder={t.yourTeamPlaceholder}
                               className="h-8 text-sm"
                             />
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-1.5">
-                            <Label htmlFor="matchDate" className="text-xs">Date</Label>
+                            <Label htmlFor="matchDate" className="text-xs">{t.date}</Label>
                             <Input
                               id="matchDate"
                               value={matchInfo.matchDate}
@@ -386,7 +391,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                             />
                           </div>
                           <div className="space-y-1.5">
-                            <Label htmlFor="matchTime" className="text-xs">Time</Label>
+                            <Label htmlFor="matchTime" className="text-xs">{t.time}</Label>
                             <Input
                               id="matchTime"
                               value={matchInfo.matchTime}
@@ -397,7 +402,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                           </div>
                         </div>
                         <div className="space-y-1.5">
-                          <Label htmlFor="matchId" className="text-xs">Match ID (optional)</Label>
+                          <Label htmlFor="matchId" className="text-xs">{t.matchIdOptional}</Label>
                           <Input
                             id="matchId"
                             value={matchInfo.matchId}
@@ -418,7 +423,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                         }
                       />
                       <Label htmlFor="includeReserves" className="text-sm font-medium cursor-pointer">
-                        Include reserves
+                        {t.includeReserves}
                       </Label>
                     </div>
 
@@ -431,7 +436,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                         }
                       />
                       <Label htmlFor="includeCaptain" className="text-sm font-medium cursor-pointer">
-                        Include captain & set pieces
+                        {t.includeCaptainAndSetPieces}
                       </Label>
                     </div>
                   </div>
@@ -444,12 +449,12 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                     {copied ? (
                       <>
                         <Check className="w-4 h-4 mr-2" />
-                        Copied!
+                        {t.copied}
                       </>
                     ) : (
                       <>
                         <ClipboardCopy className="w-4 h-4 mr-2" />
-                        Copy to Clipboard
+                        {t.copyToClipboard}
                       </>
                     )}
                   </Button>
@@ -490,10 +495,10 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
           >
             <Trophy className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <span>
-              Best fit: <strong>{formationRecommendation.name}</strong>
+              {t.bestFit}: <strong>{formationRecommendation.name}</strong>
             </span>
             <span className="text-muted-foreground">
-              {formationRecommendation.filledSlots}/11 positions filled - average fit{' '}
+              {formationRecommendation.filledSlots}/11 {t.positionsFilled} - {t.averageFit}{' '}
               {formationRecommendation.averageScore.toFixed(1)}
             </span>
           </div>
@@ -504,36 +509,36 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
         ) : (
           <>
         {/* Football Field */}
-        <div className="relative aspect-3/4 bg-green-600 rounded-2xl overflow-hidden border-8 border-white/20 shadow-2xl">
-          {/* Field Pattern/Grass */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.1)_1px,transparent_1px)] bg-size-[4rem_4rem] opacity-30" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.2)_100%)]" />
+        <div className="relative aspect-3/4 rounded-3xl overflow-hidden border-4 border-white/20 shadow-2xl pitch-container">
+          {/* Field Pattern/Grass Texture */}
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.06)_1px,transparent_1px)] bg-size-[3rem_3rem] opacity-40 pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,rgba(0,0,0,0.35)_100%)] pointer-events-none" />
           
-          {/* Stripes */}
-          <div className="absolute inset-0 flex flex-col">
-             {Array.from({ length: 12 }).map((_, i) => (
-               <div key={i} className={`flex-1 ${i % 2 === 0 ? 'bg-white/5' : 'bg-transparent'}`} />
+          {/* Grass Alternating Stripes */}
+          <div className="absolute inset-0 flex flex-col pointer-events-none">
+             {Array.from({ length: 10 }).map((_, i) => (
+               <div key={i} className={`flex-1 ${i % 2 === 0 ? 'bg-white/5' : 'bg-black/5'}`} />
              ))}
           </div>
 
-          {/* Field markings */}
-          <div className="absolute inset-0 opacity-80 pointer-events-none">
+          {/* Field Markings */}
+          <div className="absolute inset-0 opacity-85 pointer-events-none">
             {/* Center circle */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 border-2 border-white/70 rounded-full" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-white/70 rounded-full" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 border-2 border-white/80 rounded-full shadow-[0_0_15px_rgba(255,255,255,0.2)]" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-white/90 rounded-full" />
             {/* Center line */}
-            <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-white/70" />
+            <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-white/80" />
             {/* Penalty areas */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 border-2 border-t-0 border-white/70 bg-white/5" />
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-64 h-32 border-2 border-b-0 border-white/70 bg-white/5" />
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-72 h-36 border-2 border-t-0 border-white/80 bg-white/5" />
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-72 h-36 border-2 border-b-0 border-white/80 bg-white/5" />
             {/* Goal areas */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-12 border-2 border-t-0 border-white/70" />
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-32 h-12 border-2 border-b-0 border-white/70" />
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-36 h-14 border-2 border-t-0 border-white/80" />
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-36 h-14 border-2 border-b-0 border-white/80" />
             {/* Corner arcs */}
-            <div className="absolute top-0 left-0 w-8 h-8 border-b-2 border-r-2 border-white/70 rounded-br-full" />
-            <div className="absolute top-0 right-0 w-8 h-8 border-b-2 border-l-2 border-white/70 rounded-bl-full" />
-            <div className="absolute bottom-0 left-0 w-8 h-8 border-t-2 border-r-2 border-white/70 rounded-tr-full" />
-            <div className="absolute bottom-0 right-0 w-8 h-8 border-t-2 border-l-2 border-white/70 rounded-tl-full" />
+            <div className="absolute top-0 left-0 w-8 h-8 border-b-2 border-r-2 border-white/80 rounded-br-full" />
+            <div className="absolute top-0 right-0 w-8 h-8 border-b-2 border-l-2 border-white/80 rounded-bl-full" />
+            <div className="absolute bottom-0 left-0 w-8 h-8 border-t-2 border-r-2 border-white/80 rounded-tr-full" />
+            <div className="absolute bottom-0 right-0 w-8 h-8 border-t-2 border-l-2 border-white/80 rounded-tl-full" />
           </div>
 
           {/* Player positions */}
@@ -544,34 +549,34 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
 
             return (
               <TooltipProvider key={slot.position}>
-                <Tooltip delayDuration={300}>
+                <Tooltip delayDuration={200}>
                   <TooltipTrigger asChild>
                     <motion.div
-                      className={`absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10`}
+                      className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10"
                       style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
                       onClick={() => handlePositionClick(slot.position)}
                       onDragOver={handleDragOver}
                       onDrop={() => handleDrop(slot.position)}
                       animate={{ 
-                        scale: isSelected ? 1.15 : 1,
-                        zIndex: isSelected ? 20 : 10
+                        scale: isSelected ? 1.18 : 1,
+                        zIndex: isSelected ? 30 : 10
                       }}
-                      whileHover={{ scale: 1.1 }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                      whileHover={{ scale: 1.12 }}
+                      transition={{ type: 'spring', stiffness: 320, damping: 22 }}
                     >
                       <div
-                        className={`relative w-16 h-16 rounded-full flex flex-col items-center justify-center transition-all shadow-xl ${
+                        className={`relative w-14 h-14 sm:w-16 sm:h-16 md:w-18 md:h-18 rounded-2xl flex flex-col items-center justify-center transition-all shadow-2xl ${
                           player
-                            ? 'bg-white text-gray-900 border-2 border-white'
+                            ? 'bg-slate-950/90 text-white border-2 border-emerald-400/80 shadow-emerald-950/50'
                             : isSelected
-                            ? 'bg-yellow-400 text-yellow-900 border-2 border-yellow-200'
-                            : 'bg-black/30 text-white/80 border-2 border-white/30 backdrop-blur-sm hover:bg-black/40'
+                            ? 'bg-amber-400 text-slate-950 border-2 border-amber-200 ring-4 ring-amber-400/40'
+                            : 'bg-slate-900/50 text-white/90 border-2 border-white/30 backdrop-blur-md hover:bg-slate-900/70'
                         }`}
                       >
                         {player ? (
                           <>
-                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 bg-linear-to-b from-blue-500 to-blue-700 rounded-full border border-white flex items-center justify-center shadow-sm">
-                               <span className="text-[10px] font-bold text-white">
+                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full border border-white/80 flex items-center justify-center shadow-lg">
+                               <span className="text-[11px] font-semibold text-white tracking-tight">
                                  {calculatePlayerRating(player, slot.position, order, {
                                    tacticType: lineup.tacticType,
                                    playStyle: lineup.playStyle,
@@ -579,21 +584,21 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                                </span>
                             </div>
                             
-                            <Shirt className="w-8 h-8 text-blue-900/80 mb-0.5" strokeWidth={1.5} />
+                            <Shirt className="w-7 h-7 text-emerald-400 mb-0.5 mt-1" strokeWidth={1.75} />
                             
-                            <span className="text-[10px] font-bold truncate max-w-14 px-1 bg-white/90 rounded-sm leading-tight text-center">
-                              {player.lastName.substring(0, 8)}
+                            <span className="text-[10px] font-semibold truncate max-w-15 px-1.5 py-0.5 bg-black/60 rounded-md leading-tight text-center text-emerald-100 border border-emerald-500/20">
+                              {player.lastName.substring(0, 9)}
                             </span>
                             
                             {order !== 'normal' && (
-                              <div className="absolute -bottom-2 right-0 bg-orange-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white shadow-sm">
+                              <div className="absolute -bottom-2 right-0 bg-amber-500 text-slate-950 text-[9px] font-semibold px-1.5 py-0.5 rounded-full border border-white shadow-md">
                                 {order.charAt(0).toUpperCase()}
                               </div>
                             )}
                           </>
                         ) : (
                           <div className="flex flex-col items-center">
-                            <span className="text-xs font-bold opacity-80">{slot.label}</span>
+                            <span className="text-xs font-semibold tracking-wide opacity-90">{slot.label}</span>
                           </div>
                         )}
                         
@@ -601,7 +606,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                         {isSelected && (
                           <motion.div 
                             layoutId="selection-ring"
-                            className="absolute inset-0 rounded-full ring-4 ring-yellow-400/50 ring-offset-2 ring-offset-black/20"
+                            className="absolute -inset-1 rounded-2xl ring-4 ring-amber-400/60 ring-offset-2 ring-offset-black/40"
                             transition={{ duration: 0.2 }}
                           />
                         )}
@@ -611,38 +616,42 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                         <motion.button
                           initial={{ opacity: 0, scale: 0 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          whileHover={{ scale: 1.2 }}
-                          className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white shadow-lg border-2 border-white z-20 cursor-pointer hover:bg-red-600"
+                          whileHover={{ scale: 1.25 }}
+                          className="absolute -top-2.5 -right-2.5 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center text-white shadow-xl border-2 border-white z-30 cursor-pointer hover:bg-red-700 transition-colors"
                           onClick={(e) => {
                             e.stopPropagation();
                             removeLineupPlayer(lineupId, slot.position);
                           }}
                         >
-                          <X className="w-3 h-3" />
+                          <X className="w-3.5 h-3.5" />
                         </motion.button>
                       )}
                     </motion.div>
                   </TooltipTrigger>
-                  <TooltipContent side="top" className="bg-popover/95 backdrop-blur-sm">
+                  <TooltipContent side="top" className="bg-slate-900/95 text-slate-100 border border-slate-700/80 backdrop-blur-md shadow-2xl p-3">
                     <div className="text-sm">
-                      <p className="font-semibold">{POSITION_LABELS[slot.position]}</p>
+                      <p className="font-semibold text-emerald-400">{t.position[slot.position]}</p>
                       {player && (
-                        <div className="flex flex-col gap-1 mt-1">
-                          <p className="text-primary font-bold">
+                        <div className="flex flex-col gap-1 mt-1.5">
+                          <p className="text-white font-semibold text-base">
                             {player.firstName} {player.lastName}
                           </p>
-                          <p className="text-xs text-muted-foreground">
-                            {player.specialty !== 'none' && <Badge variant="secondary" className="mr-1 text-[10px] h-4 px-1">{player.specialty}</Badge>}
-                            TSI: {player.tsi.toLocaleString()}
-                          </p>
+                          <div className="flex items-center gap-2 text-xs text-slate-300">
+                            {player.specialty !== 'none' && (
+                              <Badge variant="secondary" className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 text-[10px] h-4 px-1.5">
+                                {t.specialty[player.specialty]}
+                              </Badge>
+                            )}
+                            <span>TSI: <strong>{player.tsi.toLocaleString()}</strong></span>
+                          </div>
                           {(() => {
                             const breakdown = getPlayerSuitabilityBreakdown(player, slot.position, order, {
                               tacticType: lineup.tacticType,
                               playStyle: lineup.playStyle,
                             });
                             return (
-                              <p className="text-xs text-muted-foreground">
-                                Base {breakdown.baseRating.toFixed(1)} + tactic {breakdown.tacticBonus.toFixed(1)} + style {breakdown.playStyleBonus.toFixed(1)}
+                              <p className="text-xs text-slate-400 mt-0.5">
+                                {t.baseRating}: {breakdown.baseRating.toFixed(1)} | {t.tacticBonus}: +{breakdown.tacticBonus.toFixed(1)} | {t.playStyleBonus}: +{breakdown.playStyleBonus.toFixed(1)}
                               </p>
                             );
                           })()}
@@ -656,6 +665,74 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
           })}
         </div>
 
+        {/* Position Orders / Individual Instructions Card */}
+        {lineup.players.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+          >
+            <Card className="border-border/60 overflow-hidden shadow-xs">
+              <CardHeader className="pb-2.5 pt-3.5 bg-muted/20">
+                <CardTitle className="text-xs sm:text-sm flex items-center justify-between uppercase tracking-wider text-muted-foreground font-semibold">
+                  <span className="flex items-center gap-1.5">
+                    <Sliders className="w-4 h-4 text-primary" />
+                    {t.instructions}
+                  </span>
+                  <Badge variant="outline" className="font-mono text-xs">
+                    {lineup.players.filter((lp) => lp.position !== 'keeper').length} {t.players}
+                  </Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-3 sm:p-4">
+                <ScrollArea className="max-h-56 pr-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    {lineup.players
+                      .filter((lp) => lp.position !== 'keeper')
+                      .map((lp) => {
+                        const player = players.find((p) => p.id === lp.playerId);
+                        if (!player) return null;
+                        
+                        return (
+                          <div
+                            key={lp.position}
+                            className="flex items-center justify-between gap-2 p-2 rounded-xl bg-muted/40 border border-border/50 text-xs sm:text-sm"
+                          >
+                            <div className="truncate min-w-0 pr-1">
+                              <span className="block text-[10px] font-semibold uppercase text-primary truncate">
+                                {t.position[lp.position]}
+                              </span>
+                              <span className="font-semibold text-foreground truncate block">
+                                {player.firstName} {player.lastName}
+                              </span>
+                            </div>
+                            <Select
+                              value={lp.order}
+                              onValueChange={(value: PlayerOrder) =>
+                                handleOrderChange(lp.position, value)
+                              }
+                            >
+                              <SelectTrigger className="w-26 h-7.5 text-xs shrink-0 bg-background">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {getValidOrdersForPosition(lp.position).map((key) => (
+                                  <SelectItem key={key} value={key} className="text-xs">
+                                    {t.order[key as PlayerOrder]}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
         {/* Team Ratings */}
         {teamRatings && (
           <motion.div
@@ -663,50 +740,61 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <Card>
-              <CardHeader className="pb-3 pt-4">
-                <CardTitle className="text-sm flex items-center gap-2 uppercase tracking-wider text-muted-foreground">
-                  <Target className="w-4 h-4" />
-                  Expected Ratings
+            <Card className="border-border/60 overflow-hidden shadow-xs">
+              <CardHeader className="pb-2.5 pt-3.5 bg-muted/20">
+                <CardTitle className="text-xs sm:text-sm flex items-center justify-between uppercase tracking-wider text-muted-foreground font-semibold">
+                  <span className="flex items-center gap-1.5">
+                    <Target className="w-4 h-4 text-primary" />
+                    {t.expectedLineupRatings}
+                  </span>
+                  <Badge variant="outline" className="font-mono text-xs text-primary border-primary/20">
+                    {t.overall}: {((teamRatings.rightDefense + teamRatings.centralDefense + teamRatings.leftDefense + teamRatings.midfield * 3 + teamRatings.rightAttack + teamRatings.centralAttack + teamRatings.leftAttack) / 7).toFixed(1)}
+                  </Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pb-4">
-                <div className="grid grid-cols-7 gap-2 text-center">
-                  <RatingDisplay
-                    label="L.Def"
-                    value={teamRatings.leftDefense}
-                    icon={<Shield className="w-3 h-3" />}
-                  />
-                  <RatingDisplay
-                    label="C.Def"
-                    value={teamRatings.centralDefense}
-                    icon={<Shield className="w-3 h-3" />}
-                  />
-                  <RatingDisplay
-                    label="R.Def"
-                    value={teamRatings.rightDefense}
-                    icon={<Shield className="w-3 h-3" />}
-                  />
-                  <RatingDisplay
-                    label="Mid"
-                    value={teamRatings.midfield}
-                    highlight
-                  />
-                  <RatingDisplay
-                    label="L.Att"
-                    value={teamRatings.leftAttack}
-                    icon={<Swords className="w-3 h-3" />}
-                  />
-                  <RatingDisplay
-                    label="C.Att"
-                    value={teamRatings.centralAttack}
-                    icon={<Swords className="w-3 h-3" />}
-                  />
-                  <RatingDisplay
-                    label="R.Att"
-                    value={teamRatings.rightAttack}
-                    icon={<Swords className="w-3 h-3" />}
-                  />
+              <CardContent className="p-3 sm:p-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {/* Defense Sector */}
+                  <div className="p-2 sm:p-2.5 rounded-xl bg-blue-500/5 border border-blue-500/15 space-y-1.5">
+                    <div className="flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+                      <Shield className="w-3.5 h-3.5" />
+                      <span>{t.defense}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1 text-center">
+                      <RatingDisplay label={t.left} value={teamRatings.leftDefense} color="blue" />
+                      <RatingDisplay label={t.center} value={teamRatings.centralDefense} color="blue" />
+                      <RatingDisplay label={t.right} value={teamRatings.rightDefense} color="blue" />
+                    </div>
+                  </div>
+
+                  {/* Midfield Sector */}
+                  <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20 space-y-1.5 flex flex-col justify-between">
+                    <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>{t.midfield}</span>
+                    </div>
+                    <div className="text-center py-1">
+                      <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        {teamRatings.midfield.toFixed(1)}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
+                        {t.possessionAndControl}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Attack Sector */}
+                  <div className="p-2 sm:p-2.5 rounded-xl bg-rose-500/5 border border-rose-500/15 space-y-1.5">
+                    <div className="flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
+                      <Swords className="w-3.5 h-3.5" />
+                      <span>{t.attack}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1 text-center">
+                      <RatingDisplay label={t.left} value={teamRatings.leftAttack} color="red" />
+                      <RatingDisplay label={t.center} value={teamRatings.centralAttack} color="red" />
+                      <RatingDisplay label={t.right} value={teamRatings.rightAttack} color="red" />
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -730,7 +818,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
               <Card className="border-primary h-full flex flex-col shadow-md overflow-hidden">
                 <CardHeader className="pb-3 border-b bg-muted/30">
                   <CardTitle className="text-sm flex items-center justify-between">
-                    <span>Select for <span className="text-primary">{POSITION_LABELS[selectedPosition]}</span></span>
+                    <span>{t.selectForPosition} <span className="text-primary">{t.position[selectedPosition]}</span></span>
                     <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setSelectedPosition(null)}>
                       <X className="w-3 h-3" />
                     </Button>
@@ -741,7 +829,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                     <div className="p-4 space-y-2">
                       {rankedPlayersForSelectedPosition.length === 0 ? (
                         <p className="text-sm text-muted-foreground text-center py-8">
-                          No available players fit for this position
+                          {t.noPlayersForPosition}
                         </p>
                       ) : (
                         rankedPlayersForSelectedPosition.map(({ player, recommendation }, index) => (
@@ -769,7 +857,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
             >
               <Card className="h-full flex flex-col overflow-hidden">
                 <CardHeader className="pb-3 border-b bg-muted/30">
-                  <CardTitle className="text-sm">Bench / Reserves</CardTitle>
+                  <CardTitle className="text-sm">{t.benchReserves}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-0 flex-1 min-h-0">
                   <ScrollArea className="h-150 lg:h-[calc(100vh-300px)]">
@@ -787,7 +875,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                             <User className="w-4 h-4" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold truncate">
+                            <p className="text-sm font-semibold truncate">
                               {player.firstName} {player.lastName}
                             </p>
                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -802,7 +890,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                   </ScrollArea>
                   <div className="p-3 bg-muted/20 border-t text-center">
                     <p className="text-xs text-muted-foreground">
-                      Drag players to the field or click a position
+                      {t.dragPlayersHint}
                     </p>
                   </div>
                 </CardContent>
@@ -810,56 +898,6 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Position Orders */}
-        {lineup.players.length > 0 && (
-          <Card>
-            <CardHeader className="pb-2 pt-3">
-              <CardTitle className="text-sm">Instructions</CardTitle>
-            </CardHeader>
-            <CardContent className="py-2">
-              <ScrollArea className="h-32 pr-4">
-                <div className="space-y-2 pb-2">
-                  {lineup.players
-                    .filter((lp) => lp.position !== 'keeper')
-                    .map((lp) => {
-                      const player = players.find((p) => p.id === lp.playerId);
-                      if (!player) return null;
-                      
-                      return (
-                        <div
-                          key={lp.position}
-                          className="flex items-center justify-between gap-2 text-sm"
-                        >
-                          <span className="truncate flex-1 text-muted-foreground">
-                            <span className="font-semibold text-foreground mr-1">{POSITION_LABELS[lp.position]}:</span>
-                            {player.lastName}
-                          </span>
-                          <Select
-                            value={lp.order}
-                            onValueChange={(value: PlayerOrder) =>
-                              handleOrderChange(lp.position, value)
-                            }
-                          >
-                            <SelectTrigger className="w-28 h-7 text-xs">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {getValidOrdersForPosition(lp.position).map((key) => (
-                                <SelectItem key={key} value={key} className="text-xs">
-                                  {ORDER_LABELS[key]}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      );
-                    })}
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        )}
       </div>
     </div>
   );
@@ -876,6 +914,7 @@ function PlayerSelectItem({
   rank: number;
   onSelect: (player: Player, order: PlayerOrder) => void;
 }) {
+  const t = useI18n();
   const { order, score } = recommendation;
 
   return (
@@ -887,24 +926,24 @@ function PlayerSelectItem({
     >
       <div className="relative w-10 h-10 shrink-0 rounded-full bg-muted flex items-center justify-center border group-hover:border-primary group-hover:bg-primary/10 transition-colors">
         <User className="w-5 h-5 text-muted-foreground group-hover:text-primary" />
-        <span className="absolute -top-1.5 -left-1.5 min-w-5 h-5 px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center border-2 border-card">
+        <span className="absolute -top-1.5 -left-1.5 min-w-5 h-5 px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center justify-center border-2 border-card">
           {rank}
         </span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold truncate">
+        <p className="text-sm font-semibold truncate">
           {player.firstName} {player.lastName}
         </p>
         <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
           <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-normal">
-            Form: {player.form}
+            {t.sortForm}: {player.form}
           </Badge>
           <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-semibold">
-            {score.toFixed(1)} · {ORDER_LABELS[order]}
+            {score.toFixed(1)} · {t.order[order]}
           </Badge>
           {player.specialty !== 'none' && (
             <Badge variant="outline" className="h-5 px-1.5 text-[10px] font-normal">
-              {player.specialty}
+              {t.specialty[player.specialty]}
             </Badge>
           )}
           {player.injuryLevel === 0 && (
@@ -915,7 +954,7 @@ function PlayerSelectItem({
         </div>
       </div>
       <Button size="sm" variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity h-8">
-        Select
+        {t.action}
       </Button>
     </motion.div>
   );
@@ -924,23 +963,24 @@ function PlayerSelectItem({
 function RatingDisplay({
   label,
   value,
-  highlight = false,
-  icon,
+  color = 'neutral',
 }: {
   label: string;
   value: number;
-  highlight?: boolean;
-  icon?: React.ReactNode;
+  color?: 'blue' | 'red' | 'emerald' | 'neutral';
 }) {
   const displayValue = Math.round(value * 10) / 10;
+  const textColor = {
+    blue: 'text-blue-600 dark:text-blue-400',
+    red: 'text-rose-600 dark:text-rose-400',
+    emerald: 'text-emerald-600 dark:text-emerald-400',
+    neutral: 'text-foreground',
+  }[color];
   
   return (
-    <div className={`flex flex-col items-center justify-center p-2 rounded-lg transition-colors ${highlight ? 'bg-primary/10 ring-1 ring-primary/20' : 'hover:bg-muted'}`}>
-      <div className="flex items-center justify-center gap-1 text-muted-foreground mb-1">
-        {icon}
-        <span className="text-[10px] uppercase font-bold tracking-wider">{label}</span>
-      </div>
-      <p className={`text-lg font-black ${getRatingColor(displayValue / 2)}`}>
+    <div className="flex flex-col items-center justify-center p-1.5 rounded-lg bg-background/60 border border-border/40 min-w-0">
+      <span className="text-[9px] uppercase font-semibold text-muted-foreground tracking-wider truncate w-full">{label}</span>
+      <p className={`text-sm sm:text-base font-bold tabular-nums ${textColor}`}>
         {displayValue.toFixed(1)}
       </p>
     </div>

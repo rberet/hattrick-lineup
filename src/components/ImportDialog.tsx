@@ -15,6 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Upload, FileText, Download, AlertCircle, CheckCircle, Code, Database } from 'lucide-react';
 import { parseHattrickData, generateSamplePlayers } from '@/lib/parser';
 import { useAppStore } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
+import { useIsMounted } from '@/hooks/useIsMounted';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lineup } from '@/types/hattrick';
 
@@ -58,12 +60,15 @@ function parseApplicationBackup(text: string): { lineups: Lineup[]; teamName?: s
 }
 
 export function ImportDialog({ trigger }: ImportDialogProps) {
+  const t = useI18n();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [textData, setTextData] = useState('');
   const [isDragging, setIsDragging] = useState(false);
-  const { setPlayers, importData, players } = useAppStore();
+  const isMounted = useIsMounted();
+  const { setPlayers, importData, players: storePlayers } = useAppStore();
+  const players = isMounted ? storePlayers : [];
 
   const importText = (text: string): string => {
     const parsedPlayers = parseHattrickData(text);
@@ -168,7 +173,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
         {trigger || (
           <Button variant="outline" className="shadow-sm">
             <Upload className="w-4 h-4 mr-2" />
-            Import Players
+            {t.importPlayers}
           </Button>
         )}
       </DialogTrigger>
@@ -178,18 +183,18 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
             <div className="p-2 bg-primary/10 rounded-lg">
               <Database className="w-5 h-5 text-primary" />
             </div>
-            Import Player Data
+            {t.importTitle}
           </DialogTitle>
           <DialogDescription>
-            Import your Hattrick player data from CHPP XML, JSON, or use sample data.
+            {t.importDescription}
           </DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="file" className="mt-2">
           <TabsList className="grid w-full grid-cols-3 bg-muted/50 p-1">
-            <TabsTrigger value="file">Upload File</TabsTrigger>
-            <TabsTrigger value="paste">Paste Data</TabsTrigger>
-            <TabsTrigger value="sample">Sample Data</TabsTrigger>
+            <TabsTrigger value="file">{t.uploadFile}</TabsTrigger>
+            <TabsTrigger value="paste">{t.pasteData}</TabsTrigger>
+            <TabsTrigger value="sample">{t.sampleData}</TabsTrigger>
           </TabsList>
 
           <div className="mt-4 min-h-75">
@@ -221,28 +226,28 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
                   className="cursor-pointer flex flex-col items-center gap-1"
                 >
                   <span className="text-lg font-medium">
-                    {isDragging ? 'Drop file to import' : 'Drop your file here or click to browse'}
+                    {isDragging ? t.dropToImport : t.dropOrBrowse}
                   </span>
                   <span className="text-sm text-muted-foreground">
-                    Supports CSV (Hattrick Organizer/Hattrick Youthclub), CHPP XML, JSON
+                    {t.supportsNote}
                   </span>
                 </Label>
               </div>
 
               <div className="text-xs text-muted-foreground bg-muted/30 p-3 rounded-lg border border-border/50">
-                <p className="font-semibold mb-1">Supported Formats:</p>
+                <p className="font-semibold mb-1">{t.supportedFormatsTitle}</p>
                 <ul className="list-disc list-inside space-y-0.5 opacity-80">
-                  <li>CSV exports (e.g. from Hattrick Organizer, Hattrick Youthclub)</li>
-                  <li>CHPP XML exports</li>
-                  <li>JSON data exports</li>
-                  <li>Direct copy/paste from API responses</li>
+                  <li>{t.fmtCsv}</li>
+                  <li>{t.fmtXml}</li>
+                  <li>{t.fmtJson}</li>
+                  <li>{t.fmtPaste}</li>
                 </ul>
               </div>
             </TabsContent>
 
             <TabsContent value="paste" className="space-y-4 m-0 h-full flex flex-col">
               <div className="flex-1 flex flex-col gap-2">
-                <Label htmlFor="data-input" className="text-xs font-medium uppercase text-muted-foreground">Paste XML or JSON</Label>
+                <Label htmlFor="data-input" className="text-xs font-medium uppercase text-muted-foreground">{t.pasteXmlJson}</Label>
                 <textarea
                   id="data-input"
                   className="flex-1 w-full p-4 rounded-xl border bg-muted/30 font-mono text-xs resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
@@ -259,7 +264,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
               </div>
               <Button onClick={handleTextImport} className="w-full">
                 <Code className="w-4 h-4 mr-2" />
-                Parse & Import
+                {t.parseImport}
               </Button>
             </TabsContent>
 
@@ -269,13 +274,13 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
                   <Download className="w-10 h-10 text-primary" />
                 </div>
                 <div className="space-y-2 max-w-sm mx-auto">
-                  <h3 className="text-xl font-bold">Load Sample Team</h3>
+                  <h3 className="text-xl font-semibold">{t.loadSampleTitle}</h3>
                   <p className="text-muted-foreground text-sm">
-                    Populate the app with a balanced squad of 15 players to test the lineup builder, ratings, and match predictor.
+                    {t.loadSampleDesc}
                   </p>
                 </div>
                 <Button onClick={handleLoadSample} size="lg" className="w-full max-w-xs shadow-md hover:shadow-lg transition-all">
-                  Load Sample Players
+                  {t.loadSample}
                 </Button>
               </div>
             </TabsContent>
@@ -311,7 +316,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
         {players.length > 0 && (
           <div className="flex justify-between items-center pt-4 border-t mt-4">
             <span className="text-sm text-muted-foreground font-medium">
-              Currently managing <span className="text-foreground">{players.length}</span> players
+              {t.currentlyManaging} <span className="text-foreground">{players.length}</span> {t.players}
             </span>
             <Button variant="ghost" size="sm" onClick={handleExport} className="text-xs h-8">
               <Download className="w-3 h-3 mr-2" />

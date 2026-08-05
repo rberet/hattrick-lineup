@@ -65,7 +65,7 @@ test('ranks a weak, older, expensive player as the first release candidate', () 
   const assessments = assessReleaseCandidates(roster);
   assert.equal(assessments[0].player.id, 'weak');
   assert.equal(assessments[0].recommendation, 'release');
-  assert.ok(assessments[0].reasons.some((reason) => reason.includes('plate')));
+  assert.ok(assessments[0].reasons.some((reason) => reason.toLowerCase().includes('wage')));
 });
 
 test('scores remain bounded and recommendations are ordered worst first', () => {
@@ -80,4 +80,11 @@ test('scores remain bounded and recommendations are ordered worst first', () => 
     assessments.map(({ retentionScore }) => retentionScore),
     [...assessments.map(({ retentionScore }) => retentionScore)].sort((a, b) => a - b)
   );
+});
+
+test('small squad (2 players) still produces review recommendations', () => {
+  const assessments = assessReleaseCandidates([player('a'), player('b', { age: 33, form: 3 })]);
+  assert.equal(assessments.length, 2);
+  // With 2 players, the weaker one should get 'review' even though releaseSlots = 0
+  assert.equal(assessments[0].recommendation, 'review');
 });

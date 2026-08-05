@@ -112,39 +112,39 @@ export function getImportedRatingKey(position: Position, order: PlayerOrder = 'n
 
   // Central Defenders
   if (['rightCentralDefender', 'centralDefender', 'leftCentralDefender'].includes(position)) {
-    if (order === 'offensive') return 'CD O';
-    if (order === 'towardsWing') return 'CD TW';
+    if (order === 'offensive') return 'CD_O';
+    if (order === 'towardsWing') return 'CD_TW';
     return 'CD';
   }
 
   // Wing Backs
   if (['rightBack', 'leftBack'].includes(position)) {
-    if (order === 'offensive') return 'WB O';
-    if (order === 'defensive') return 'WB D';
-    if (order === 'towardsMiddle') return 'WB TM';
+    if (order === 'offensive') return 'WB_O';
+    if (order === 'defensive') return 'WB_D';
+    if (order === 'towardsMiddle') return 'WB_TM';
     return 'WB';
   }
 
   // Inner Midfielders
   if (['rightInnerMidfield', 'innerMidfield', 'leftInnerMidfield'].includes(position)) {
-    if (order === 'offensive') return 'IM O';
-    if (order === 'defensive') return 'IM D';
-    if (order === 'towardsWing') return 'IM TW';
+    if (order === 'offensive') return 'IM_O';
+    if (order === 'defensive') return 'IM_D';
+    if (order === 'towardsWing') return 'IM_TW';
     return 'IM';
   }
 
   // Wingers
   if (['rightWinger', 'leftWinger'].includes(position)) {
-    if (order === 'offensive') return 'W O';
-    if (order === 'defensive') return 'W D';
-    if (order === 'towardsMiddle') return 'W TM';
+    if (order === 'offensive') return 'W_O';
+    if (order === 'defensive') return 'W_D';
+    if (order === 'towardsMiddle') return 'W_TM';
     return 'W';
   }
 
   // Forwards
   if (['rightForward', 'centralForward', 'leftForward'].includes(position)) {
-    if (order === 'defensive') return 'FW D';
-    if (order === 'towardsWing') return 'FW TW';
+    if (order === 'defensive') return 'FW_D';
+    if (order === 'towardsWing') return 'FW_TW';
     return 'FW';
   }
 
@@ -222,13 +222,15 @@ export function calculatePlayerContribution(
     scoring: calculateEffectiveSkill(player.skills.scoring, player.form, player.skills.stamina, player.loyalty, player.motherClubBonus),
   };
 
-  // Calculate contributions based on position type
+  // Keeper: primary keeper skill + secondary defending skill (Hattrick model)
+  // Keeper skill dominates central defense, defending skill contributes to sides
   if (position === 'keeper') {
+    const keeperDefense = effectiveSkills.keeper * 0.75 + effectiveSkills.defending * 0.25;
     return {
       midfield: 0,
-      rightDefense: effectiveSkills.keeper * 0.33,
-      centralDefense: effectiveSkills.keeper * 0.34,
-      leftDefense: effectiveSkills.keeper * 0.33,
+      rightDefense: keeperDefense * 0.28,
+      centralDefense: keeperDefense * 0.44,
+      leftDefense: keeperDefense * 0.28,
       rightAttack: 0,
       centralAttack: 0,
       leftAttack: 0,
@@ -476,10 +478,11 @@ export function calculatePlayerRating(
   return getPlayerSuitabilityBreakdown(player, position, order, context).total;
 }
 
-// Get rating color based on value
+// Get rating color based on value (Hattrick skill scale 0-20)
 export function getRatingColor(rating: number): string {
   if (rating >= 15) return 'text-purple-600 dark:text-purple-400';
-  if (rating >= 10) return 'text-blue-600 dark:text-blue-400';
+  if (rating >= 12) return 'text-indigo-600 dark:text-indigo-400';
+  if (rating >= 9) return 'text-blue-600 dark:text-blue-400';
   if (rating >= 7) return 'text-green-600 dark:text-green-400';
   if (rating >= 5) return 'text-yellow-600 dark:text-yellow-400';
   if (rating >= 3) return 'text-orange-600 dark:text-orange-400';
@@ -487,10 +490,18 @@ export function getRatingColor(rating: number): string {
 }
 
 // Get skill level name
-export function getSkillLevelName(level: number): string {
+export function getSkillLevelName(level: number, t?: Record<string, any>): string {
   const baseLevel = Math.floor(level);
   const subLevel = level - baseLevel;
   
+  if (t?.skillLevelNames) {
+    const name = t.skillLevelNames[baseLevel] || t.skillLevelNames.unknown || 'unknown';
+    if (subLevel >= 0.75) return `${t.skillSubLevels?.veryHigh || 'very high'} ${name}`;
+    if (subLevel >= 0.5) return `${t.skillSubLevels?.high || 'high'} ${name}`;
+    if (subLevel >= 0.25) return `${t.skillSubLevels?.low || 'low'} ${name}`;
+    return name;
+  }
+
   const names: Record<number, string> = {
     0: 'non-existent',
     1: 'disastrous',
@@ -561,6 +572,15 @@ export function optimizeLineup(
   const availablePlayers = players.filter((p) => p.injuryLevel <= 0 && p.cards < 2);
   if (availablePlayers.length === 0 || formationSlots.length === 0) return [];
 
+  // DP state space is O(n * 2^slots); guard against exponential blowup
+  if (formationSlots.length > 20) {
+    console.warn(
+      `[hattrick-lineup] Formation has ${formationSlots.length} slots; ` +
+      'optimizer is limited to 20. Falling back to greedy assignment.'
+    );
+    return optimizeLineupGreedy(availablePlayers, formationSlots, context);
+  }
+
   type OptimizerState = { score: number; lineup: LineupPlayer[] };
   const stateCount = 1 << formationSlots.length;
   const candidateMatrix = availablePlayers.map((player) =>
@@ -613,6 +633,33 @@ export function optimizeLineup(
   return (bestState?.lineup ?? []).sort(
     (a, b) => (positionOrder.get(a.position) ?? 0) - (positionOrder.get(b.position) ?? 0)
   );
+}
+
+/** Greedy fallback for formations with >20 slots (avoids exponential DP) */
+function optimizeLineupGreedy(
+  availablePlayers: Player[],
+  formationSlots: { position: Position }[],
+  context: RatingContext = {}
+): LineupPlayer[] {
+  const used = new Set<string>();
+  const lineup: LineupPlayer[] = [];
+
+  for (const slot of formationSlots) {
+    let best: { player: Player; order: PlayerOrder; score: number } | null = null;
+    for (const player of availablePlayers) {
+      if (used.has(player.id)) continue;
+      const { order, score } = getBestOrderForPosition(player, slot.position, context);
+      if (!best || score > best.score) {
+        best = { player, order, score };
+      }
+    }
+    if (best) {
+      used.add(best.player.id);
+      lineup.push({ playerId: best.player.id, position: slot.position, order: best.order });
+    }
+  }
+
+  return lineup;
 }
 
 // Rank formations by the best possible positional fit of the currently available squad.
@@ -680,7 +727,8 @@ const RESERVE_CATEGORY_POSITIONS: Record<ReserveCategory, Position> = {
 export function getBestPlayerForReserve(
   availablePlayers: Player[],
   category: ReserveCategory,
-  excludeIds: Set<string> = new Set()
+  excludeIds: Set<string> = new Set(),
+  context: RatingContext = {}
 ): { player: Player | undefined; rating: number } {
   const position = RESERVE_CATEGORY_POSITIONS[category];
   let bestPlayer: Player | undefined;
@@ -690,7 +738,7 @@ export function getBestPlayerForReserve(
     if (excludeIds.has(player.id)) continue;
     if (player.injuryLevel > 0 || player.cards >= 2) continue;
 
-    const rating = getPlayerSuitabilityScore(player, position, 'normal');
+    const rating = getPlayerSuitabilityScore(player, position, 'normal', context);
     if (rating > bestRating) {
       bestRating = rating;
       bestPlayer = player;
@@ -704,7 +752,8 @@ export function getBestPlayerForReserve(
 export function getBestReserves(
   allPlayers: Player[],
   lineupPlayerIds: Set<string>,
-  slotsPerCategory: number = 2
+  slotsPerCategory: number = 2,
+  context: RatingContext = {}
 ): Record<ReserveCategory, ReserveSlot[]> {
   const categories: ReserveCategory[] = ['goalkeeper', 'defender', 'wingback', 'midfielder', 'forward', 'winger', 'extra'];
   const result: Record<ReserveCategory, ReserveSlot[]> = {
@@ -730,7 +779,8 @@ export function getBestReserves(
       const { player, rating } = getBestPlayerForReserve(
         availablePlayers,
         category,
-        assignedToReserve
+        assignedToReserve,
+        context
       );
 
       if (player) {

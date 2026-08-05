@@ -63,6 +63,14 @@ Load sample players to test the application features.
 
 The CSV importer supports the Bosnian/Croatian/Serbian player export columns, including nationality, shirt number, coach status, specialty, availability, all skills, weeks in club, last-match information, and category. Last-match ratings are stored as historical information and are not treated as universal position ratings.
 
+**Expected CSV headers** (Bosnian export, comma-separated):
+
+```
+Državljanstvo,Broj dresa,Ime,ID Igrača,Trener,Specijalnost,Bonus matičnog kluba,Povrede:,Upozorenja,Na transfer listi,Godina,Dana,TSI,Plata,Sedmica u klubu,Iskustvo,Vodstvo,Lojalnost,Forma,Izdržljivost,Golman,Odbrana,Veza,Krilo,Dodavanje,Napad,Prekidi,Datum posljednje utakmice,Ocjena sa posljednje utakmice,Pozicija na posljednjoj utakmici,Kategorija
+```
+
+Unmapped columns trigger a `console.warn` so you can detect format changes early.
+
 ## Tech Stack
 
 - **Framework**: Next.js 16 with App Router
@@ -81,6 +89,14 @@ The app uses a Hattrick-inspired approximation to calculate:
 - Match predictions based on rating comparisons
 
 Auto-Optimize uses the same score shown on each field position. The score combines position-specific primary and secondary skills with form, stamina, loyalty, mother-club bonus, selected tactic, play style, specialty, and experience where relevant. The assignment is solved globally so one early position cannot consume a player needed for a better overall lineup.
+
+### Internal conventions
+
+- **Injury level**: `-1` = healthy, `0` = bruised (playable), `>0` = weeks injured (unavailable)
+- **Cards**: `0` = none, `1` = yellow, `>=2` = suspended
+- **Position ratings**: stored with underscore keys (`CD_O`, `WB_TM`, etc.) to avoid whitespace issues
+- **Rating color scale**: `0-20` Hattrick skill scale (red < 3, orange < 5, yellow < 7, green < 9, blue < 12, indigo < 15, purple >= 15)
+- **Match prediction**: Poisson distribution over expected goals derived from sector attack/defense ratios and possession
 
 ## License
 

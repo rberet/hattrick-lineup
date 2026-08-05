@@ -91,7 +91,7 @@ export interface Player {
   agreeability?: string;
   aggressiveness?: string;
   honesty?: string;
-  positionRatings?: Record<string, number>; // e.g. "CD": 4.5, "IM TW": 3.2
+  positionRatings?: Record<string, number>; // e.g. "CD": 4.5, "IM_TW": 3.2
 }
 
 // Field positions

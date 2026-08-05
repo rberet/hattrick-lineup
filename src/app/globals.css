@@ -6,8 +6,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter-sans), system-ui, sans-serif;
+  --font-heading: var(--font-geist-heading), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -46,6 +47,8 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-pulse-slow: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-float: float 4s ease-in-out infinite;
 
   @keyframes accordion-down {
     from {
@@ -63,102 +66,109 @@
       height: 0;
     }
   }
+  @keyframes pulse-slow {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(1.02); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
 }
 
 :root {
   --radius: 0.75rem;
   
-  /* Soccer Field Light Mode */
-  --background: oklch(0.985 0.005 106.374); /* Very light cool grey */
-  --foreground: oklch(0.21 0.034 264.665); /* Deep Navy */
+  /* Soccer Stadium Light Theme */
+  --background: oklch(0.975 0.008 145.00);
+  --foreground: oklch(0.18 0.04 160.00);
   
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.034 264.665);
+  --card-foreground: oklch(0.18 0.04 160.00);
   
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.034 264.665);
+  --popover-foreground: oklch(0.18 0.04 160.00);
   
-  /* Pitch Green Primary */
-  --primary: oklch(0.48 0.16 148.00); /* Lush Green */
-  --primary-foreground: oklch(0.985 0 0);
+  /* Vibrant Pitch Emerald */
+  --primary: oklch(0.52 0.19 152.00);
+  --primary-foreground: oklch(0.99 0 0);
   
-  /* Whistle Light Secondary */
-  --secondary: oklch(0.96 0.01 148.00);
-  --secondary-foreground: oklch(0.35 0.12 148.00);
+  --secondary: oklch(0.95 0.02 152.00);
+  --secondary-foreground: oklch(0.32 0.14 152.00);
   
-  --muted: oklch(0.96 0.005 264.665);
-  --muted-foreground: oklch(0.55 0.02 264.665);
+  --muted: oklch(0.95 0.01 160.00);
+  --muted-foreground: oklch(0.48 0.03 160.00);
   
-  --accent: oklch(0.94 0.03 148.00);
-  --accent-foreground: oklch(0.35 0.12 148.00);
+  --accent: oklch(0.92 0.04 152.00);
+  --accent-foreground: oklch(0.28 0.14 152.00);
   
-  --destructive: oklch(0.577 0.245 27.325); /* Red Card */
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.58 0.24 25.00);
+  --destructive-foreground: oklch(0.99 0 0);
 
-  --border: oklch(0.92 0.01 264.665);
-  --input: oklch(0.92 0.01 264.665);
-  --ring: oklch(0.48 0.16 148.00);
+  --border: oklch(0.90 0.015 160.00);
+  --input: oklch(0.90 0.015 160.00);
+  --ring: oklch(0.52 0.19 152.00);
   
-  --chart-1: oklch(0.48 0.16 148.00); /* Green */
-  --chart-2: oklch(0.45 0.14 264.00); /* Navy */
-  --chart-3: oklch(0.75 0.15 85.00); /* Turf Gold */
-  --chart-4: oklch(0.60 0.18 30.00); /* Red */
-  --chart-5: oklch(0.65 0.12 200.00); /* Blue */
+  --chart-1: oklch(0.52 0.19 152.00);
+  --chart-2: oklch(0.45 0.16 250.00);
+  --chart-3: oklch(0.78 0.17 80.00);
+  --chart-4: oklch(0.62 0.22 28.00);
+  --chart-5: oklch(0.60 0.14 200.00);
   
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.21 0.034 264.665);
-  --sidebar-primary: oklch(0.48 0.16 148.00);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.96 0.01 148.00);
-  --sidebar-accent-foreground: oklch(0.21 0.034 264.665);
-  --sidebar-border: oklch(0.92 0.01 264.665);
-  --sidebar-ring: oklch(0.48 0.16 148.00);
+  --sidebar: oklch(0.99 0 0);
+  --sidebar-foreground: oklch(0.18 0.04 160.00);
+  --sidebar-primary: oklch(0.52 0.19 152.00);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.95 0.02 152.00);
+  --sidebar-accent-foreground: oklch(0.18 0.04 160.00);
+  --sidebar-border: oklch(0.90 0.015 160.00);
+  --sidebar-ring: oklch(0.52 0.19 152.00);
 }
 
 .dark {
-  /* Stadium Night Mode */
-  --background: oklch(0.14 0.02 264.00); /* Deep Navy Background */
-  --foreground: oklch(0.98 0.005 264.00);
+  /* Stadium Night Theme */
+  --background: oklch(0.13 0.035 160.00);
+  --foreground: oklch(0.98 0.005 160.00);
   
-  --card: oklch(0.17 0.02 264.00);
-  --card-foreground: oklch(0.98 0.005 264.00);
+  --card: oklch(0.16 0.03 160.00);
+  --card-foreground: oklch(0.98 0.005 160.00);
   
-  --popover: oklch(0.17 0.02 264.00);
-  --popover-foreground: oklch(0.98 0.005 264.00);
+  --popover: oklch(0.16 0.03 160.00);
+  --popover-foreground: oklch(0.98 0.005 160.00);
   
-  --primary: oklch(0.55 0.18 148.00); /* Brighter Green for Dark Mode */
-  --primary-foreground: oklch(0.14 0.02 264.00);
+  --primary: oklch(0.62 0.21 152.00);
+  --primary-foreground: oklch(0.11 0.035 160.00);
   
-  --secondary: oklch(0.22 0.03 264.00);
-  --secondary-foreground: oklch(0.98 0.005 264.00);
+  --secondary: oklch(0.22 0.04 160.00);
+  --secondary-foreground: oklch(0.98 0.005 160.00);
   
-  --muted: oklch(0.22 0.03 264.00);
-  --muted-foreground: oklch(0.65 0.02 264.00);
+  --muted: oklch(0.20 0.03 160.00);
+  --muted-foreground: oklch(0.62 0.03 160.00);
   
-  --accent: oklch(0.22 0.03 148.00);
-  --accent-foreground: oklch(0.98 0.005 264.00);
+  --accent: oklch(0.22 0.05 152.00);
+  --accent-foreground: oklch(0.98 0.005 160.00);
   
-  --destructive: oklch(0.65 0.24 27.00);
-  --destructive-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.64 0.24 25.00);
+  --destructive-foreground: oklch(0.99 0 0);
   
-  --border: oklch(0.25 0.02 264.00);
-  --input: oklch(0.25 0.02 264.00);
-  --ring: oklch(0.55 0.18 148.00);
+  --border: oklch(0.24 0.03 160.00);
+  --input: oklch(0.24 0.03 160.00);
+  --ring: oklch(0.62 0.21 152.00);
   
-  --chart-1: oklch(0.55 0.18 148.00);
-  --chart-2: oklch(0.60 0.15 264.00);
-  --chart-3: oklch(0.80 0.15 85.00);
-  --chart-4: oklch(0.70 0.18 30.00);
-  --chart-5: oklch(0.70 0.12 200.00);
+  --chart-1: oklch(0.62 0.21 152.00);
+  --chart-2: oklch(0.60 0.16 250.00);
+  --chart-3: oklch(0.82 0.17 80.00);
+  --chart-4: oklch(0.70 0.22 28.00);
+  --chart-5: oklch(0.68 0.14 200.00);
   
-  --sidebar: oklch(0.12 0.02 264.00);
-  --sidebar-foreground: oklch(0.98 0.005 264.00);
-  --sidebar-primary: oklch(0.55 0.18 148.00);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.18 0.02 264.00);
-  --sidebar-accent-foreground: oklch(0.98 0.005 264.00);
-  --sidebar-border: oklch(0.25 0.02 264.00);
-  --sidebar-ring: oklch(0.55 0.18 148.00);
+  --sidebar: oklch(0.12 0.03 160.00);
+  --sidebar-foreground: oklch(0.98 0.005 160.00);
+  --sidebar-primary: oklch(0.62 0.21 152.00);
+  --sidebar-primary-foreground: oklch(0.11 0.035 160.00);
+  --sidebar-accent: oklch(0.18 0.03 160.00);
+  --sidebar-accent-foreground: oklch(0.98 0.005 160.00);
+  --sidebar-border: oklch(0.24 0.03 160.00);
+  --sidebar-ring: oklch(0.62 0.21 152.00);
 }
 
 @layer base {
@@ -166,6 +176,60 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
+    background-image: 
+      radial-gradient(at 100% 0%, oklch(var(--primary) / 0.04) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, oklch(var(--primary) / 0.04) 0px, transparent 50%);
+    background-attachment: fixed;
   }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-geist-heading), system-ui, sans-serif;
+  }
+  /* Enforce font weight max 500 strictly across the application */
+  *, *::before, *::after {
+    font-weight: min(500, var(--tw-font-weight, 500)) !important;
+  }
+}
+
+/* Custom UI Utility Classes */
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark .glass-card {
+  background: rgba(18, 28, 23, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.pitch-container {
+  background: linear-gradient(160deg, #15803d 0%, #166534 50%, #14532d 100%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.4), 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+  touch-action: manipulation;
+}
+
+.glow-primary {
+  box-shadow: 0 0 25px -5px oklch(0.62 0.21 152.00 / 0.35);
+}
+
+.glow-border {
+  border-color: oklch(0.62 0.21 152.00 / 0.4);
+}
+
+/* Scrollbar polish for custom scroll areas */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: oklch(0.5 0.02 160.00 / 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.5 0.02 160.00 / 0.5);
 }

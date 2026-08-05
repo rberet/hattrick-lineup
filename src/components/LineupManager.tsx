@@ -37,8 +37,11 @@ import { MatchPredictor } from '@/components/MatchPredictor';
 import { Plus, MoreVertical, Trash2, Copy, Edit, Layout, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+import { useI18n } from '@/lib/i18n';
+
 export function LineupManager() {
   const { lineups, currentLineupId, setCurrentLineup, createLineup, deleteLineup, updateLineup } = useAppStore();
+  const t = useI18n();
   const [newLineupOpen, setNewLineupOpen] = useState(false);
   const [newLineupName, setNewLineupName] = useState('');
   const [newLineupFormation, setNewLineupFormation] = useState('442');
@@ -56,9 +59,7 @@ export function LineupManager() {
     const lineup = lineups.find((l) => l.id === id);
     if (!lineup) return;
     
-    const newId = createLineup(`${lineup.name} (Copy)`, lineup.formation);
-    // updateLineup works even though lineups state hasn't re-rendered yet,
-    // because zustand's set() applies immediately to the store
+    const newId = createLineup(`${lineup.name} (${t.duplicate})`, lineup.formation);
     updateLineup(newId, {
       players: [...lineup.players],
       captain: lineup.captain,
@@ -86,32 +87,32 @@ export function LineupManager() {
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <Layout className="w-5 h-5 text-primary" />
-            Your Lineups
+            {t.yourLineups}
           </h2>
           <Dialog open={newLineupOpen} onOpenChange={setNewLineupOpen}>
             <DialogTrigger asChild>
               <Button size="sm" className="shadow-sm">
                 <Plus className="w-4 h-4 mr-2" />
-                New Lineup
+                {t.newLineup}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Create New Lineup</DialogTitle>
+                <DialogTitle>{t.createNewLineup}</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 pt-4">
                 <div className="space-y-2">
-                  <Label htmlFor="lineup-name">Lineup Name</Label>
+                  <Label htmlFor="lineup-name">{t.lineupName}</Label>
                   <Input
                     id="lineup-name"
                     value={newLineupName}
                     onChange={(e) => setNewLineupName(e.target.value)}
-                    placeholder="e.g., League Match, Cup Final"
+                    placeholder={t.lineupNamePlaceholder}
                     onKeyDown={(e) => e.key === 'Enter' && handleCreateLineup()}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="formation">Formation</Label>
+                  <Label htmlFor="formation">{t.formation}</Label>
                   <Select value={newLineupFormation} onValueChange={setNewLineupFormation}>
                     <SelectTrigger>
                       <SelectValue />
@@ -127,9 +128,9 @@ export function LineupManager() {
                 </div>
                 <DialogFooter>
                   <DialogClose asChild>
-                    <Button variant="outline">Cancel</Button>
+                    <Button variant="outline">{t.cancel}</Button>
                   </DialogClose>
-                  <Button onClick={handleCreateLineup}>Create Lineup</Button>
+                  <Button onClick={handleCreateLineup}>{t.createLineup}</Button>
                 </DialogFooter>
               </div>
             </DialogContent>
@@ -205,14 +206,14 @@ export function LineupManager() {
                               }}
                             >
                               <Edit className="w-4 h-4 mr-2" />
-                              Rename
+                              {t.rename}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={(e) => {
                               e.stopPropagation();
                               handleDuplicateLineup(lineup.id);
                             }}>
                               <Copy className="w-4 h-4 mr-2" />
-                              Duplicate
+                              {t.duplicate}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-destructive focus:text-destructive"
@@ -222,7 +223,7 @@ export function LineupManager() {
                               }}
                             >
                               <Trash2 className="w-4 h-4 mr-2" />
-                              Delete
+                              {t.delete}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -235,7 +236,7 @@ export function LineupManager() {
             
             {lineups.length === 0 && (
               <div className="flex items-center justify-center w-full py-8 text-muted-foreground bg-muted/30 rounded-xl border border-dashed">
-                <p className="text-sm">No lineups created yet</p>
+                <p className="text-sm">{t.noLineupsYet}</p>
               </div>
             )}
           </div>
@@ -268,13 +269,13 @@ export function LineupManager() {
                 <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-linear-to-br from-primary/20 to-primary/5 flex items-center justify-center">
                   <Layout className="w-10 h-10 text-primary" />
                 </div>
-                <h3 className="text-xl font-bold mb-2">No Lineup Selected</h3>
+                <h3 className="text-xl font-semibold mb-2">{t.noLineupSelected}</h3>
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-                  Create a new lineup to start building your team strategy and analyzing performance.
+                  {t.noLineupSelectedDesc}
                 </p>
                 <Button onClick={() => setNewLineupOpen(true)} size="lg" className="shadow-md hover:shadow-lg transition-all">
                   <Plus className="w-5 h-5 mr-2" />
-                  Create Your First Lineup
+                  {t.createFirstLineup}
                 </Button>
               </CardContent>
             </Card>

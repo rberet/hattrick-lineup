@@ -3,7 +3,12 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Info, ShieldAlert, Trash2, UserMinus, Users } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
-import { assessReleaseCandidates, ReleaseAssessment, ReleaseRecommendation } from '@/lib/squad-analysis';
+import { useI18n } from '@/lib/i18n';
+import { assessReleaseCandidates, ReleaseAssessment, ReleaseRecommendation, DEFAULT_REASON_STRINGS } from '@/lib/squad-analysis';
+import { bsReasons } from '@/lib/i18n/bs';
+import { deReasons } from '@/lib/i18n/de';
+import { frReasons } from '@/lib/i18n/fr';
+import { esReasons } from '@/lib/i18n/es';
 import { POSITION_SHORT_LABELS } from '@/lib/formations';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,12 +27,6 @@ import {
 
 type CandidateFilter = 'candidates' | 'release' | 'all';
 
-const RECOMMENDATION_LABELS: Record<ReleaseRecommendation, string> = {
-  release: 'Otpusti',
-  review: 'Provjeri',
-  keep: 'Zadrži',
-};
-
 function recommendationBadge(recommendation: ReleaseRecommendation) {
   if (recommendation === 'release') return 'destructive' as const;
   if (recommendation === 'review') return 'secondary' as const;
@@ -42,10 +41,22 @@ function scoreBarColor(recommendation: ReleaseRecommendation): string {
 
 export function WorstPlayers() {
   const { players, lineups, removePlayer } = useAppStore();
+  const t = useI18n();
   const [filter, setFilter] = useState<CandidateFilter>('candidates');
   const [releasedName, setReleasedName] = useState<string | null>(null);
 
-  const assessments = useMemo(() => assessReleaseCandidates(players), [players]);
+  const recommendationLabels: Record<ReleaseRecommendation, string> = {
+    release: t.release,
+    review: t.review,
+    keep: t.keep,
+  };
+
+  const locale = useAppStore((s) => s.locale);
+  const reasonStrings = locale === 'bs' ? bsReasons : locale === 'de' ? deReasons : locale === 'fr' ? frReasons : locale === 'es' ? esReasons : DEFAULT_REASON_STRINGS;
+  const assessments = useMemo(
+    () => assessReleaseCandidates(players, reasonStrings),
+    [players, reasonStrings]
+  );
   const releaseCount = assessments.filter((item) => item.recommendation === 'release').length;
   const reviewCount = assessments.filter((item) => item.recommendation === 'review').length;
   const filtered = assessments.filter((item) => {
@@ -75,8 +86,8 @@ export function WorstPlayers() {
       <Card className="border-dashed">
         <CardContent className="py-16 text-center">
           <Users className="mx-auto mb-4 size-10 text-muted-foreground" />
-          <h2 className="text-xl font-semibold">Nema igrača za analizu</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Prvo uvezi roster kako bi se prikazali kandidati za otpuštanje.</p>
+          <h2 className="text-xl font-semibold">{t.noPlayersAuditTitle}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{t.noPlayersAuditBody}</p>
         </CardContent>
       </Card>
     );
@@ -86,24 +97,24 @@ export function WorstPlayers() {
     <section aria-labelledby="worst-players-title" className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-destructive">
-            <ShieldAlert className="size-5" />
-            <span className="text-xs font-bold uppercase tracking-wider">Analiza rostera</span>
+          <div className="mb-1.5 flex items-center gap-2 text-destructive">
+            <ShieldAlert className="size-4 sm:size-5" />
+            <span className="text-xs font-semibold uppercase tracking-wider">{t.rosterAnalysis}</span>
           </div>
-          <h2 id="worst-players-title" className="text-2xl font-bold tracking-tight">Najgori igrači</h2>
-          <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-            Najniži score znači slabiji razlog za zadržavanje. Preporuka je pomoć pri odluci, ne automatska presuda.
+          <h2 id="worst-players-title" className="text-xl sm:text-2xl font-bold tracking-tight">{t.releaseCandidates}</h2>
+          <p className="mt-1 max-w-3xl text-xs sm:text-sm text-muted-foreground">
+            {t.retentionScoreDesc}
           </p>
         </div>
         <div className="flex flex-wrap gap-2" aria-label="Filtriraj preporuke">
-          <Button variant={filter === 'candidates' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('candidates')} aria-pressed={filter === 'candidates'}>
-            Kandidati ({releaseCount + reviewCount})
+          <Button variant={filter === 'candidates' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('candidates')} aria-pressed={filter === 'candidates'} className="h-8 sm:h-9 text-xs sm:text-sm">
+            {t.candidates} ({releaseCount + reviewCount})
           </Button>
-          <Button variant={filter === 'release' ? 'destructive' : 'outline'} size="sm" onClick={() => setFilter('release')} aria-pressed={filter === 'release'}>
-            Za otpust ({releaseCount})
+          <Button variant={filter === 'release' ? 'destructive' : 'outline'} size="sm" onClick={() => setFilter('release')} aria-pressed={filter === 'release'} className="h-8 sm:h-9 text-xs sm:text-sm">
+            {t.forRelease} ({releaseCount})
           </Button>
-          <Button variant={filter === 'all' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('all')} aria-pressed={filter === 'all'}>
-            Svi ({players.length})
+          <Button variant={filter === 'all' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('all')} aria-pressed={filter === 'all'} className="h-8 sm:h-9 text-xs sm:text-sm">
+            {t.all} ({players.length})
           </Button>
         </div>
       </div>
@@ -111,27 +122,27 @@ export function WorstPlayers() {
       {releasedName && (
         <div role="status" className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           <CheckCircle2 className="size-4 shrink-0" />
-          {releasedName} je uklonjen iz rostera i svih postava.
+          {releasedName} {t.removedFromRoster}
         </div>
       )}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <SummaryCard label="Za otpust" value={releaseCount} icon={<UserMinus className="size-4" />} tone="danger" />
-        <SummaryCard label="Za provjeru" value={reviewCount} icon={<AlertTriangle className="size-4" />} tone="warning" />
-        <SummaryCard label="Ukupno igrača" value={players.length} icon={<Users className="size-4" />} tone="neutral" />
+        <SummaryCard label={t.forRelease} value={releaseCount} icon={<UserMinus className="size-4" />} tone="danger" />
+        <SummaryCard label={t.forReview} value={reviewCount} icon={<AlertTriangle className="size-4" />} tone="warning" />
+        <SummaryCard label={t.totalPlayers} value={players.length} icon={<Users className="size-4" />} tone="neutral" />
       </div>
 
-      <div className="flex items-start gap-3 rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">
+      <div className="flex items-start gap-3 rounded-xl border bg-muted/30 p-3.5 text-xs sm:text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" />
         <p>
-          Score zadržavanja: pozicijska kvaliteta 32%, svestranost 16%, potencijal 12%, TSI 10%, forma 8%, odnos plate i učinka 8%, iskustvo 5%, dostupnost 5%, specijalnost 2% i lojalnost 2%.
+          {t.scoreFormulaNote}
         </p>
       </div>
 
       {filtered.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center text-sm text-muted-foreground">
-            Nema igrača u odabranom filtru.
+            {t.noPlayersInFilter}
           </CardContent>
         </Card>
       ) : (
@@ -143,29 +154,31 @@ export function WorstPlayers() {
                 assessment={assessment}
                 lineupCount={lineupUsage.get(assessment.player.id) ?? 0}
                 onRelease={handleRelease}
+                labels={recommendationLabels}
               />
             ))}
           </div>
 
-          <div className="hidden overflow-hidden rounded-xl border bg-card md:block">
+          <div className="hidden overflow-hidden rounded-xl border bg-card shadow-xs md:block">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="border-b bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <table className="w-full text-xs sm:text-sm">
+                <thead className="border-b bg-muted/50 text-left text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Igrač</th>
-                    <th className="px-4 py-3 font-semibold">Score zadržavanja</th>
-                    <th className="px-4 py-3 font-semibold">Najbolja uloga</th>
-                    <th className="px-4 py-3 font-semibold">Ključni razlozi</th>
-                    <th className="px-4 py-3 text-right font-semibold">Akcija</th>
+                    <th className="px-4 py-3 font-semibold">{t.player}</th>
+                    <th className="px-4 py-3 font-semibold min-w-40">{t.retentionScore}</th>
+                    <th className="px-4 py-3 font-semibold">{t.bestRole}</th>
+                    <th className="px-4 py-3 font-semibold">{t.keyReasons}</th>
+                    <th className="px-4 py-3 text-right font-semibold">{t.action}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y border-border/50">
                   {filtered.map((assessment) => (
                     <CandidateRow
                       key={assessment.player.id}
                       assessment={assessment}
                       lineupCount={lineupUsage.get(assessment.player.id) ?? 0}
                       onRelease={handleRelease}
+                      labels={recommendationLabels}
                     />
                   ))}
                 </tbody>
@@ -181,88 +194,111 @@ export function WorstPlayers() {
 function SummaryCard({ label, value, icon, tone }: { label: string; value: number; icon: React.ReactNode; tone: 'danger' | 'warning' | 'neutral' }) {
   const toneClass = tone === 'danger' ? 'text-destructive bg-destructive/10' : tone === 'warning' ? 'text-amber-700 bg-amber-500/10 dark:text-amber-300' : 'text-primary bg-primary/10';
   return (
-    <Card className="gap-0 py-4">
+    <Card className="gap-0 py-3.5 shadow-xs">
       <CardContent className="flex items-center justify-between px-4">
         <div>
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{label}</p>
           <p className="mt-1 text-2xl font-bold tabular-nums">{value}</p>
         </div>
-        <div className={`rounded-lg p-2 ${toneClass}`}>{icon}</div>
+        <div className={`rounded-xl p-2.5 ${toneClass}`}>{icon}</div>
       </CardContent>
     </Card>
   );
 }
 
-function ScoreDisplay({ assessment }: { assessment: ReleaseAssessment }) {
-  const width = Math.max(3, assessment.retentionScore);
+function ScoreDisplay({ assessment, labels }: { assessment: ReleaseAssessment; labels: Record<ReleaseRecommendation, string> }) {
+  const t = useI18n();
+  const width = Math.max(4, assessment.retentionScore);
   return (
-    <div className="min-w-36">
-      <div className="mb-1 flex items-center justify-between gap-3">
-        <span className="font-bold tabular-nums">{assessment.retentionScore.toFixed(1)}</span>
-        <Badge variant={recommendationBadge(assessment.recommendation)}>{RECOMMENDATION_LABELS[assessment.recommendation]}</Badge>
+    <div className="w-full">
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className="font-bold text-sm sm:text-base tabular-nums">{assessment.retentionScore.toFixed(1)}</span>
+        <Badge variant={recommendationBadge(assessment.recommendation)} className="text-[9px] sm:text-[10px] px-1.5 py-0.5 uppercase font-bold">
+          {labels[assessment.recommendation]}
+        </Badge>
       </div>
       <div
         role="progressbar"
-        aria-label={`Score zadržavanja ${assessment.retentionScore} od 100`}
+        aria-label={`${t.retentionScore} ${assessment.retentionScore} / 100`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={assessment.retentionScore}
-        className="h-1.5 overflow-hidden rounded-full bg-muted"
+        className="h-2 overflow-hidden rounded-full bg-muted/60"
       >
-        <div className={`h-full rounded-full ${scoreBarColor(assessment.recommendation)}`} style={{ width: `${width}%` }} />
+        <div className={`h-full rounded-full transition-all duration-500 ${scoreBarColor(assessment.recommendation)}`} style={{ width: `${width}%` }} />
       </div>
     </div>
   );
 }
 
-function CandidateRow({ assessment, lineupCount, onRelease }: CandidateProps) {
+function CandidateRow({ assessment, lineupCount, onRelease, labels }: CandidateProps & { labels: Record<ReleaseRecommendation, string> }) {
+  const t = useI18n();
   const { player } = assessment;
   return (
     <tr className="transition-colors hover:bg-muted/30">
-      <td className="px-4 py-4">
-        <div className="font-semibold">#{assessment.rank} {player.firstName} {player.lastName}</div>
-        <div className="mt-1 text-xs text-muted-foreground">{player.age} god. · forma {player.form} · TSI {player.tsi.toLocaleString()}</div>
+      <td className="px-4 py-3.5 whitespace-nowrap">
+        <div className="font-bold text-sm">#{assessment.rank} {player.firstName} {player.lastName}</div>
+        <div className="mt-0.5 text-xs text-muted-foreground">{player.age} {t.ageShort} · {t.formLabel} {player.form} · TSI <span className="font-mono tabular-nums">{player.tsi.toLocaleString()}</span></div>
       </td>
-      <td className="px-4 py-4"><ScoreDisplay assessment={assessment} /></td>
-      <td className="px-4 py-4">
-        <div className="font-medium">{POSITION_SHORT_LABELS[assessment.bestPosition]} · {assessment.bestRating.toFixed(1)}</div>
-        <div className="mt-1 text-xs text-muted-foreground">Top 3 prosjek: {assessment.versatilityRating.toFixed(1)}</div>
+      <td className="px-4 py-3.5"><ScoreDisplay assessment={assessment} labels={labels} /></td>
+      <td className="px-4 py-3.5 whitespace-nowrap">
+        <div className="font-semibold text-xs sm:text-sm">{t.positionShort[assessment.bestPosition]} · <span className="text-primary tabular-nums">{assessment.bestRating.toFixed(1)}</span></div>
+        <div className="mt-0.5 text-[11px] text-muted-foreground">{t.top3Average}: <span className="tabular-nums">{assessment.versatilityRating.toFixed(1)}</span></div>
       </td>
-      <td className="max-w-sm px-4 py-4">
-        <div className="flex flex-wrap gap-1.5">
-          {assessment.reasons.slice(0, 3).map((reason) => <Badge key={reason} variant="outline" className="font-normal">{reason}</Badge>)}
-          {lineupCount > 0 && <Badge variant="secondary">U {lineupCount} postava</Badge>}
+      <td className="max-w-xs px-4 py-3.5">
+        <div className="flex flex-wrap gap-1">
+          {assessment.reasons.slice(0, 3).map((reason) => (
+            <Badge key={reason} variant="outline" className="font-normal text-[9px] sm:text-[10px] py-0 px-1.5 bg-background">
+              {reason}
+            </Badge>
+          ))}
+          {lineupCount > 0 && (
+            <Badge variant="secondary" className="text-[9px] sm:text-[10px] py-0 px-1.5 font-semibold">
+              {t.inLineups} {lineupCount} {t.lineupsSuffix}
+            </Badge>
+          )}
         </div>
       </td>
-      <td className="px-4 py-4 text-right"><ReleaseAction assessment={assessment} lineupCount={lineupCount} onRelease={onRelease} /></td>
+      <td className="px-4 py-3.5 text-right whitespace-nowrap"><ReleaseAction assessment={assessment} lineupCount={lineupCount} onRelease={onRelease} labels={labels} /></td>
     </tr>
   );
 }
 
-function CandidateCard({ assessment, lineupCount, onRelease }: CandidateProps) {
+function CandidateCard({ assessment, lineupCount, onRelease, labels }: CandidateProps & { labels: Record<ReleaseRecommendation, string> }) {
+  const t = useI18n();
   const { player } = assessment;
   return (
-    <Card className="gap-4 py-4">
-      <CardHeader className="px-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <CardTitle>#{assessment.rank} {player.firstName} {player.lastName}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">{player.age} god. · forma {player.form} · TSI {player.tsi.toLocaleString()}</p>
+    <Card className="gap-3 py-3.5 shadow-xs border-border/70">
+      <CardHeader className="px-4 pb-1">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <CardTitle className="text-base font-bold truncate">#{assessment.rank} {player.firstName} {player.lastName}</CardTitle>
+            <p className="mt-0.5 text-xs text-muted-foreground">{player.age} {t.ageShort} · {t.formLabel} {player.form} · TSI <span className="font-mono tabular-nums">{player.tsi.toLocaleString()}</span></p>
           </div>
-          <Badge variant={recommendationBadge(assessment.recommendation)}>{RECOMMENDATION_LABELS[assessment.recommendation]}</Badge>
+          <Badge variant={recommendationBadge(assessment.recommendation)} className="shrink-0 text-[10px] uppercase font-bold">
+            {labels[assessment.recommendation]}
+          </Badge>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4 px-4">
-        <ScoreDisplay assessment={assessment} />
-        <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/40 p-3 text-sm">
-          <div><span className="block text-xs text-muted-foreground">Najbolja uloga</span><strong>{POSITION_SHORT_LABELS[assessment.bestPosition]} · {assessment.bestRating.toFixed(1)}</strong></div>
-          <div><span className="block text-xs text-muted-foreground">Plata</span><strong>{player.salary.toLocaleString()}</strong></div>
+      <CardContent className="space-y-3 px-4">
+        <ScoreDisplay assessment={assessment} labels={labels} />
+        <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted/40 p-2.5 text-xs">
+          <div><span className="block text-[9px] text-muted-foreground uppercase font-semibold">{t.bestRole}</span><strong className="text-foreground">{t.positionShort[assessment.bestPosition]} · {assessment.bestRating.toFixed(1)}</strong></div>
+          <div><span className="block text-[9px] text-muted-foreground uppercase font-semibold">{t.salary}</span><strong className="text-foreground font-mono">{player.salary.toLocaleString()} €</strong></div>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {assessment.reasons.map((reason) => <Badge key={reason} variant="outline" className="whitespace-normal text-left font-normal">{reason}</Badge>)}
-          {lineupCount > 0 && <Badge variant="secondary">U {lineupCount} postava</Badge>}
+        <div className="flex flex-wrap gap-1">
+          {assessment.reasons.map((reason) => (
+            <Badge key={reason} variant="outline" className="whitespace-normal text-left font-normal text-[10px] py-0.5 px-1.5 bg-background">
+              {reason}
+            </Badge>
+          ))}
+          {lineupCount > 0 && (
+            <Badge variant="secondary" className="text-[10px] py-0.5 px-1.5 font-semibold">
+              {t.inLineups} {lineupCount} {t.lineupsSuffix}
+            </Badge>
+          )}
         </div>
-        <ReleaseAction assessment={assessment} lineupCount={lineupCount} onRelease={onRelease} fullWidth />
+        <ReleaseAction assessment={assessment} lineupCount={lineupCount} onRelease={onRelease} labels={labels} fullWidth />
       </CardContent>
     </Card>
   );
@@ -272,28 +308,33 @@ interface CandidateProps {
   assessment: ReleaseAssessment;
   lineupCount: number;
   onRelease: (assessment: ReleaseAssessment) => void;
+  labels: Record<ReleaseRecommendation, string>;
 }
 
 function ReleaseAction({ assessment, lineupCount, onRelease, fullWidth = false }: CandidateProps & { fullWidth?: boolean }) {
+  const t = useI18n();
   const { player } = assessment;
   const name = `${player.firstName} ${player.lastName}`;
+  const lineupNote = lineupCount > 0 ? ` (${t.inLineups.toLowerCase()} ${lineupCount} ${t.lineupsSuffix})` : '';
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" size="sm" className={fullWidth ? 'w-full' : undefined}>
-          <Trash2 className="size-4" /> Otpusti
+        <Button variant="destructive" size="sm" className={fullWidth ? 'w-full' : 'h-8 px-2.5 text-xs'}>
+          <Trash2 className="size-3.5 mr-1" /> {t.release}
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className="max-w-md">
         <AlertDialogHeader>
-          <AlertDialogTitle>Otpustiti igrača {name}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Igrač će biti trajno uklonjen iz lokalnog rostera{lineupCount > 0 ? ` i iz ${lineupCount} spremljenih postava` : ''}. Povrat je moguć samo ponovnim uvozom ili iz backupa.
+          <AlertDialogTitle>{t.releasePlayerTitle} {name}?</AlertDialogTitle>
+          <AlertDialogDescription className="text-xs sm:text-sm">
+            {t.releasePlayerBody}{lineupNote}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Odustani</AlertDialogCancel>
-          <AlertDialogAction onClick={() => onRelease(assessment)}>Da, otpusti igrača</AlertDialogAction>
+        <AlertDialogFooter className="gap-2 sm:gap-0">
+          <AlertDialogCancel className="text-xs sm:text-sm">{t.cancel}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => onRelease(assessment)} className="bg-destructive hover:bg-destructive/90 text-xs sm:text-sm">
+            {t.confirmRelease}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

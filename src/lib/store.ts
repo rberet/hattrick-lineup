@@ -2,12 +2,19 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Player, Lineup, LineupPlayer, TacticType } from '@/types/hattrick';
 import { v4 as uuidv4 } from 'uuid';
+import type { Locale } from '@/lib/i18n';
+
+export type ThemeMode = 'system' | 'light' | 'dark';
 
 interface AppState {
   players: Player[];
   lineups: Lineup[];
   currentLineupId: string | null;
   teamName: string;
+  locale: Locale;
+  theme: ThemeMode;
+  setLocale: (locale: Locale) => void;
+  setTheme: (theme: ThemeMode) => void;
   
   // Player actions
   setPlayers: (players: Player[]) => void;
@@ -70,7 +77,11 @@ export const useAppStore = create<AppState>()(
       players: [],
       lineups: [],
       currentLineupId: null,
-      teamName: 'My Team',
+      teamName: 'My Squad',
+      locale: 'en',
+      theme: 'system',
+      setLocale: (locale) => set({ locale }),
+      setTheme: (theme) => set({ theme }),
       
       // Player actions
       setPlayers: (players) => set((state) => {
@@ -241,6 +252,8 @@ export const useAppStore = create<AppState>()(
         players: state.players,
         lineups: state.lineups,
         teamName: state.teamName,
+        locale: state.locale,
+        theme: state.theme,
       }),
     }
   )

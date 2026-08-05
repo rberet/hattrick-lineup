@@ -16,51 +16,44 @@ import {
   ReserveCategory,
 } from '@/lib/ratings';
 import { useAppStore } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
 
 interface BasicLineupViewProps {
   lineupId: string;
 }
 
-// Position definitions matching Hattrick's layout order (Croatian labels)
-const LINEUP_POSITIONS = [
-  { position: 'keeper' as Position, label: 'Golman' },
-  { position: 'leftBack' as Position, label: 'Lijevi bočni' },
-  { position: 'leftCentralDefender' as Position, label: 'Lijevi stoper' },
-  { position: 'centralDefender' as Position, label: 'Srednji stoper' },
-  { position: 'rightCentralDefender' as Position, label: 'Desni stoper' },
-  { position: 'rightBack' as Position, label: 'Desni bočni' },
-  { position: 'leftWinger' as Position, label: 'Lijevo krilo' },
-  { position: 'leftInnerMidfield' as Position, label: 'Lijevi vezni' },
-  { position: 'innerMidfield' as Position, label: 'Srednji vezni' },
-  { position: 'rightInnerMidfield' as Position, label: 'Desni vezni' },
-  { position: 'rightWinger' as Position, label: 'Desno krilo' },
-  { position: 'leftForward' as Position, label: 'Lijevi napadač' },
-  { position: 'centralForward' as Position, label: 'Srednji napadač' },
-  { position: 'rightForward' as Position, label: 'Desni napadač' },
+// Position order matching Hattrick's layout
+const LINEUP_POSITIONS: Position[] = [
+  'keeper',
+  'leftBack',
+  'leftCentralDefender',
+  'centralDefender',
+  'rightCentralDefender',
+  'rightBack',
+  'leftWinger',
+  'leftInnerMidfield',
+  'innerMidfield',
+  'rightInnerMidfield',
+  'rightWinger',
+  'leftForward',
+  'centralForward',
+  'rightForward',
 ];
 
-// Reserve categories with Croatian labels
-const RESERVE_CATEGORIES: { key: ReserveCategory; label: string }[] = [
-  { key: 'goalkeeper', label: 'Golman' },
-  { key: 'defender', label: 'Odbrambeni' },
-  { key: 'wingback', label: 'Bek' },
-  { key: 'midfielder', label: 'Vezni' },
-  { key: 'forward', label: 'Napadač' },
-  { key: 'winger', label: 'Krilo' },
-  { key: 'extra', label: 'Dodatna' },
+// Reserve categories
+const RESERVE_CATEGORIES: ReserveCategory[] = [
+  'goalkeeper',
+  'defender',
+  'wingback',
+  'midfielder',
+  'forward',
+  'winger',
+  'extra',
 ];
-
-// Order labels in Croatian
-const ORDER_LABELS_HR: Record<PlayerOrder, string> = {
-  normal: 'Normalno',
-  offensive: 'Napadački',
-  defensive: 'Obrambeno',
-  towardsMiddle: 'Prema sredini',
-  towardsWing: 'Prema krilu',
-};
 
 export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
   const { players, lineups, setLineupPlayer, updateLineup } = useAppStore();
+  const t = useI18n();
 
   const lineup = lineups.find((l) => l.id === lineupId);
 
@@ -82,9 +75,14 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
     return new Set(lineup.players.map((lp) => lp.playerId));
   }, [lineup]);
 
+  const ratingContext = useMemo(
+    () => ({ tacticType: lineup?.tacticType, playStyle: lineup?.playStyle }),
+    [lineup?.tacticType, lineup?.playStyle]
+  );
+
   const reserves = useMemo(() => {
-    return getBestReserves(players, lineupPlayerIds, 2);
-  }, [players, lineupPlayerIds]);
+    return getBestReserves(players, lineupPlayerIds, 2, ratingContext);
+  }, [players, lineupPlayerIds, ratingContext]);
 
   const availablePlayers = useMemo(() => {
     if (!lineup) return players;
@@ -92,7 +90,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
   }, [players, lineup, lineupPlayerIds]);
 
   if (!lineup) {
-    return <div className="text-muted-foreground">No lineup selected</div>;
+    return <div className="text-muted-foreground">{t.noLineupSelected}</div>;
   }
 
   const getPlayerAtPosition = (position: Position): Player | undefined => {
@@ -137,69 +135,75 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
   return (
     <div className="space-y-4">
       {/* Main Lineup Section */}
-      <Card>
-        <CardHeader className="pb-2 bg-[#568f35] text-white rounded-t-lg">
-          <CardTitle className="text-sm font-medium">Lineup</CardTitle>
+      <Card className="overflow-hidden border-border/60 shadow-xs">
+        <CardHeader className="py-2.5 px-4 bg-emerald-700 dark:bg-emerald-800 text-white rounded-t-lg">
+          <CardTitle className="text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-between">
+            <span>{t.startingLineup}</span>
+            <span className="font-mono text-xs opacity-90">{lineup.players.length} / 11 {t.selectedCount}</span>
+          </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="divide-y">
+          <div className="divide-y divide-border/50">
             {LINEUP_POSITIONS
-              .filter((pos) => isPositionInFormation(pos.position))
+              .filter((pos) => isPositionInFormation(pos))
               .map((pos) => {
-                const player = getPlayerAtPosition(pos.position);
-                const order = getOrderAtPosition(pos.position);
+                const player = getPlayerAtPosition(pos);
+                const order = getOrderAtPosition(pos);
                 const currentPlayerId = lineup.players.find(
-                  (lp) => lp.position === pos.position
+                  (lp) => lp.position === pos
                 )?.playerId;
 
                 return (
                   <div
-                    key={pos.position}
-                    className="flex items-center gap-2 px-3 py-2 hover:bg-muted/50"
+                    key={pos}
+                    className="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 sm:px-4 sm:py-3 hover:bg-muted/40 transition-colors"
                   >
-                    <span className="text-xs text-muted-foreground w-28 shrink-0">
-                      {pos.label}
+                    <span className="text-xs font-semibold text-foreground/80 sm:w-32 shrink-0 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                      {t.position[pos]}
                     </span>
-                    <Select
-                      value={currentPlayerId || 'empty'}
-                      onValueChange={(value) => handlePlayerChange(pos.position, value)}
-                    >
-                      <SelectTrigger className="h-8 text-sm flex-1">
-                        <SelectValue placeholder="Prazno" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="empty">Prazno</SelectItem>
-                        {player && (
-                          <SelectItem value={player.id}>
-                            {player.firstName} {player.lastName}
-                          </SelectItem>
-                        )}
-                        {availablePlayers.map((p) => (
-                          <SelectItem key={p.id} value={p.id}>
-                            {p.firstName} {p.lastName}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {pos.position !== 'keeper' && (
+                    <div className="flex items-center gap-2 flex-1 w-full min-w-0">
                       <Select
-                        value={order}
-                        onValueChange={(value: PlayerOrder) =>
-                          handleOrderChange(pos.position, value)
-                        }
+                        value={currentPlayerId || 'empty'}
+                        onValueChange={(value) => handlePlayerChange(pos, value)}
                       >
-                        <SelectTrigger className="h-8 text-sm w-32">
-                          <SelectValue />
+                        <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 min-w-0 bg-background">
+                          <SelectValue placeholder={t.empty} />
                         </SelectTrigger>
                         <SelectContent>
-                          {getValidOrdersForPosition(pos.position).map((key) => (
-                            <SelectItem key={key} value={key}>
-                              {ORDER_LABELS_HR[key as PlayerOrder]}
+                          <SelectItem value="empty" className="text-muted-foreground italic">{t.emptySlot}</SelectItem>
+                          {player && (
+                            <SelectItem value={player.id} className="font-semibold">
+                              {player.firstName} {player.lastName} ({player.tsi.toLocaleString()} TSI)
+                            </SelectItem>
+                          )}
+                          {availablePlayers.map((p) => (
+                            <SelectItem key={p.id} value={p.id}>
+                              {p.firstName} {p.lastName} ({p.tsi.toLocaleString()} TSI)
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
-                    )}
+                      {pos !== 'keeper' && (
+                        <Select
+                          value={order}
+                          onValueChange={(value: PlayerOrder) =>
+                            handleOrderChange(pos, value)
+                          }
+                        >
+                          <SelectTrigger className="h-9 text-xs sm:text-sm w-32 sm:w-36 shrink-0 bg-background">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {getValidOrdersForPosition(pos).map((key) => (
+                              <SelectItem key={key} value={key} className="text-xs">
+                                {t.order[key as PlayerOrder]}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -208,30 +212,30 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
       </Card>
 
       {/* Reserves Section */}
-      <Card>
-        <CardHeader className="pb-2 bg-[#4a7a2e] text-white rounded-t-lg">
-          <CardTitle className="text-sm font-medium">Rezerve</CardTitle>
+      <Card className="overflow-hidden border-border/60 shadow-xs">
+        <CardHeader className="py-2.5 px-4 bg-emerald-800/90 dark:bg-emerald-900 text-white rounded-t-lg">
+          <CardTitle className="text-xs sm:text-sm font-semibold uppercase tracking-wider">{t.reservesAndSubs}</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="divide-y">
+          <div className="divide-y divide-border/50">
             {RESERVE_CATEGORIES.map((cat) => {
-              const slot = reserves[cat.key][0];
+              const slot = reserves[cat][0];
               return (
                 <div
-                  key={cat.key}
-                  className="flex items-center gap-2 px-3 py-2 hover:bg-muted/50"
+                  key={cat}
+                  className="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 sm:px-4 sm:py-2.5 hover:bg-muted/40 transition-colors"
                 >
-                  <span className="text-xs text-muted-foreground w-36 shrink-0">
-                    Rezerva {cat.label} (1)
+                  <span className="text-xs font-semibold text-muted-foreground sm:w-40 shrink-0">
+                    {t.reserveLabel} {t[cat === 'winger' ? 'wingerPos' : cat]}
                   </span>
                   <Select value={slot?.player?.id || 'empty'}>
-                    <SelectTrigger className="h-8 text-sm flex-1">
-                      <SelectValue placeholder="Prazno" />
+                    <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
+                      <SelectValue placeholder={t.empty} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="empty">Prazno</SelectItem>
+                      <SelectItem value="empty" className="text-muted-foreground italic">{t.empty}</SelectItem>
                       {slot?.player && (
-                        <SelectItem value={slot.player.id}>
+                        <SelectItem value={slot.player.id} className="font-semibold">
                           {slot.player.firstName} {slot.player.lastName}
                         </SelectItem>
                       )}
@@ -250,100 +254,105 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
       </Card>
 
       {/* Tactics Section */}
-      <Card>
-        <CardHeader className="pb-2 bg-[#4a7a2e] text-white rounded-t-lg">
-          <CardTitle className="text-sm font-medium">Taktike</CardTitle>
+      <Card className="overflow-hidden border-border/60 shadow-xs">
+        <CardHeader className="py-2.5 px-4 bg-emerald-800/90 dark:bg-emerald-900 text-white rounded-t-lg">
+          <CardTitle className="text-xs sm:text-sm font-semibold uppercase tracking-wider">{t.tacticsAndRoles}</CardTitle>
         </CardHeader>
-        <CardContent className="p-3 space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground w-20">Kapiten</span>
-            <Select
-              value={lineup.captain || 'empty'}
-              onValueChange={(value) =>
-                updateLineup(lineupId, { captain: value === 'empty' ? undefined : value })
-              }
-            >
-              <SelectTrigger className="h-8 text-sm flex-1">
-                <SelectValue placeholder="Trenerov izbor" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="empty">Trenerov izbor</SelectItem>
-                {lineup.players.map((lp) => {
-                  const p = players.find((pl) => pl.id === lp.playerId);
-                  if (!p) return null;
-                  return (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.firstName} {p.lastName}
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground w-20">Prekidi</span>
-            <Select
-              value={lineup.setPiecesTaker || 'empty'}
-              onValueChange={(value) =>
-                updateLineup(lineupId, { setPiecesTaker: value === 'empty' ? undefined : value })
-              }
-            >
-              <SelectTrigger className="h-8 text-sm flex-1">
-                <SelectValue placeholder="Trenerov izbor" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="empty">Trenerov izbor</SelectItem>
-                {lineup.players.map((lp) => {
-                  const p = players.find((pl) => pl.id === lp.playerId);
-                  if (!p) return null;
-                  return (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.firstName} {p.lastName}
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground w-20">Taktike</span>
-            <Select
-              value={lineup.tacticType || 'normal'}
-              onValueChange={(value) =>
-                updateLineup(lineupId, { tacticType: value as Lineup['tacticType'] })
-              }
-            >
-              <SelectTrigger className="h-8 text-sm flex-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="normal">Normalno</SelectItem>
-                <SelectItem value="pressing">Pressing</SelectItem>
-                <SelectItem value="counterAttacks">Kontranapadi</SelectItem>
-                <SelectItem value="attackOnWings">Napadi po krilu</SelectItem>
-                <SelectItem value="attackInTheMiddle">Napadi po sredini</SelectItem>
-                <SelectItem value="playCreatively">Kreativno</SelectItem>
-                <SelectItem value="longShots">Udari iz daljine</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground w-20">Stil igre</span>
-            <Select
-              value={lineup.playStyle || 'neutral'}
-              onValueChange={(value) =>
-                updateLineup(lineupId, { playStyle: value as Lineup['playStyle'] })
-              }
-            >
-              <SelectTrigger className="h-8 text-sm flex-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="defensive">Obrambeno</SelectItem>
-                <SelectItem value="neutral">Neutralno</SelectItem>
-                <SelectItem value="offensive">Napadački</SelectItem>
-              </SelectContent>
-            </Select>
+        <CardContent className="p-3 sm:p-4 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+              <span className="text-xs font-semibold text-muted-foreground w-24 shrink-0">{t.captain}</span>
+              <Select
+                value={lineup.captain || 'empty'}
+                onValueChange={(value) =>
+                  updateLineup(lineupId, { captain: value === 'empty' ? undefined : value })
+                }
+              >
+                <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
+                  <SelectValue placeholder={t.coachChoice} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="empty">{t.coachChoice}</SelectItem>
+                  {lineup.players.map((lp) => {
+                    const p = players.find((pl) => pl.id === lp.playerId);
+                    if (!p) return null;
+                    return (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.firstName} {p.lastName}
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+              <span className="text-xs font-semibold text-muted-foreground w-24 shrink-0">{t.setPiecesTaker}</span>
+              <Select
+                value={lineup.setPiecesTaker || 'empty'}
+                onValueChange={(value) =>
+                  updateLineup(lineupId, { setPiecesTaker: value === 'empty' ? undefined : value })
+                }
+              >
+                <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
+                  <SelectValue placeholder={t.coachChoice} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="empty">{t.coachChoice}</SelectItem>
+                  {lineup.players.map((lp) => {
+                    const p = players.find((pl) => pl.id === lp.playerId);
+                    if (!p) return null;
+                    return (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.firstName} {p.lastName}
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+              <span className="text-xs font-semibold text-muted-foreground w-24 shrink-0">{t.tactic}</span>
+              <Select
+                value={lineup.tacticType || 'normal'}
+                onValueChange={(value) =>
+                  updateLineup(lineupId, { tacticType: value as Lineup['tacticType'] })
+                }
+              >
+                <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="normal">{t.tacticName.normal}</SelectItem>
+                  <SelectItem value="pressing">{t.tacticName.pressing}</SelectItem>
+                  <SelectItem value="counterAttacks">{t.tacticName.counterAttacks}</SelectItem>
+                  <SelectItem value="attackOnWings">{t.tacticName.attackOnWings}</SelectItem>
+                  <SelectItem value="attackInTheMiddle">{t.tacticName.attackInTheMiddle}</SelectItem>
+                  <SelectItem value="playCreatively">{t.tacticName.playCreatively}</SelectItem>
+                  <SelectItem value="longShots">{t.tacticName.longShots}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+              <span className="text-xs font-semibold text-muted-foreground w-24 shrink-0">{t.playStyleLabel}</span>
+              <Select
+                value={lineup.playStyle || 'neutral'}
+                onValueChange={(value) =>
+                  updateLineup(lineupId, { playStyle: value as Lineup['playStyle'] })
+                }
+              >
+                <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="defensive">{t.playStyleName.defensive}</SelectItem>
+                  <SelectItem value="neutral">{t.playStyleName.neutral}</SelectItem>
+                  <SelectItem value="offensive">{t.playStyleName.offensive}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </CardContent>
       </Card>

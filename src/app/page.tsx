@@ -2,16 +2,46 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { ImportDialog } from '@/components/ImportDialog';
 import { PlayerList } from '@/components/PlayerList';
 import { WorstPlayers } from '@/components/WorstPlayers';
 import { LineupManager } from '@/components/LineupManager';
 import { useAppStore } from '@/lib/store';
-import { Users, Layout, Trophy, Download, GitFork, UserMinus } from 'lucide-react';
+import { useIsMounted } from '@/hooks/useIsMounted';
+import { I18nProvider, useI18n, LOCALES, type Locale } from '@/lib/i18n';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { ThemeProvider } from '@/components/ThemeProvider';
+import { type ThemeMode } from '@/lib/store';
+import { Users, Layout, Trophy, Download, GitFork, UserMinus, ChevronDown, Coffee, Sun, Moon, Monitor } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function Home() {
-  const { players, teamName, exportData } = useAppStore();
+  const isMounted = useIsMounted();
+  const locale = useAppStore((s) => s.locale);
+  const effectiveLocale: Locale = isMounted ? locale : 'en';
+
+  return (
+    <I18nProvider locale={effectiveLocale}>
+      <ThemeProvider>
+        <HomeContent />
+      </ThemeProvider>
+    </I18nProvider>
+  );
+}
+
+function HomeContent() {
+  const isMounted = useIsMounted();
+  const { players: storePlayers, teamName: storeTeamName, exportData, locale, setLocale, theme, setTheme } = useAppStore();
+  const t = useI18n();
+
+  const players = isMounted ? storePlayers : [];
+  const teamName = isMounted ? storeTeamName : t.mySquad;
 
   const handleExport = () => {
     const data = exportData();
@@ -27,23 +57,31 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
+    <div className="min-h-screen bg-transparent flex flex-col font-sans">
       {/* Header */}
-      <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-50 shadow-xs">
-        <div className="container mx-auto px-4 py-3">
-          <div className="flex items-center justify-between">
+      <header className="border-b border-border/50 bg-card/75 backdrop-blur-xl sticky top-0 z-50 shadow-xs">
+        <div className="container mx-auto px-3 sm:px-4 py-2.5 sm:py-3">
+          <div className="flex items-center justify-between gap-2">
             <motion.div 
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex items-center gap-3"
+              className="flex items-center gap-2.5 sm:gap-3.5 min-w-0"
             >
-              <div className="w-10 h-10 rounded-xl bg-linear-to-br from-primary to-green-700 flex items-center justify-center shadow-lg shadow-primary/20">
-                <Trophy className="w-5 h-5 text-white" />
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-500 via-primary to-green-700 flex items-center justify-center shadow-lg shadow-primary/25 ring-2 ring-primary/20 shrink-0">
+                <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-white animate-pulse-slow" />
               </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-foreground">Hattrick Assistant</h1>
-                <p className="text-xs text-muted-foreground font-medium">
-                  {players.length} players in roster
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <h1 className="text-base sm:text-xl font-semibold tracking-tight text-foreground bg-gradient-to-r from-foreground via-foreground to-foreground/80 bg-clip-text truncate">
+                    Hattrick Assistant
+                  </h1>
+                  <Badge variant="outline" className="text-[9px] sm:text-[10px] uppercase font-semibold tracking-wider px-1.5 sm:px-2 py-0.5 bg-primary/10 text-primary border-primary/20 shrink-0">
+                    Pro
+                  </Badge>
+                </div>
+                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium flex items-center gap-1.5 mt-0.5 truncate">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                  <span className="truncate">{teamName || t.mySquad}</span> • <span className="font-semibold text-foreground">{players.length}</span> {t.players}
                 </p>
               </div>
             </motion.div>
@@ -51,21 +89,133 @@ export default function Home() {
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex items-center gap-2"
+              className="flex items-center gap-1.5 sm:gap-2 shrink-0"
             >
               <ImportDialog />
-              <Button variant="outline" size="sm" onClick={handleExport} disabled={players.length === 0} className="hidden sm:flex">
-                <Download className="w-4 h-4 mr-2" />
-                Export
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={handleExport} 
+                disabled={players.length === 0} 
+                className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:text-primary hover:border-primary/40 transition-all text-xs sm:text-sm"
+                title={t.exportData}
+                suppressHydrationWarning
+              >
+                <Download className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">{t.exportData}</span>
               </Button>
-              <Button variant="ghost" size="icon" asChild className="rounded-full">
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="h-9 px-2.5 sm:px-3 border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 hover:border-amber-500/50 transition-all text-xs sm:text-sm font-semibold"
+                title={t.buyMeACoffee}
+              >
+                <a
+                  href="https://www.paypal.me/rberet"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Coffee className="w-4 h-4 sm:mr-1.5 text-amber-600 dark:text-amber-400" />
+                  <span className="hidden sm:inline">{t.buyMeACoffee}</span>
+                </a>
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:border-primary/40 transition-all text-xs sm:text-sm flex items-center gap-2"
+                    title="Select language"
+                    suppressHydrationWarning
+                  >
+                    <img
+                      src={LOCALES[isMounted ? locale : 'en']?.flagUrl}
+                      alt=""
+                      className="w-4.5 h-3 object-cover rounded-xs border border-black/10 shrink-0"
+                    />
+                    <span className="hidden sm:inline font-medium">
+                      {LOCALES[isMounted ? locale : 'en']?.label}
+                    </span>
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-40 p-1">
+                  {(Object.keys(LOCALES) as Locale[]).map((locKey) => {
+                    const item = LOCALES[locKey];
+                    const isSelected = (isMounted ? locale : 'en') === locKey;
+                    return (
+                      <DropdownMenuItem
+                        key={locKey}
+                        onClick={() => setLocale(locKey)}
+                        className={`flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg ${
+                          isSelected ? 'bg-primary/10 text-primary font-semibold' : ''
+                        }`}
+                      >
+                        <img
+                          src={item.flagUrl}
+                          alt={item.label}
+                          className="w-4.5 h-3 object-cover rounded-xs border border-black/10 shrink-0"
+                        />
+                        <span>{item.label}</span>
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:border-primary/40 transition-all text-xs sm:text-sm flex items-center gap-1.5"
+                    title={t.themeLabel}
+                    suppressHydrationWarning
+                  >
+                    {(!isMounted || theme === 'system') && <Monitor className="w-4 h-4 text-muted-foreground" />}
+                    {isMounted && theme === 'light' && <Sun className="w-4 h-4 text-amber-500" />}
+                    {isMounted && theme === 'dark' && <Moon className="w-4 h-4 text-indigo-400" />}
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-36 p-1">
+                  <DropdownMenuItem
+                    onClick={() => setTheme('light')}
+                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg ${
+                      isMounted && theme === 'light' ? 'bg-primary/10 text-primary font-semibold' : ''
+                    }`}
+                  >
+                    <Sun className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span>{t.themeLight}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setTheme('dark')}
+                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg ${
+                      isMounted && theme === 'dark' ? 'bg-primary/10 text-primary font-semibold' : ''
+                    }`}
+                  >
+                    <Moon className="w-4 h-4 text-indigo-400 shrink-0" />
+                    <span>{t.themeDark}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setTheme('system')}
+                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg ${
+                      isMounted && theme === 'system' ? 'bg-primary/10 text-primary font-semibold' : ''
+                    }`}
+                  >
+                    <Monitor className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <span>{t.themeSystem}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button variant="ghost" size="icon" asChild className="h-9 w-9 rounded-full hover:bg-muted">
                 <a
                   href="https://github.com/rberet/hattrick-lineup"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Open the Hattrick Lineup repository on GitHub"
                 >
-                  <GitFork className="w-5 h-5" />
+                  <GitFork className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" />
                 </a>
               </Button>
             </motion.div>
@@ -76,28 +226,37 @@ export default function Home() {
       {/* Main Content */}
       <main className="flex-1 container mx-auto px-4 py-8">
         <Tabs defaultValue="lineup" className="space-y-8">
-          <div className="flex justify-center">
-            <TabsList className="grid w-full max-w-2xl grid-cols-3 p-1 bg-muted/50 backdrop-blur-sm rounded-full">
-              <TabsTrigger value="lineup" className="rounded-full data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all duration-300">
-                <Layout className="w-4 h-4 mr-2" />
-                Lineup Builder
+          <div className="flex justify-center w-full overflow-x-auto pb-1 no-scrollbar">
+            <TabsList className="flex w-full min-w-[340px] sm:max-w-2xl grid-cols-3 p-1.5 bg-muted/60 backdrop-blur-md rounded-2xl border border-border/40 shadow-inner">
+              <TabsTrigger 
+                value="lineup" 
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+              >
+                <Layout className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span>{t.lineupBuilder}</span>
               </TabsTrigger>
-              <TabsTrigger value="players" className="rounded-full data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all duration-300">
-                <Users className="w-4 h-4 mr-2" />
-                Players ({players.length})
+              <TabsTrigger 
+                value="players" 
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+              >
+                <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span>{t.playersTab} ({players.length})</span>
               </TabsTrigger>
-              <TabsTrigger value="worst" className="rounded-full data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all duration-300">
-                <UserMinus className="w-4 h-4 mr-2" />
-                <span className="sm:hidden">Najgori</span>
-                <span className="hidden sm:inline">Najgori igrači</span>
+              <TabsTrigger 
+                value="worst" 
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+              >
+                <UserMinus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span className="sm:hidden">{t.audit}</span>
+                <span className="hidden sm:inline">{t.squadAudit}</span>
               </TabsTrigger>
             </TabsList>
           </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+            transition={{ duration: 0.3 }}
           >
             <TabsContent value="lineup" className="space-y-6 m-0 focus-visible:outline-none">
               <LineupManager />
@@ -105,9 +264,9 @@ export default function Home() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+            transition={{ duration: 0.3 }}
           >
             <TabsContent value="worst" className="space-y-6 m-0 focus-visible:outline-none">
               <WorstPlayers />
@@ -115,9 +274,9 @@ export default function Home() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+            transition={{ duration: 0.3 }}
           >
             <TabsContent value="players" className="space-y-6 m-0 focus-visible:outline-none">
               <PlayerList />
@@ -127,13 +286,14 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t py-8 mt-auto bg-card/30 backdrop-blur-sm">
-        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p className="font-medium">
-            Hattrick Lineup Assistant
-          </p>
-          <p className="mt-2 text-xs opacity-70">
-            Build optimal lineups with your Hattrick player data
+      <footer className="border-t border-border/40 py-6 mt-auto bg-card/40 backdrop-blur-md">
+        <div className="container mx-auto px-4 text-center text-xs text-muted-foreground">
+          <div className="flex items-center justify-center gap-2 font-semibold text-foreground/80 mb-1">
+            <Trophy className="w-4 h-4 text-primary" />
+            <span>{t.footerTitle}</span>
+          </div>
+          <p className="opacity-75">
+            {t.footerSubtitle}
           </p>
         </div>
       </footer>

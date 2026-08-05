@@ -1,6 +1,31 @@
 import type { Player, Position } from '@/types/hattrick';
 import { getBestOrderForPosition } from '@/lib/ratings';
 
+/** Localized reason strings for release assessments (with parameter support) */
+export interface ReasonStrings {
+  lowPeakRating: (rating: string) => string;
+  limitedVersatility: string;
+  limitedPotential: string;
+  weakForm: (form: number) => string;
+  lowTsi: string;
+  poorWageEfficiency: string;
+  injuredWeeks: (weeks: number) => string;
+  suspended: string;
+  lowerOverallValue: string;
+}
+
+export const DEFAULT_REASON_STRINGS: ReasonStrings = {
+  lowPeakRating: (rating) => `Low peak rating (${rating})`,
+  limitedVersatility: 'Limited versatility',
+  limitedPotential: 'Limited development potential',
+  weakForm: (form) => `Weak form (${form})`,
+  lowTsi: 'TSI among the lowest in the roster',
+  poorWageEfficiency: 'Poor wage-to-performance ratio',
+  injuredWeeks: (weeks) => `Injured for ${weeks} more weeks`,
+  suspended: 'Suspended',
+  lowerOverallValue: 'Relatively lower overall value in the roster',
+};
+
 export type ReleaseRecommendation = 'release' | 'review' | 'keep';
 
 export interface ReleaseAssessment {
@@ -42,7 +67,10 @@ function availabilityScore(player: Player): number {
   return 100;
 }
 
-export function assessReleaseCandidates(players: Player[]): ReleaseAssessment[] {
+export function assessReleaseCandidates(
+  players: Player[],
+  reasonsStrings: ReasonStrings = DEFAULT_REASON_STRINGS
+): ReleaseAssessment[] {
   if (players.length === 0) return [];
 
   const raw = players.map((player) => {
@@ -85,14 +113,14 @@ export function assessReleaseCandidates(players: Player[]): ReleaseAssessment[] 
       clamp((player.loyalty / 20) * 100) * 0.02;
 
     const reasons: string[] = [];
-    if (bestRating < 5) reasons.push(`Niska vršna ocjena (${bestRating.toFixed(1)})`);
-    if (versatilityRating < 4.5) reasons.push('Ograničena svestranost');
-    if (player.age >= 29) reasons.push('Ograničen razvojni potencijal');
-    if (player.form <= 4) reasons.push(`Slaba forma (${player.form})`);
-    if (tsiPercentile <= 20) reasons.push('TSI među najnižima u rosteru');
-    if (wageEfficiencyPercentile <= 25 && player.salary > 0) reasons.push('Slab odnos plate i učinka');
-    if (player.injuryLevel > 0) reasons.push(`Povrijeđen još ${player.injuryLevel} sedmica`);
-    if (player.cards >= 2) reasons.push('Suspendiran');
+    if (bestRating < 5) reasons.push(reasonsStrings.lowPeakRating(bestRating.toFixed(1)));
+    if (versatilityRating < 4.5) reasons.push(reasonsStrings.limitedVersatility);
+    if (player.age >= 29) reasons.push(reasonsStrings.limitedPotential);
+    if (player.form <= 4) reasons.push(reasonsStrings.weakForm(player.form));
+    if (tsiPercentile <= 20) reasons.push(reasonsStrings.lowTsi);
+    if (wageEfficiencyPercentile <= 25 && player.salary > 0) reasons.push(reasonsStrings.poorWageEfficiency);
+    if (player.injuryLevel > 0) reasons.push(reasonsStrings.injuredWeeks(player.injuryLevel));
+    if (player.cards >= 2) reasons.push(reasonsStrings.suspended);
 
     return {
       ...item,
@@ -103,7 +131,9 @@ export function assessReleaseCandidates(players: Player[]): ReleaseAssessment[] 
   }).sort((a, b) => a.retentionScore - b.retentionScore);
 
   const releaseSlots = players.length >= 5 ? Math.max(1, Math.floor(players.length * 0.2)) : 0;
-  const reviewSlots = players.length >= 3 ? Math.max(1, Math.ceil(players.length * 0.2)) : 0;
+  // For small squads (2-4 players), still allow review recommendations
+  const reviewSlots =
+    players.length >= 3 ? Math.max(1, Math.ceil(players.length * 0.2)) : players.length;
 
   return scored.map((item, index) => {
     let recommendation: ReleaseRecommendation = 'keep';
@@ -119,7 +149,7 @@ export function assessReleaseCandidates(players: Player[]): ReleaseAssessment[] 
       bestRating: item.bestRating,
       versatilityRating: item.versatilityRating,
       wageEfficiencyPercentile: item.wageEfficiencyPercentile,
-      reasons: item.reasons.length > 0 ? item.reasons : ['Relativno niža ukupna vrijednost u rosteru'],
+      reasons: item.reasons.length > 0 ? item.reasons : [reasonsStrings.lowerOverallValue],
     };
   });
 }

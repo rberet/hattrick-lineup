@@ -339,23 +339,23 @@ const CSV_COLUMN_MAPPINGS: Record<string, string> = {
   // Position Ratings
   'gk': 'rating_GK',
   'cd': 'rating_CD',
-  'cd o': 'rating_CD O',
-  'cd tw': 'rating_CD TW',
+  'cd o': 'rating_CD_O',
+  'cd tw': 'rating_CD_TW',
   'wb': 'rating_WB',
-  'wb o': 'rating_WB O',
-  'wb d': 'rating_WB D',
-  'wb tm': 'rating_WB TM',
+  'wb o': 'rating_WB_O',
+  'wb d': 'rating_WB_D',
+  'wb tm': 'rating_WB_TM',
   'im': 'rating_IM',
-  'im o': 'rating_IM O',
-  'im d': 'rating_IM D',
-  'im tw': 'rating_IM TW',
+  'im o': 'rating_IM_O',
+  'im d': 'rating_IM_D',
+  'im tw': 'rating_IM_TW',
   'w': 'rating_W',
-  'w o': 'rating_W O',
-  'w d': 'rating_W D',
-  'w tm': 'rating_W TM',
+  'w o': 'rating_W_O',
+  'w d': 'rating_W_D',
+  'w tm': 'rating_W_TM',
   'fw': 'rating_FW',
-  'fw d': 'rating_FW D',
-  'fw tw': 'rating_FW TW',
+  'fw d': 'rating_FW_D',
+  'fw tw': 'rating_FW_TW',
 
   // Bosnian/Croatian/Serbian
   'državljanstvo': 'nationality',
@@ -405,11 +405,78 @@ const SPECIALTY_MAPPINGS: Record<string, Specialty> = {
   'unpredictable': 'unpredictable',
   'nepredvidiv': 'unpredictable',
   'head': 'head',
+  'head specialist': 'head',
   'glava': 'head',
   'glavonja': 'head',
   'regainer': 'regainer',
   'support': 'support',
+  // German
+  'technisch': 'technical',
+  'schnell': 'quick',
+  'kräftig': 'powerful',
+  'unberechenbar': 'unpredictable',
+  'kopfball': 'head',
+  // French
+  'technique': 'technical',
+  'rapide': 'quick',
+  'puissant': 'powerful',
+  'imprévisible': 'unpredictable',
+  // Spanish
+  'técnico': 'technical',
+  'rápido': 'quick',
+  'potente': 'powerful',
+  'impredecible': 'unpredictable',
+  // Italian
+  'tecnico': 'technical',
+  'veloce': 'quick',
+  'imprevedibile': 'unpredictable',
+  // Dutch
+  'snel': 'quick',
+  'krachtig': 'powerful',
+  'onvoorspelbaar': 'unpredictable',
+  // Swedish
+  'teknisk': 'technical',
+  'snabb': 'quick',
+  'stark': 'powerful',
+  'oförutsägbar': 'unpredictable',
 };
+
+// Hattrick CSV exports use a fixed column order across languages.
+// When header names are not recognized (unknown locale), fall back to
+// positional mapping based on the canonical export layout.
+const POSITIONAL_COLUMN_MAP: readonly string[] = [
+  'nationality',       // 0
+  'shirtNumber',       // 1
+  'name',              // 2
+  'playerId',          // 3
+  'coach',             // 4
+  'specialty',         // 5
+  'motherClubBonus',   // 6
+  'injuries',          // 7
+  'cards',             // 8
+  'transferListed',    // 9
+  'age',               // 10
+  'ageDays',           // 11
+  'tsi',               // 12
+  'salary',            // 13
+  'weeksInClub',       // 14
+  'experience',        // 15
+  'leadership',        // 16
+  'loyalty',           // 17
+  'form',              // 18
+  'stamina',           // 19
+  'keeper',            // 20
+  'defending',         // 21
+  'playmaking',        // 22
+  'winger',            // 23
+  'passing',           // 24
+  'scoring',           // 25
+  'setPieces',         // 26
+  'lastMatchDate',     // 27
+  'lastMatchRating',   // 28
+  'lastMatchPosition', // 29
+  'category',          // 30
+];
 
 // Parse CSV data
 export function parseHattrickCSV(csvString: string): Player[] {
@@ -420,15 +487,46 @@ export function parseHattrickCSV(csvString: string): Player[] {
 
   // Parse header row
   const headers = parseCSVLine(lines[0]).map((h) => h.toLowerCase().trim());
-  
+
   // Map headers to our field names
   const columnMap: Record<number, string> = {};
+  const unmappedHeaders: string[] = [];
+  let mappedCount = 0;
   headers.forEach((header, index) => {
     const mappedField = CSV_COLUMN_MAPPINGS[header];
     if (mappedField) {
       columnMap[index] = mappedField;
+      mappedCount++;
+    } else if (header) {
+      unmappedHeaders.push(header);
     }
   });
+
+  // If most headers are unrecognized, the file is likely in a language we
+  // don't have mappings for. Fall back to positional mapping.
+  const usePositionalMapping =
+    mappedCount < headers.filter(Boolean).length * 0.5 &&
+    headers.length >= POSITIONAL_COLUMN_MAP.length - 1;
+
+  if (usePositionalMapping) {
+    const positionalMap: Record<number, string> = {};
+    headers.forEach((_, index) => {
+      const field = POSITIONAL_COLUMN_MAP[index];
+      if (field) positionalMap[index] = field;
+    });
+    // Replace header-based mapping entirely
+    for (const key of Object.keys(columnMap)) delete columnMap[Number(key)];
+    Object.assign(columnMap, positionalMap);
+    console.info(
+      '[hattrick-lineup] Unrecognized CSV headers; falling back to positional column mapping ' +
+      '(canonical Hattrick export order).'
+    );
+  } else if (unmappedHeaders.length > 0) {
+    console.warn(
+      `[hattrick-lineup] Unmapped CSV columns: ${unmappedHeaders.join(', ')}. ` +
+      'These columns were ignored during import.'
+    );
+  }
 
   const players: Player[] = [];
 
@@ -555,12 +653,12 @@ function createPlayerFromCSVData(data: Record<string, string>, rowIndex: number)
   // Parse position ratings
   const positionRatings: Record<string, number> = {};
   const ratingKeys = [
-    'rating_GK', 
-    'rating_CD', 'rating_CD O', 'rating_CD TW', 
-    'rating_WB', 'rating_WB O', 'rating_WB D', 'rating_WB TM',
-    'rating_IM', 'rating_IM O', 'rating_IM D', 'rating_IM TW',
-    'rating_W', 'rating_W O', 'rating_W D', 'rating_W TM',
-    'rating_FW', 'rating_FW D', 'rating_FW TW'
+    'rating_GK',
+    'rating_CD', 'rating_CD_O', 'rating_CD_TW',
+    'rating_WB', 'rating_WB_O', 'rating_WB_D', 'rating_WB_TM',
+    'rating_IM', 'rating_IM_O', 'rating_IM_D', 'rating_IM_TW',
+    'rating_W', 'rating_W_O', 'rating_W_D', 'rating_W_TM',
+    'rating_FW', 'rating_FW_D', 'rating_FW_TW'
   ];
 
   ratingKeys.forEach(key => {
@@ -602,10 +700,10 @@ function createPlayerFromCSVData(data: Record<string, string>, rowIndex: number)
     cards,
     transferListed,
     nationality: data.nationality || undefined,
-    shirtNumber: getDecimal('shirtNumber'),
+    shirtNumber: data.shirtNumber ? getInteger('shirtNumber') : undefined,
     coach: data.coach || undefined,
-    isCoach: getBoolean('coach'),
-    weeksInClub: getDecimal('weeksInClub'),
+    isCoach: getBoolean('coach') || (!!data.coach && data.coach !== ''),
+    weeksInClub: data.weeksInClub ? getInteger('weeksInClub') : undefined,
     lastMatchDate: data.lastMatchDate || undefined,
     lastMatchRating: getDecimal('lastMatchRating'),
     lastMatchPosition: data.lastMatchPosition || undefined,
