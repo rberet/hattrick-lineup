@@ -21,6 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://hattrick-lineup.vercel.app"),
   title: "Hattrick Lineup Assistant",
   description: "Build optimal lineups for your Hattrick team with player data import and team rating calculations",
   keywords: [
@@ -54,6 +55,9 @@ export const metadata: Metadata = {
     title: "Hattrick Lineup Assistant",
     description: "Build optimal lineups for your Hattrick team with player data import and team rating calculations",
     images: ["/og-image.png"],
+  },
+  alternates: {
+    canonical: "/",
   },
   robots: {
     index: true,
