@@ -61,8 +61,8 @@ function HomeContent() {
   return (
     <div className="min-h-screen bg-transparent flex flex-col font-sans">
       {/* Header */}
-      <header className="border-b border-border/50 bg-card/75 backdrop-blur-xl sticky top-0 z-50 shadow-xs">
-        <div className="container mx-auto px-3 sm:px-4 py-2.5 sm:py-3">
+      <header className="border-b border-border/50 bg-card/85 backdrop-blur-xl sticky top-0 z-50 shadow-xs">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-2.5 sm:py-3 max-w-7xl">
           <div className="flex items-center justify-between gap-2">
             <motion.div 
               initial={{ opacity: 0, x: -20 }}
@@ -70,19 +70,19 @@ function HomeContent() {
               className="flex items-center gap-2.5 sm:gap-3.5 min-w-0"
             >
               <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-500 via-primary to-green-700 flex items-center justify-center shadow-lg shadow-primary/25 ring-2 ring-primary/20 shrink-0">
-                <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-white animate-pulse-slow" />
+                <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-white animate-pulse-slow" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <h1 className="text-base sm:text-xl font-semibold tracking-tight text-foreground bg-gradient-to-r from-foreground via-foreground to-foreground/80 bg-clip-text truncate">
+                  <h1 className="text-base sm:text-xl font-bold tracking-tight text-foreground truncate">
                     Hattrick Assistant
                   </h1>
-                  <Badge variant="outline" className="text-[9px] sm:text-[10px] uppercase font-semibold tracking-wider px-1.5 sm:px-2 py-0.5 bg-primary/10 text-primary border-primary/20 shrink-0">
+                  <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-wider px-1.5 sm:px-2 py-0.5 bg-primary/10 text-primary border-primary/20 shrink-0">
                     Pro
                   </Badge>
                 </div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium flex items-center gap-1.5 mt-0.5 truncate">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5 mt-0.5 truncate">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true" />
                   <span className="truncate">{teamName || t.mySquad}</span> • <span className="font-semibold text-foreground">{players.length}</span> {t.players}
                 </p>
               </div>
@@ -99,26 +99,28 @@ function HomeContent() {
                 size="sm" 
                 onClick={handleExport} 
                 disabled={players.length === 0} 
-                className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:text-primary hover:border-primary/40 transition-all text-xs sm:text-sm"
+                className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:text-primary hover:border-primary/40 transition-all text-xs sm:text-sm font-medium"
                 title={t.exportData}
+                aria-label={t.exportData}
                 suppressHydrationWarning
               >
-                <Download className="w-4 h-4 sm:mr-2" />
+                <Download className="w-4 h-4 sm:mr-2" aria-hidden="true" />
                 <span className="hidden sm:inline">{t.exportData}</span>
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 asChild
-                className="h-9 px-2.5 sm:px-3 border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 hover:border-amber-500/50 transition-all text-xs sm:text-sm font-semibold"
+                className="h-9 px-2.5 sm:px-3 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 hover:border-amber-500/50 transition-all text-xs sm:text-sm font-semibold"
                 title={t.buyMeACoffee}
+                aria-label={t.buyMeACoffee}
               >
                 <a
                   href="https://www.paypal.me/rberet"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Coffee className="w-4 h-4 sm:mr-1.5 text-amber-600 dark:text-amber-400" />
+                  <Coffee className="w-4 h-4 sm:mr-1.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                   <span className="hidden sm:inline">{t.buyMeACoffee}</span>
                 </a>
               </Button>
@@ -127,21 +129,22 @@ function HomeContent() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:border-primary/40 transition-all text-xs sm:text-sm flex items-center gap-2"
-                    title="Select language"
+                    className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:border-primary/40 transition-all text-xs sm:text-sm flex items-center gap-2 font-medium"
+                    title={t.selectLanguage}
+                    aria-label={t.selectLanguage}
                     suppressHydrationWarning
                   >
                     <Image
                       src={LOCALES[isMounted ? locale : 'en']?.flagUrl}
-                      alt=""
+                      alt={LOCALES[isMounted ? locale : 'en']?.label || ''}
                       width={18}
                       height={12}
                       className="w-4.5 h-3 object-cover rounded-xs border border-black/10 shrink-0"
                     />
-                    <span className="hidden sm:inline font-medium">
+                    <span className="hidden sm:inline">
                       {LOCALES[isMounted ? locale : 'en']?.label}
                     </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-40 p-1">
@@ -152,8 +155,8 @@ function HomeContent() {
                       <DropdownMenuItem
                         key={locKey}
                         onClick={() => setLocale(locKey)}
-                        className={`flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg ${
-                          isSelected ? 'bg-primary/10 text-primary font-semibold' : ''
+                        className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg ${
+                          isSelected ? 'bg-primary/10 text-primary font-bold' : 'font-medium'
                         }`}
                       >
                         <Image
@@ -176,40 +179,41 @@ function HomeContent() {
                     size="sm"
                     className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:border-primary/40 transition-all text-xs sm:text-sm flex items-center gap-1.5"
                     title={t.themeLabel}
+                    aria-label={t.themeLabel}
                     suppressHydrationWarning
                   >
-                    {(!isMounted || theme === 'system') && <Monitor className="w-4 h-4 text-muted-foreground" />}
-                    {isMounted && theme === 'light' && <Sun className="w-4 h-4 text-amber-500" />}
-                    {isMounted && theme === 'dark' && <Moon className="w-4 h-4 text-indigo-400" />}
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                    {(!isMounted || theme === 'system') && <Monitor className="w-4 h-4 text-muted-foreground" aria-hidden="true" />}
+                    {isMounted && theme === 'light' && <Sun className="w-4 h-4 text-amber-500" aria-hidden="true" />}
+                    {isMounted && theme === 'dark' && <Moon className="w-4 h-4 text-indigo-400" aria-hidden="true" />}
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-36 p-1">
                   <DropdownMenuItem
                     onClick={() => setTheme('light')}
-                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg ${
-                      isMounted && theme === 'light' ? 'bg-primary/10 text-primary font-semibold' : ''
+                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg ${
+                      isMounted && theme === 'light' ? 'bg-primary/10 text-primary font-bold' : 'font-medium'
                     }`}
                   >
-                    <Sun className="w-4 h-4 text-amber-500 shrink-0" />
+                    <Sun className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
                     <span>{t.themeLight}</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => setTheme('dark')}
-                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg ${
-                      isMounted && theme === 'dark' ? 'bg-primary/10 text-primary font-semibold' : ''
+                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg ${
+                      isMounted && theme === 'dark' ? 'bg-primary/10 text-primary font-bold' : 'font-medium'
                     }`}
                   >
-                    <Moon className="w-4 h-4 text-indigo-400 shrink-0" />
+                    <Moon className="w-4 h-4 text-indigo-400 shrink-0" aria-hidden="true" />
                     <span>{t.themeDark}</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => setTheme('system')}
-                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg ${
-                      isMounted && theme === 'system' ? 'bg-primary/10 text-primary font-semibold' : ''
+                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg ${
+                      isMounted && theme === 'system' ? 'bg-primary/10 text-primary font-bold' : 'font-medium'
                     }`}
                   >
-                    <Monitor className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <Monitor className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
                     <span>{t.themeSystem}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -221,7 +225,7 @@ function HomeContent() {
                   rel="noopener noreferrer"
                   aria-label="Open the Hattrick Lineup repository on GitHub"
                 >
-                  <GitFork className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" />
+                  <GitFork className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" aria-hidden="true" />
                 </a>
               </Button>
             </motion.div>
@@ -230,44 +234,44 @@ function HomeContent() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 container mx-auto px-4 py-8">
-        <Tabs defaultValue="lineup" className="space-y-8">
+      <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 max-w-7xl w-full">
+        <Tabs defaultValue="lineup" className="space-y-6 sm:space-y-8 w-full">
           <div className="flex justify-center w-full overflow-x-auto pb-1 no-scrollbar">
-            <TabsList className="flex w-full min-w-[500px] sm:max-w-4xl grid-cols-5 p-1.5 bg-muted/60 backdrop-blur-md rounded-2xl border border-border/40 shadow-inner">
+            <TabsList className="flex w-full min-w-[500px] max-w-5xl grid-cols-5 p-1.5 bg-muted/60 backdrop-blur-md rounded-2xl border border-border/50 shadow-inner">
               <TabsTrigger 
                 value="lineup" 
-                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-semibold data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
-                <Layout className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <Layout className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{t.lineupBuilder}</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="players" 
-                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-semibold data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
-                <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{t.playersTab} ({players.length})</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="worst" 
-                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-semibold data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
-                <UserMinus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <UserMinus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span className="sm:hidden">{t.audit}</span>
                 <span className="hidden sm:inline">{t.squadAudit}</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="training" 
-                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-semibold data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
-                <Dumbbell className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <Dumbbell className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{t.trainingTab}</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="staff" 
-                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-semibold data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
-                <UserCog className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <UserCog className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{t.staffTab}</span>
               </TabsTrigger>
             </TabsList>
@@ -277,8 +281,9 @@ function HomeContent() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
+            className="w-full"
           >
-            <TabsContent value="lineup" className="space-y-6 m-0 focus-visible:outline-none">
+            <TabsContent value="lineup" className="space-y-6 m-0 focus-visible:outline-none w-full">
               <LineupManager />
             </TabsContent>
           </motion.div>
@@ -287,8 +292,9 @@ function HomeContent() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
+            className="w-full"
           >
-            <TabsContent value="worst" className="space-y-6 m-0 focus-visible:outline-none">
+            <TabsContent value="worst" className="space-y-6 m-0 focus-visible:outline-none w-full">
               <WorstPlayers />
             </TabsContent>
           </motion.div>
@@ -297,8 +303,9 @@ function HomeContent() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
+            className="w-full"
           >
-            <TabsContent value="players" className="space-y-6 m-0 focus-visible:outline-none">
+            <TabsContent value="players" className="space-y-6 m-0 focus-visible:outline-none w-full">
               <PlayerList />
             </TabsContent>
           </motion.div>
@@ -307,8 +314,9 @@ function HomeContent() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
+            className="w-full"
           >
-            <TabsContent value="training" className="space-y-6 m-0 focus-visible:outline-none">
+            <TabsContent value="training" className="space-y-6 m-0 focus-visible:outline-none w-full">
               <TrainingAdvisor />
             </TabsContent>
           </motion.div>
@@ -317,8 +325,9 @@ function HomeContent() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
+            className="w-full"
           >
-            <TabsContent value="staff" className="space-y-6 m-0 focus-visible:outline-none">
+            <TabsContent value="staff" className="space-y-6 m-0 focus-visible:outline-none w-full">
               <StaffAdvisor />
             </TabsContent>
           </motion.div>
@@ -326,13 +335,13 @@ function HomeContent() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border/40 py-6 mt-auto bg-card/40 backdrop-blur-md">
-        <div className="container mx-auto px-4 text-center text-xs text-muted-foreground">
-          <div className="flex items-center justify-center gap-2 font-semibold text-foreground/80 mb-1">
-            <Trophy className="w-4 h-4 text-primary" />
+      <footer className="border-t border-border/40 py-6 mt-auto bg-card/60 backdrop-blur-md w-full">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 text-center text-xs text-muted-foreground max-w-7xl">
+          <div className="flex items-center justify-center gap-2 font-bold text-foreground mb-1">
+            <Trophy className="w-4 h-4 text-primary" aria-hidden="true" />
             <span>{t.footerTitle}</span>
           </div>
-          <p className="opacity-75">
+          <p className="text-muted-foreground">
             {t.footerSubtitle}
           </p>
         </div>

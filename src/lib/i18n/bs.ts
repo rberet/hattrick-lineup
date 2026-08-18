@@ -464,6 +464,104 @@ export const bs: TranslationDict = {
   themeLight: 'Svijetla',
   themeDark: 'Tamna',
 
+  // Language & UI additions
+  selectLanguage: 'Odaberi jezik',
+  importedRatingStar: 'Uvezena ocjena',
+  injuryDaysShort: 'd',
+  remove: 'Ukloni',
+
+  // Dynamic import messages
+  importSuccess: 'Uspješno uvezeno',
+  restoreSuccess: 'Uspješno vraćeno',
+  parseFileError: 'Neuspješno parsiranje fajla',
+  pasteDataPrompt: 'Molimo zalijepite podatke o igračima',
+  parseDataError: 'Neuspješno parsiranje podataka',
+  sampleLoadedSuccess: 'Učitana probna ekipa igrača',
+  noPlayersInImportData: 'Nisu pronađeni igrači u podacima',
+
+  // SEO & Educational Content
+  seoTitle: 'Kompletni Hattrick kreator postava, kalkulator ocjena i prediktor meča',
+  seoDescription:
+    'Hattrick Lineup Assistant je besplatan online alat za menadžere Hattricka, legendarne online fudbalske igre. Uvezi ekipu, složi optimalnu početnu jedanaestorku na interaktivnom terenu, uporedi formacije, dobij ocjene veznog reda, odbrane i napada u stvarnom vremenu te predvidi ishod utakmice prije meča - sve u tvom pretraživaču, bez slanja podataka na server.',
+  featuresTitle: 'Sve što je potrebno Hattrick menadžeru',
+  featureLineupBuilderTitle: 'Interaktivno slaganje postave',
+  featureLineupBuilderDesc:
+    'Prevuci i spusti igrače na vizuelni fudbalski teren. Odaberi jednu od 8 Hattrick formacija, postavi individualne naloge (napadački, defanzivno, prema krilu ili sredini) i prati ocjenu prikladnosti za svaku poziciju.',
+  featureAutoOptimizeTitle: 'Auto-optimizacija uz taktiku',
+  featureAutoOptimizeDesc:
+    'Jednim klikom globalno postavi najboljih 11 - optimizator rješava cjelokupni raspored za odabranu taktiku i stil igre, osiguravajući da nijedna pozicija ne uzme igrača potrebnijeg za jaču ukupnu postavu.',
+  featureTeamRatingsTitle: 'Ocjene tima u stvarnom vremenu',
+  featureTeamRatingsDesc:
+    'Ocjene veznog reda, lijeve/srednje/desne odbrane i lijevog/srednjeg/desnog napada automatski se ažuriraju čim promijeniš postavu, instrukcije, taktiku ili stil igre. Forma, izdržljivost, lojalnost i matični bonus su uključeni.',
+  featureMatchPredictorTitle: 'Prediktor meča uz xG',
+  featureMatchPredictorDesc:
+    'Uporedi svoje ocjene sa bilo kojim protivnikom, podesi prednost domaćeg terena i pregledaj posjed, očekivane golove i vjerovatnoće pobjede, remija i poraza izračunate Poissonovim modelom.',
+  featureSquadAuditTitle: 'Analiza ekipe i kandidati za otpust',
+  featureSquadAuditDesc:
+    'Score zadržavanja rangira svakog igrača po pozicijskom kvalitetu, svestranosti, razvojnom potencijalu, TSI-ju, formi, efikasnosti plate i dostupnosti - olakšavajući odluke o transferima i otpuštanju.',
+  featureDataImportTitle: 'Fleksibilan uvoz podataka',
+  featureDataImportDesc:
+    'Uvezi svoj roster iz CHPP XML-a, lokaliziranih CSV izvoza (Hattrick Organizer, Hattrick Youthclub i drugi) ili JSON-a - sa automatskim prepoznavanjem formata i jezika.',
+  featureBbcodeExportTitle: 'Izvoz postave u BBCode formatu',
+  featureBbcodeExportDesc:
+    'Kopiraj postavu u formatu spremnom za Hattrick forum, uključujući zaglavlje meča, rezerve grupisane po ulogama, kapitena i izvođača prekida.',
+  featurePrivacyTitle: 'Privatno, lokalno i višejezično',
+  featurePrivacyDesc:
+    'Sve se izvršava lokalno u tvom pretraživaču - bez registracije, bez servera i bez praćenja. Interfejs je dostupan na bosanskom, engleskom, njemačkom, francuskom i španskom jeziku, uz svijetli i tamni način rada.',
+  howToTitle: 'Kako složiti optimalnu Hattrick postavu',
+  step1:
+    'Uvezi igrače - učitaj CHPP XML ili CSV izvoz iz Hattricka, zalijepi JSON ili učitaj probnu ekipu za istraživanje mogućnosti.',
+  step2: 'Kreiraj postavu - odaberi naziv i formaciju (4-4-2, 3-5-2, 4-3-3 i druge).',
+  step3:
+    'Složi prvih 11 - prevuci igrače na teren ili klikni na poziciju za prikaz rangirane liste kandidata sa preporučenim individualnim nalozima.',
+  step4:
+    'Optimizuj - koristi Auto-Optimizaciju ili Najbolju formaciju kako bi algoritam pronašao najjači sastav za trenutnu ekipu, taktiku i stil igre.',
+  step5:
+    'Analiziraj i podijeli - provjeri ocjene tima, predvidi meč protiv protivničkih ocjena i kopiraj postavu kao BBCode za Hattrick forum.',
+  formationsSectionTitle: 'Podržane Hattrick formacije',
+  formationsSectionSubtitle:
+    'Promijeni formaciju u bilo kom trenutku - igrači koji se uklapaju u novu formaciju ostaju na terenu, a alat Najbolja formacija rangira svih osam sistema za tvoj roster.',
+  formation442Note: 'uravnoteženi klasik sa čvrstom igrom po krilima',
+  formation352Note: 'kontrola veznog reda uz krilne prodore',
+  formation433Note: 'širina u napadu uz trojku u sredini terena',
+  formation343Note: 'ofanzivni pritisak sa tri isturena napadača',
+  formation451Note: 'kompaktan vezni red, izuzetno čvrsta postavka',
+  formation541Note: 'odbrambeni bedem sa krilnom podrškom',
+  formation532Note: 'primarno defanzivna taktika sa dva napadača',
+  formation253Note: 'maksimalni pritisak i preopterećenje veze',
+  engineSectionTitle: 'Kako funkcioniše sistem izračuna ocjena',
+  engineSectionP1:
+    'Snaga tima u Hattricku određuje se kroz sedam sektora: vezni red, tri sektora odbrane i tri sektora napada. Ovaj asistent aproksimira Hattrick match engine - efektivna vještina svakog igrača kombinuje bazične atribute sa formom, izdržljivošću, lojalnošću i matičnim bonusom kluba, a pozicioni ponderi raspoređuju doprinos po sektorima. Individualni nalozi, timska taktika, stil igre, specijalnosti i uvezene ocjene utiču na tačan score na svakoj poziciji.',
+  engineSectionP2:
+    'Prediktor meča ide korak dalje: poređenje napada i protivničke odbrane stvara očekivane golove (xG), a Poissonov model pretvara ih u vjerovatnoće pobjede, neriješenog i poraza uz procjenu posjeda - omogućavajući objektivno poređenje varijanti prije postavljanja naloga u igri.',
+  faqSectionTitle: 'Često postavljana pitanja',
+  faqQ1: 'Šta je Hattrick Lineup Assistant?',
+  faqA1:
+    'Hattrick Lineup Assistant je besplatan alat u pretraživaču za menadžere online igre Hattrick. Uvozi stvarne podatke tvojih igrača, pomaže u slaganju i optimizaciji postave na interaktivnom terenu, računa ocjene za svih sedam sektora, predviđa ishode utakmica i analizira ekipu radi pronalaska kandidata za otpust.',
+  faqQ2: 'Kako da uvezem svoje Hattrick igrače?',
+  faqA2:
+    'Koristi dugme "Uvezi igrače": učitaj CHPP XML fajl, CSV izvoz igrača (npr. iz Hattrick Organizera ili Hattrick Youthcluba, uključujući lokalizovane izvoze) ili direktno zalijepi JSON podatke. Aplikacija automatski prepoznaje format, a možeš učitati i probnu ekipu.',
+  faqQ3: 'Da li su podaci mog tima sigurni i privatni?',
+  faqA3:
+    'Da. Asistent se u potpunosti izvršava unutar tvog pretraživača - podaci o igračima, postave i postavke čuvaju se samo u lokalnoj memoriji tvog uređaja. Ništa se ne šalje na vanjske servere, nije potreban korisnički račun i podaci se ne dijele s trećim stranama.',
+  faqQ4: 'Kako se računaju ocjene tima?',
+  faqA4:
+    'Efektivna vještina svakog igrača izračunava se iz osnovnih vještina prilagođenih formom, izdržljivošću, lojalnošću i bonusom matičnog kluba. Specifični pozicioni koeficijenti zatim raspoređuju doprinos na vezu, odbranu i napad. Odabrana taktika, stil igre, nalozi i iskustvo utiču na konačne ocjene.',
+  faqQ5: 'Šta radi Auto-Optimizacija?',
+  faqA5:
+    'Auto-Optimizacija rješava problem globalnog rasporeda za odabranu formaciju: ocjenjuje svakog dostupnog igrača na svakoj poziciji (uključujući optimalni individualni nalog), uračunava bonuse taktike i stila, te bira kombinaciju sa najvećim ukupnim učinkom. Povrijeđeni i suspendovani igrači se automatski izuzimaju.',
+  faqQ6: 'Koje formacije i taktike su podržane?',
+  faqA6:
+    'Ugrađeno je osam formacija: 3-5-2, 3-4-3, 4-4-2, 4-3-3, 4-5-1, 5-4-1, 5-3-2 i 2-5-3. Taktike uključuju Normalno, Pressing, Kontranapade, Napade po krilu, Napade po sredini, Kreativnu igru i Udarce iz daljine, uz defanzivni, neutralni ili ofanzivni stil igre.',
+  faqQ7: 'Mogu li podijeliti postavu na Hattrick forumu?',
+  faqA7:
+    'Da - funkcija "Kopiraj BBCode" generiše tabelu formatiranu za Hattrick forum sa početnom postavom, opcionim zaglavljem utakmice, rezervama grupisanim po ulogama, kapitenom i izvođačem prekida.',
+  faqQ8: 'Da li je alat besplatan i otvorenog koda?',
+  faqA8:
+    'Asistent je potpuno besplatan za korištenje, a izvorni kod je javno dostupan na GitHubu pod MIT licencom. Ako ti je alat koristan, razvoj možeš podržati putem dugmeta "Kupi mi kafu".',
+  seoDisclaimer:
+    'Hattrick Lineup Assistant je neslužbeni navijački alat i nije povezan sa Hattrick Ltd. Odlično funkcioniše uz Hattrick Organizer, Hattrick Youthclub i druge CHPP aplikacije. Dostupan je na bosanskom, engleskom, njemačkom, francuskom i španskom jeziku.',
+
   close: 'Zatvori',
   save: 'Sačuvaj',
 };

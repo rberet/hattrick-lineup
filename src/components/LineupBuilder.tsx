@@ -463,22 +463,24 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
             </Dialog>
           </div>
           <div className="flex items-center justify-between gap-2 xl:justify-end">
-            <div className="flex items-center border rounded-md">
+            <div className="flex items-center border rounded-md" role="group" aria-label="View mode">
               <Button
                 variant={viewMode === 'field' ? 'secondary' : 'ghost'}
                 size="sm"
                 className="h-8 px-2 rounded-r-none"
                 onClick={() => setViewMode('field')}
+                aria-label="Field view"
               >
-                <LayoutGrid className="w-4 h-4" />
+                <LayoutGrid className="w-4 h-4" aria-hidden="true" />
               </Button>
               <Button
                 variant={viewMode === 'basic' ? 'secondary' : 'ghost'}
                 size="sm"
                 className="h-8 px-2 rounded-l-none"
                 onClick={() => setViewMode('basic')}
+                aria-label="Table list view"
               >
-                <List className="w-4 h-4" />
+                <List className="w-4 h-4" aria-hidden="true" />
               </Button>
             </div>
             <Badge variant="outline" className="bg-background">
@@ -552,7 +554,16 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                 <Tooltip delayDuration={200}>
                   <TooltipTrigger asChild>
                     <motion.div
-                      className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${t.position[slot.position]}: ${player ? `${player.firstName} ${player.lastName}` : t.selectForPosition}`}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handlePositionClick(slot.position);
+                        }
+                      }}
+                      className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10 focus-visible:outline-2 focus-visible:outline-amber-300 focus-visible:outline-offset-4 rounded-2xl"
                       style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
                       onClick={() => handlePositionClick(slot.position)}
                       onDragOver={handleDragOver}
@@ -584,7 +595,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                                </span>
                             </div>
                             
-                            <Shirt className="w-7 h-7 text-emerald-400 mb-0.5 mt-1" strokeWidth={1.75} />
+                            <Shirt className="w-7 h-7 text-emerald-400 mb-0.5 mt-1" strokeWidth={1.75} aria-hidden="true" />
                             
                             <span className="text-[10px] font-semibold truncate max-w-15 px-1.5 py-0.5 bg-black/60 rounded-md leading-tight text-center text-emerald-100 border border-emerald-500/20">
                               {player.lastName.substring(0, 9)}
@@ -614,16 +625,17 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                       
                       {player && (
                         <motion.button
+                          aria-label={`${t.remove} ${player.firstName} ${player.lastName}`}
                           initial={{ opacity: 0, scale: 0 }}
                           animate={{ opacity: 1, scale: 1 }}
                           whileHover={{ scale: 1.25 }}
-                          className="absolute -top-2.5 -right-2.5 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center text-white shadow-xl border-2 border-white z-30 cursor-pointer hover:bg-red-700 transition-colors"
+                          className="absolute -top-2.5 -right-2.5 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center text-white shadow-xl border-2 border-white z-30 cursor-pointer hover:bg-red-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                           onClick={(e) => {
                             e.stopPropagation();
                             removeLineupPlayer(lineupId, slot.position);
                           }}
                         >
-                          <X className="w-3.5 h-3.5" />
+                          <X className="w-3.5 h-3.5" aria-hidden="true" />
                         </motion.button>
                       )}
                     </motion.div>
@@ -819,8 +831,8 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                 <CardHeader className="pb-3 border-b bg-muted/30">
                   <CardTitle className="text-sm flex items-center justify-between">
                     <span>{t.selectForPosition} <span className="text-primary">{t.position[selectedPosition]}</span></span>
-                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setSelectedPosition(null)}>
-                      <X className="w-3 h-3" />
+                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setSelectedPosition(null)} aria-label={t.close}>
+                      <X className="w-3 h-3" aria-hidden="true" />
                     </Button>
                   </CardTitle>
                 </CardHeader>

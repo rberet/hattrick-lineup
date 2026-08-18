@@ -464,6 +464,104 @@ export const de: TranslationDict = {
   themeLight: 'Hell',
   themeDark: 'Dunkel',
 
+  // Language & UI additions
+  selectLanguage: 'Sprache wählen',
+  importedRatingStar: 'Importierte Bewertung',
+  injuryDaysShort: 'T',
+  remove: 'Entfernen',
+
+  // Dynamic import messages
+  importSuccess: 'Erfolgreich importiert',
+  restoreSuccess: 'Erfolgreich wiederhergestellt',
+  parseFileError: 'Datei konnte nicht analysiert werden',
+  pasteDataPrompt: 'Bitte fügen Sie Ihre Spielerdaten ein',
+  parseDataError: 'Daten konnten nicht analysiert werden',
+  sampleLoadedSuccess: 'Beispielteam geladen',
+  noPlayersInImportData: 'Keine Spieler in den Daten gefunden',
+
+  // SEO & Educational Content
+  seoTitle: 'Der komplette Hattrick Aufstellungs-Planer, Bewertungsrechner und Spielvorhersager',
+  seoDescription:
+    'Hattrick Lineup Assistant ist ein kostenloses Online-Tool für Manager von Hattrick, dem legendären Online-Fußballmanager. Importieren Sie Ihren Kader, stellen Sie die optimale Startelf auf einem interaktiven Spielfeld auf, vergleichen Sie Formationen, erhalten Sie Echtzeit-Bewertungen für Mittelfeld, Abwehr und Angriff und prognostizieren Sie Spielergebnisse vor dem Spieltag – alles direkt im Browser, ohne dass Ihre Daten das Gerät verlassen.',
+  featuresTitle: 'Alles, was ein Hattrick-Manager braucht',
+  featureLineupBuilderTitle: 'Interaktiver Aufstellungs-Planer',
+  featureLineupBuilderDesc:
+    'Ziehen Sie Spieler per Drag-and-Drop auf das Spielfeld. Wählen Sie aus 8 Hattrick-Formationen, erteilen Sie individuelle Anweisungen (offensiv, defensiv, zur Mitte oder nach außen) und sehen Sie sofort die Eignungsbewertung für jede Position.',
+  featureAutoOptimizeTitle: 'Taktikbewusste Auto-Optimierung',
+  featureAutoOptimizeDesc:
+    'Ein Klick weist weltweit die beste Elf zu – der Optimierer löst das vollständige Zuordnungsproblem für die gewählte Taktik und Spielweise, damit keine Position einen Spieler blockiert, der für eine stärkere Gesamtaufstellung benötigt wird.',
+  featureTeamRatingsTitle: 'Echtzeit-Teambewertungen',
+  featureTeamRatingsDesc:
+    'Bewertungen für Mittelfeld, linke/zentrale/rechte Abwehr und linken/zentralen/rechten Angriff aktualisieren sich sofort, wenn Sie Aufstellung, Anweisungen, Taktik oder Spielstil ändern. Form, Kondition, Loyalität und Mutterklub-Bonus werden berücksichtigt.',
+  featureMatchPredictorTitle: 'Spielvorhersage mit xG',
+  featureMatchPredictorDesc:
+    'Vergleichen Sie Ihre Bewertungen mit denen jedes Gegners, passen Sie den Heimvorteil an und erhalten Sie Ballbesitz, Expected Goals sowie Sieg-, Unentschieden- und Niederlagen-Wahrscheinlichkeiten, berechnet mit einem Poisson-Ergebnismodell.',
+  featureSquadAuditTitle: 'Kader-Audit & Verkaufskandidaten',
+  featureSquadAuditDesc:
+    'Ein Halte-Score bewertet jeden Spieler nach Positionsqualität, Vielseitigkeit, Entwicklungspotenzial, TSI, Form, Gehaltseffizienz und Verfügbarkeit – das erleichtert Entscheidungen über Transfers und Freigaben.',
+  featureDataImportTitle: 'Flexibler Datenimport',
+  featureDataImportDesc:
+    'Importieren Sie Ihren Kader aus CHPP XML, lokalisierten CSV-Exporten (Hattrick Organizer, Hattrick Youthclub u. a.) oder JSON – mit automatischer Erkennung von Format und Sprache.',
+  featureBbcodeExportTitle: 'BBCode-Aufstellungsexport',
+  featureBbcodeExportDesc:
+    'Kopieren Sie Ihre Aufstellung als fertige Hattrick-BBCode-Tabelle inklusive Spiel-Kopfzeile, Reservisten geordnet nach Positionen, Kapitän und Standardschütze – perfekt für Team- und Forumsbeiträge.',
+  featurePrivacyTitle: 'Privat, lokal & mehrsprachig',
+  featurePrivacyDesc:
+    'Alles läuft in Ihrem Browser und wird lokal gespeichert – kein Konto, kein Server, kein Tracking. Benutzeroberfläche verfügbar auf Deutsch, Englisch, Bosnisch, Französisch und Spanisch, mit Hell- und Dunkelmodus.',
+  howToTitle: 'So erstellen Sie Ihre optimale Hattrick-Aufstellung',
+  step1:
+    'Spieler importieren – laden Sie einen CHPP XML- oder CSV-Export aus Hattrick hoch, fügen Sie JSON ein oder laden Sie das Beispielteam zum Ausprobieren.',
+  step2: 'Aufstellung erstellen – wählen Sie Name und Formation (4-4-2, 3-5-2, 4-3-3 und mehr).',
+  step3:
+    'Startelf zusammenstellen – ziehen Sie Spieler auf das Feld oder klicken Sie auf eine Position für eine Liste geeigneter Kandidaten mit empfohlenen Anweisungen.',
+  step4:
+    'Optimieren – nutzen Sie Auto-Optimierung oder Beste Formation, damit der Algorithmus die stärkste Aufstellung für Kader, Taktik und Spielweise findet.',
+  step5:
+    'Analysieren & Teilen – prüfen Sie die Teambewertungen, prognostizieren Sie das Spiel gegen die gegnerischen Werte und kopieren Sie die Aufstellung als BBCode ins Hattrick-Forum.',
+  formationsSectionTitle: 'Unterstützte Hattrick-Formationen',
+  formationsSectionSubtitle:
+    'Wechseln Sie die Formation jederzeit – passende Spieler bleiben erhalten, und das Tool Beste Formation bewertet alle acht Systeme für Ihren aktuellen Kader.',
+  formation442Note: 'ausgewogener Klassiker mit starkem Flügelspiel',
+  formation352Note: 'Mittelfeldkontrolle mit offensiven Flügelspielern',
+  formation433Note: 'Angriffsbreite und starkes zentrales Mittelfeldtrio',
+  formation343Note: 'Offensivdruck mit drei echten Stürmern',
+  formation451Note: 'kompaktes Mittelfeld, sehr schwer zu knacken',
+  formation541Note: 'Abwehrriegel mit Entlastung über die Flügel',
+  formation532Note: 'defensivstark mit zwei Spitzen',
+  formation253Note: 'maximale Mittelfeld- und Angriffskontrolle',
+  engineSectionTitle: 'So funktioniert die Bewertungs-Engine',
+  engineSectionP1:
+    'Die Teamstärke in Hattrick wird durch sieben Sektoren bestimmt: Mittelfeld, drei Abwehr- und drei Angriffssektoren. Dieser Assistent nähert die Hattrick-Match-Engine an: Die effektive Spielerstärke kombiniert Basisattribute mit Form, Kondition, Loyalität und Mutterklub-Bonus, und positionsspezifische Gewichtungen verteilen sie auf die Sektoren. Individuelle Anweisungen, Teamtaktik, Spielstil, Spezialitäten und importierte Positionsnoten fließen in den exakten Wert auf jedem Platz ein.',
+  engineSectionP2:
+    'Der Spielvorhersager geht einen Schritt weiter: Angriff gegen gegnerische Abwehr ermittelt Expected Goals, und ein Poisson-Modell errechnet daraus Sieg-, Remis- und Niederlagewahrscheinlichkeiten sowie den Ballbesitz – so können Sie Aufstellungen objektiv vergleichen, bevor Sie die Befehle im Spiel festlegen.',
+  faqSectionTitle: 'Häufig gestellte Fragen (FAQ)',
+  faqQ1: 'Was ist der Hattrick Lineup Assistant?',
+  faqA1:
+    'Hattrick Lineup Assistant ist ein kostenloses, browserbasiertes Tool für Manager des Online-Fußballmanagers Hattrick. Es importiert Ihre echten Spielerdaten, hilft beim Aufstellen und Optimieren auf einem interaktiven Spielfeld, berechnet Teambewertungen für alle sieben Sektoren, prognostiziert Spielergebnisse und prüft Ihren Kader auf Verkaufskandidaten.',
+  faqQ2: 'Wie importiere ich meine Hattrick-Spieler?',
+  faqA2:
+    'Klicken Sie auf "Spieler importieren": Laden Sie eine CHPP XML-Datei oder einen CSV-Export (z. B. aus Hattrick Organizer oder Hattrick Youthclub) hoch oder fügen Sie JSON-Daten ein. Die App erkennt das Format automatisch, und Sie können auch einen Beispielkader laden.',
+  faqQ3: 'Sind meine Teamdaten sicher und privat?',
+  faqA3:
+    'Ja. Der Assistent läuft vollständig in Ihrem Browser – Spielerdaten, Aufstellungen und Einstellungen werden nur im lokalen Speicher Ihres Browsers abgelegt. Es wird nichts an Server übertragen, es ist kein Konto nötig und es werden keine Daten weitergegeben.',
+  faqQ4: 'Wie werden die Teambewertungen berechnet?',
+  faqA4:
+    'Die effektive Stärke jedes Spielers basiert auf Grundskills, angepasst an Form, Kondition, Loyalität und Mutterklub-Bonus. Positionsspezifische Gewichtungen verteilen diesen Wert auf Mittelfeld, Abwehr und Sturm. Taktik, Spielweise, Anweisungen, Spezialitäten und Erfahrung fließen in die Positionsnoten ein.',
+  faqQ5: 'Was bewirkt die Auto-Optimierung?',
+  faqA5:
+    'Die Auto-Optimierung löst das globale Zuordnungsproblem für die gewählte Formation: Sie bewertet jeden verfügbaren Spieler auf jeder Position (inklusive der besten Anweisung), berücksichtigt Taktik- und Spielstilboni und wählt die Kombination mit der höchsten Gesamtpunktzahl. Verletzte und gesperrte Spieler werden automatisch ausgeschlossen.',
+  faqQ6: 'Welche Formationen und Taktiken werden unterstützt?',
+  faqA6:
+    'Acht Formationen sind integriert: 3-5-2, 3-4-3, 4-4-2, 4-3-3, 4-5-1, 5-4-1, 5-3-2 und 2-5-3. Die Taktiken umfassen Normal, Pressing, Konter, Flügelspiel, Durch die Mitte, Kreativ spielen und Weitschüsse, kombiniert mit defensiver, neutraler oder offensiver Ausrichtung.',
+  faqQ7: 'Kann ich meine Aufstellung im Hattrick-Forum teilen?',
+  faqA7:
+    'Ja – die Funktion "BBCode kopieren" erstellt eine Hattrick-formatierte Tabelle mit Startelf, optionaler Kopfzeile, nach Positionen sortierten Reservisten, Kapitän und Standardschütze, die direkt in Forenbeiträge eingefügt werden kann.',
+  faqQ8: 'Ist das Tool kostenlos und Open Source?',
+  faqA8:
+    'Der Assistent ist komplett kostenlos und der Quellcode steht auf GitHub unter der MIT-Lizenz bereit. Wenn Ihnen das Tool gefällt, können Sie die Weiterentwicklung über den "Spendier mir einen Kaffee"-Button unterstützen.',
+  seoDisclaimer:
+    'Hattrick Lineup Assistant ist ein inoffizielles Fan-Tool und steht in keiner Verbindung zu Hattrick Ltd. Funktioniert hervorragend zusammen mit Hattrick Organizer, Hattrick Youthclub und weiteren CHPP-Anwendungen. Verfügbar auf Deutsch, Englisch, Bosnisch, Französisch und Spanisch.',
+
   close: 'Schließen',
   save: 'Speichern',
 };

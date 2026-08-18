@@ -1,64 +1,7 @@
-const FEATURES = [
-  {
-    title: 'Interactive lineup builder',
-    description:
-      'Drag and drop players onto a visual football pitch. Pick from 8 Hattrick formations, set individual orders (offensive, defensive, towards wing or middle) and see a live suitability score on every position.',
-  },
-  {
-    title: 'Tactic-aware auto-optimize',
-    description:
-      'One click assigns your best XI globally - the optimizer solves the full assignment problem for the selected tactic and play style, so no position steals a player needed for a stronger overall lineup.',
-  },
-  {
-    title: 'Real-time team ratings',
-    description:
-      'Midfield, left/central/right defense and left/central/right attack ratings update instantly as you change the lineup, orders, tactic or play style. Form, stamina, loyalty and mother-club bonus are all included.',
-  },
-  {
-    title: 'Match predictor with xG',
-    description:
-      'Compare your ratings against any opponent, tune home advantage and get possession, expected goals and win/draw/loss probabilities computed with a Poisson scoreline model.',
-  },
-  {
-    title: 'Squad audit & release candidates',
-    description:
-      'A retention score ranks every player by positional quality, versatility, age potential, TSI, form, wage efficiency and availability - making transfer and release decisions easier.',
-  },
-  {
-    title: 'Flexible data import',
-    description:
-      'Import your roster from CHPP XML, localized CSV exports (Hattrick Organizer, Hattrick Youthclub and more) or JSON - with automatic format and language detection.',
-  },
-  {
-    title: 'BBCode lineup export',
-    description:
-      'Copy your lineup as a ready-to-paste Hattrick BBCode table including match header, reserves, captain and set-piece taker - perfect for team and forum posts.',
-  },
-  {
-    title: 'Private, local & multilingual',
-    description:
-      'Everything runs in your browser and is saved locally - no account, no server, no tracking. Interface available in English, Bosnian, German, French and Spanish, with light and dark mode.',
-  },
-];
+'use client';
 
-const STEPS = [
-  'Import your players - upload a CHPP XML or CSV export from Hattrick, paste JSON, or load the built-in sample squad to explore the app.',
-  'Create a lineup - choose a name and formation (4-4-2, 3-5-2, 4-3-3 and more).',
-  'Build your XI - drag players onto the pitch or click a position to see a ranked list of candidates with recommended individual orders.',
-  'Optimize - use Auto-Optimize or Best Formation to let the engine find the strongest lineup and formation for your current squad, tactic and play style.',
-  'Analyze & share - check team ratings, predict the match against your opponent’s ratings, and copy the lineup as BBCode for the Hattrick forum.',
-];
-
-const FORMATIONS = [
-  { name: '4-4-2', note: 'balanced classic with solid wing play' },
-  { name: '3-5-2', note: 'midfield control with wing runners' },
-  { name: '4-3-3', note: 'attacking width and central midfield trio' },
-  { name: '3-4-3', note: 'offensive pressure with three forwards' },
-  { name: '4-5-1', note: 'compact midfield, hard to break down' },
-  { name: '5-4-1', note: 'defensive wall with wing support' },
-  { name: '5-3-2', note: 'defense-first with two strikers' },
-  { name: '2-5-3', note: 'all-in midfield overload' },
-];
+import { useI18n } from '@/lib/i18n';
+import { Sparkles, Layout, Trophy, Cpu, HelpCircle, ArrowRight } from 'lucide-react';
 
 export const FAQ = [
   {
@@ -96,75 +39,126 @@ export const FAQ = [
 ];
 
 export function SeoContent() {
+  const t = useI18n();
+
+  const features = [
+    { title: t.featureLineupBuilderTitle, description: t.featureLineupBuilderDesc },
+    { title: t.featureAutoOptimizeTitle, description: t.featureAutoOptimizeDesc },
+    { title: t.featureTeamRatingsTitle, description: t.featureTeamRatingsDesc },
+    { title: t.featureMatchPredictorTitle, description: t.featureMatchPredictorDesc },
+    { title: t.featureSquadAuditTitle, description: t.featureSquadAuditDesc },
+    { title: t.featureDataImportTitle, description: t.featureDataImportDesc },
+    { title: t.featureBbcodeExportTitle, description: t.featureBbcodeExportDesc },
+    { title: t.featurePrivacyTitle, description: t.featurePrivacyDesc },
+  ];
+
+  const steps = [t.step1, t.step2, t.step3, t.step4, t.step5];
+
+  const formations = [
+    { name: '4-4-2', note: t.formation442Note },
+    { name: '3-5-2', note: t.formation352Note },
+    { name: '4-3-3', note: t.formation433Note },
+    { name: '3-4-3', note: t.formation343Note },
+    { name: '4-5-1', note: t.formation451Note },
+    { name: '5-4-1', note: t.formation541Note },
+    { name: '5-3-2', note: t.formation532Note },
+    { name: '2-5-3', note: t.formation253Note },
+  ];
+
+  const faqs = [
+    { q: t.faqQ1, a: t.faqA1 },
+    { q: t.faqQ2, a: t.faqA2 },
+    { q: t.faqQ3, a: t.faqA3 },
+    { q: t.faqQ4, a: t.faqA4 },
+    { q: t.faqQ5, a: t.faqA5 },
+    { q: t.faqQ6, a: t.faqA6 },
+    { q: t.faqQ7, a: t.faqA7 },
+    { q: t.faqQ8, a: t.faqA8 },
+  ];
+
   return (
-    <section className="border-t border-border/40 bg-card/30">
-      <div className="container mx-auto px-4 py-12 sm:py-16 space-y-14 max-w-5xl">
+    <section aria-labelledby="seo-heading" className="border-t border-border/40 bg-card/40 backdrop-blur-xs w-full">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-12 sm:py-16 space-y-12 sm:space-y-16 w-full">
         {/* Intro */}
-        <div className="space-y-4 text-center">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            The complete Hattrick lineup builder, rating calculator and match predictor
+        <div className="space-y-4 text-center max-w-4xl mx-auto">
+          <h2 id="seo-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground">
+            {t.seoTitle}
           </h2>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Hattrick Lineup Assistant is a free online tool for managers of{' '}
-            <strong className="text-foreground font-semibold">Hattrick</strong>, the legendary online
-            football manager. Import your squad, build the optimal starting eleven on an interactive
-            pitch, compare formations, get real-time midfield, defense and attack ratings, and predict
-            match results before match day - all in your browser, with your data staying on your device.
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            {t.seoDescription}
           </p>
         </div>
 
         {/* Features */}
-        <div>
-          <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-center mb-6">
-            Everything a Hattrick manager needs
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {FEATURES.map((feature) => (
+        <div className="space-y-6 w-full">
+          <div className="flex items-center justify-center gap-2 text-center">
+            <Sparkles className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              {t.featuresTitle}
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+            {features.map((feature) => (
               <article
                 key={feature.title}
-                className="rounded-xl border border-border/60 bg-card p-4 shadow-xs"
+                className="rounded-2xl border border-border/70 bg-card p-4.5 sm:p-5 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between"
               >
-                <h4 className="font-semibold text-sm mb-1.5">{feature.title}</h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">{feature.description}</p>
+                <div>
+                  <h4 className="font-bold text-sm sm:text-base text-foreground mb-2">{feature.title}</h4>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
+                </div>
               </article>
             ))}
           </div>
         </div>
 
         {/* How to use */}
-        <div>
-          <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-center mb-6">
-            How to build your optimal Hattrick lineup
-          </h3>
-          <ol className="space-y-3 max-w-3xl mx-auto list-none counter-reset-none">
-            {STEPS.map((step, index) => (
-              <li key={index} className="flex gap-3 items-start rounded-xl border border-border/60 bg-card p-3.5">
-                <span className="shrink-0 w-7 h-7 rounded-full bg-primary/10 text-primary font-bold text-sm flex items-center justify-center">
-                  {index + 1}
-                </span>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pt-1">{step}</p>
-              </li>
+        <div className="space-y-6 w-full">
+          <div className="flex items-center justify-center gap-2 text-center">
+            <Layout className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              {t.howToTitle}
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5 w-full">
+            {steps.map((step, index) => (
+              <div
+                key={index}
+                className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-card p-4.5 shadow-xs hover:border-primary/40 transition-all"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center shadow-xs">
+                    {index + 1}
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-muted-foreground/40 hidden xl:block" aria-hidden="true" />
+                </div>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{step}</p>
+              </div>
             ))}
-          </ol>
+          </div>
         </div>
 
         {/* Formations */}
-        <div>
-          <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-center mb-2">
-            Supported Hattrick formations
-          </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground text-center max-w-2xl mx-auto mb-6">
-            Switch formations at any time - players outside the new formation are kept where possible,
-            and the Best Formation tool ranks all eight systems against your current squad.
-          </p>
-          <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl mx-auto">
-            {FORMATIONS.map((formation) => (
+        <div className="space-y-6 w-full">
+          <div className="text-center space-y-1.5 max-w-3xl mx-auto">
+            <div className="flex items-center justify-center gap-2">
+              <Trophy className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                {t.formationsSectionTitle}
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              {t.formationsSectionSubtitle}
+            </p>
+          </div>
+          <ul className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 w-full list-none p-0">
+            {formations.map((formation) => (
               <li
                 key={formation.name}
-                className="rounded-lg border border-border/60 bg-card px-3 py-2.5 text-center"
+                className="rounded-xl border border-border/70 bg-card p-3 text-center hover:border-primary/40 transition-colors flex flex-col justify-center"
               >
-                <span className="block font-mono font-bold text-sm text-primary">{formation.name}</span>
-                <span className="block text-[10px] text-muted-foreground mt-0.5 leading-snug">
+                <span className="block font-mono font-bold text-base sm:text-lg text-primary">{formation.name}</span>
+                <span className="block text-[11px] text-muted-foreground mt-1 leading-snug">
                   {formation.note}
                 </span>
               </li>
@@ -173,58 +167,56 @@ export function SeoContent() {
         </div>
 
         {/* Rating engine */}
-        <div className="rounded-2xl border border-border/60 bg-card p-5 sm:p-7 space-y-3">
-          <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
-            How the rating engine works
-          </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Team strength in Hattrick is decided by seven sectors: midfield, three defense sectors and
-            three attack sectors. This assistant approximates the Hattrick match engine - each
-            player&apos;s effective skill combines base skills with form, stamina, loyalty and the
-            mother-club bonus, then position-specific weights distribute it across the sectors.
-            Individual orders, the team tactic, play style, player specialties and imported position
-            ratings (from CSV exports) all feed into the exact score shown on every pitch slot.
-          </p>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            The match predictor goes one step further: sector attack versus opponent defense produces
-            expected goals, and a Poisson scoreline model turns them into win, draw and loss
-            probabilities plus a possession estimate - so you can compare lineups objectively before
-            setting your orders in the game.
-          </p>
+        <div className="rounded-2xl border border-border/70 bg-card p-6 sm:p-8 space-y-4 shadow-xs w-full">
+          <div className="flex items-center gap-2 text-primary">
+            <Cpu className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              {t.engineSectionTitle}
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            <p>{t.engineSectionP1}</p>
+            <p>{t.engineSectionP2}</p>
+          </div>
         </div>
 
         {/* FAQ */}
-        <div>
-          <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-center mb-6">
-            Frequently asked questions
-          </h3>
-          <div className="space-y-2 max-w-3xl mx-auto">
-            {FAQ.map((item) => (
+        <div className="space-y-6 w-full">
+          <div className="flex items-center justify-center gap-2 text-center">
+            <HelpCircle className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              {t.faqSectionTitle}
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 w-full">
+            {faqs.map((item) => (
               <details
                 key={item.q}
-                className="group rounded-xl border border-border/60 bg-card px-4 py-3 open:shadow-sm"
+                className="group rounded-2xl border border-border/70 bg-card p-4.5 shadow-xs open:ring-1 open:ring-primary/40 transition-all"
               >
-                <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold select-none">
-                  {item.q}
+                <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm sm:text-base font-semibold text-foreground select-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded-lg">
+                  <span>{item.q}</span>
                   <span
                     aria-hidden="true"
-                    className="text-muted-foreground transition-transform duration-200 group-open:rotate-45 shrink-0 text-lg leading-none"
+                    className="text-primary transition-transform duration-200 group-open:rotate-45 shrink-0 text-xl font-bold leading-none ml-2"
                   >
                     +
                   </span>
                 </summary>
-                <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">{item.a}</p>
+                <p className="mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border/40 pt-3">
+                  {item.a}
+                </p>
               </details>
             ))}
           </div>
         </div>
 
         {/* Closing note */}
-        <p className="text-center text-[11px] sm:text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-          Hattrick Lineup Assistant is an unofficial fan tool and is not affiliated with Hattrick Ltd.
-          Works great alongside Hattrick Organizer, Hattrick Youthclub and other CHPP applications.
-          Available in English, Bosanski, Deutsch, Français and Español.
-        </p>
+        <div className="text-center pt-4 border-t border-border/40">
+          <p className="text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+            {t.seoDisclaimer}
+          </p>
+        </div>
       </div>
     </section>
   );
