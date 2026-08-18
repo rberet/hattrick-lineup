@@ -7,7 +7,7 @@ const FEATURES = [
   {
     title: 'Tactic-aware auto-optimize',
     description:
-      'One click assigns your best XI globally — the optimizer solves the full assignment problem for the selected tactic and play style, so no position steals a player needed for a stronger overall lineup.',
+      'One click assigns your best XI globally - the optimizer solves the full assignment problem for the selected tactic and play style, so no position steals a player needed for a stronger overall lineup.',
   },
   {
     title: 'Real-time team ratings',
@@ -22,31 +22,31 @@ const FEATURES = [
   {
     title: 'Squad audit & release candidates',
     description:
-      'A retention score ranks every player by positional quality, versatility, age potential, TSI, form, wage efficiency and availability — making transfer and release decisions easier.',
+      'A retention score ranks every player by positional quality, versatility, age potential, TSI, form, wage efficiency and availability - making transfer and release decisions easier.',
   },
   {
     title: 'Flexible data import',
     description:
-      'Import your roster from CHPP XML, localized CSV exports (Hattrick Organizer, Hattrick Youthclub and more) or JSON — with automatic format and language detection.',
+      'Import your roster from CHPP XML, localized CSV exports (Hattrick Organizer, Hattrick Youthclub and more) or JSON - with automatic format and language detection.',
   },
   {
     title: 'BBCode lineup export',
     description:
-      'Copy your lineup as a ready-to-paste Hattrick BBCode table including match header, reserves, captain and set-piece taker — perfect for team and forum posts.',
+      'Copy your lineup as a ready-to-paste Hattrick BBCode table including match header, reserves, captain and set-piece taker - perfect for team and forum posts.',
   },
   {
     title: 'Private, local & multilingual',
     description:
-      'Everything runs in your browser and is saved locally — no account, no server, no tracking. Interface available in English, Bosnian, German, French and Spanish, with light and dark mode.',
+      'Everything runs in your browser and is saved locally - no account, no server, no tracking. Interface available in English, Bosnian, German, French and Spanish, with light and dark mode.',
   },
 ];
 
 const STEPS = [
-  'Import your players — upload a CHPP XML or CSV export from Hattrick, paste JSON, or load the built-in sample squad to explore the app.',
-  'Create a lineup — choose a name and formation (4-4-2, 3-5-2, 4-3-3 and more).',
-  'Build your XI — drag players onto the pitch or click a position to see a ranked list of candidates with recommended individual orders.',
-  'Optimize — use Auto-Optimize or Best Formation to let the engine find the strongest lineup and formation for your current squad, tactic and play style.',
-  'Analyze & share — check team ratings, predict the match against your opponent’s ratings, and copy the lineup as BBCode for the Hattrick forum.',
+  'Import your players - upload a CHPP XML or CSV export from Hattrick, paste JSON, or load the built-in sample squad to explore the app.',
+  'Create a lineup - choose a name and formation (4-4-2, 3-5-2, 4-3-3 and more).',
+  'Build your XI - drag players onto the pitch or click a position to see a ranked list of candidates with recommended individual orders.',
+  'Optimize - use Auto-Optimize or Best Formation to let the engine find the strongest lineup and formation for your current squad, tactic and play style.',
+  'Analyze & share - check team ratings, predict the match against your opponent’s ratings, and copy the lineup as BBCode for the Hattrick forum.',
 ];
 
 const FORMATIONS = [
@@ -71,7 +71,7 @@ export const FAQ = [
   },
   {
     q: 'Is my team data safe and private?',
-    a: 'Yes. The assistant runs entirely in your browser — player data, lineups and settings are stored only in your browser’s local storage. Nothing is uploaded to a server, no account is needed and nothing is shared with third parties. You can export a JSON backup at any time.',
+    a: 'Yes. The assistant runs entirely in your browser - player data, lineups and settings are stored only in your browser’s local storage. Nothing is uploaded to a server, no account is needed and nothing is shared with third parties. You can export a JSON backup at any time.',
   },
   {
     q: 'How are team ratings calculated?',
@@ -87,7 +87,7 @@ export const FAQ = [
   },
   {
     q: 'Can I share my lineup on the Hattrick forum?',
-    a: 'Yes — the Copy BBCode feature generates a Hattrick-formatted table with your starting XI, optional match header, reserves grouped by position, captain and set-piece taker. Paste it directly into a team or forum post.',
+    a: 'Yes - the Copy BBCode feature generates a Hattrick-formatted table with your starting XI, optional match header, reserves grouped by position, captain and set-piece taker. Paste it directly into a team or forum post.',
   },
   {
     q: 'Is the tool free and open source?',
@@ -109,7 +109,7 @@ export function SeoContent() {
             <strong className="text-foreground font-semibold">Hattrick</strong>, the legendary online
             football manager. Import your squad, build the optimal starting eleven on an interactive
             pitch, compare formations, get real-time midfield, defense and attack ratings, and predict
-            match results before match day — all in your browser, with your data staying on your device.
+            match results before match day - all in your browser, with your data staying on your device.
           </p>
         </div>
 
@@ -154,7 +154,7 @@ export function SeoContent() {
             Supported Hattrick formations
           </h3>
           <p className="text-xs sm:text-sm text-muted-foreground text-center max-w-2xl mx-auto mb-6">
-            Switch formations at any time — players outside the new formation are kept where possible,
+            Switch formations at any time - players outside the new formation are kept where possible,
             and the Best Formation tool ranks all eight systems against your current squad.
           </p>
           <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl mx-auto">
@@ -179,7 +179,7 @@ export function SeoContent() {
           </h3>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Team strength in Hattrick is decided by seven sectors: midfield, three defense sectors and
-            three attack sectors. This assistant approximates the Hattrick match engine — each
+            three attack sectors. This assistant approximates the Hattrick match engine - each
             player&apos;s effective skill combines base skills with form, stamina, loyalty and the
             mother-club bonus, then position-specific weights distribute it across the sectors.
             Individual orders, the team tactic, play style, player specialties and imported position
@@ -188,7 +188,7 @@ export function SeoContent() {
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             The match predictor goes one step further: sector attack versus opponent defense produces
             expected goals, and a Poisson scoreline model turns them into win, draw and loss
-            probabilities plus a possession estimate — so you can compare lineups objectively before
+            probabilities plus a possession estimate - so you can compare lineups objectively before
             setting your orders in the game.
           </p>
         </div>

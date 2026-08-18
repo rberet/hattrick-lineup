@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Player, Lineup, LineupPlayer, TacticType } from '@/types/hattrick';
 import type { TrainingPlan } from '@/lib/training';
+import type { HiredStaff } from '@/lib/staff';
 import { v4 as uuidv4 } from 'uuid';
 import type { Locale } from '@/lib/i18n';
 
@@ -11,6 +12,8 @@ interface AppState {
   players: Player[];
   lineups: Lineup[];
   trainingPlans: TrainingPlan[];
+  hiredStaff: HiredStaff[];
+  clubCash: number | null;
   currentLineupId: string | null;
   teamName: string;
   locale: Locale;
@@ -36,6 +39,12 @@ interface AppState {
   updateTrainingPlan: (id: string, updates: Partial<TrainingPlan>) => void;
   removeTrainingPlan: (id: string) => void;
   clearTrainingPlans: () => void;
+  
+  // Staff actions
+  hireStaff: (staff: HiredStaff) => void;
+  removeStaff: (id: string) => void;
+  clearStaff: () => void;
+  setClubCash: (cash: number | null) => void;
   
   // Lineup player actions
   setLineupPlayer: (lineupId: string, lineupPlayer: LineupPlayer) => void;
@@ -85,6 +94,8 @@ export const useAppStore = create<AppState>()(
       players: [],
       lineups: [],
       trainingPlans: [],
+      hiredStaff: [],
+      clubCash: null,
       currentLineupId: null,
       teamName: 'My Squad',
       locale: 'en',
@@ -255,6 +266,19 @@ export const useAppStore = create<AppState>()(
       
       clearTrainingPlans: () => set({ trainingPlans: [] }),
       
+      // Staff actions
+      hireStaff: (staff) => set((state) => ({
+        hiredStaff: [...state.hiredStaff, staff],
+      })),
+      
+      removeStaff: (id) => set((state) => ({
+        hiredStaff: state.hiredStaff.filter((s) => s.id !== id),
+      })),
+      
+      clearStaff: () => set({ hiredStaff: [] }),
+      
+      setClubCash: (cash) => set({ clubCash: cash }),
+      
       // Team actions
       setTeamName: (name) => set({ teamName: name }),
       
@@ -287,6 +311,8 @@ export const useAppStore = create<AppState>()(
         players: state.players,
         lineups: state.lineups,
         trainingPlans: state.trainingPlans,
+        hiredStaff: state.hiredStaff,
+        clubCash: state.clubCash,
         teamName: state.teamName,
         locale: state.locale,
         theme: state.theme,

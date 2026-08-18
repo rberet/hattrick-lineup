@@ -344,7 +344,7 @@ export const es: TranslationDict = {
   trainingTab: 'Entrenamiento',
   trainingTitle: 'Asesor de entrenamiento',
   trainingSubtitle:
-    'Qué entrenar, con qué intensidad y durante cuánto tiempo — calculado a partir de tu plantilla importada.',
+    'Qué entrenar, con qué intensidad y durante cuánto tiempo - calculado a partir de tu plantilla importada.',
   trainingNoPlayersTitle: 'No hay jugadores para entrenar',
   trainingNoPlayersBody:
     'Importa primero tu plantilla para recibir recomendaciones personalizadas.',
@@ -400,6 +400,41 @@ export const es: TranslationDict = {
     sat: 'sáb',
     sun: 'dom',
   },
+
+  // Staff advisor
+  staffTab: 'Personal',
+  staffTitle: 'Asesor de personal',
+  staffSubtitle:
+    'Qué especialistas contratar, a qué nivel, según tu plantilla y las finanzas del club.',
+  staffNoPlayersTitle: 'Importa primero tu plantilla',
+  staffNoPlayersBody:
+    'Las recomendaciones dependen de tus jugadores (lesiones, forma, edad) y del saldo de caja.',
+  staffCashLabel: 'Saldo de caja del club (€)',
+  staffCashPlaceholder: 'p. ej. 12500000',
+  staffHire: 'Contratar',
+  staffHired: 'Personal contratado',
+  staffNoHired: 'Aún no hay personal contratado.',
+  staffTotalWage: 'Salarios semanales totales',
+  staffSlots: 'plazas ocupadas',
+  staffOf: 'de',
+  staffPerWeek: '/semana',
+  staffNoBenefit: 'Sin beneficio actual',
+  staffLevelShort: 'L',
+  staffType: {
+    medic: 'Médico',
+    assistantCoach: 'Entrenador asistente',
+    formCoach: 'Entrenador de forma',
+    sportsPsychologist: 'Psicólogo deportivo',
+    financialDirector: 'Director financiero',
+    tacticalAssistant: 'Asistente táctico',
+  },
+  staffPriority: {
+    high: 'Prioridad alta',
+    medium: 'Prioridad media',
+    low: 'Prioridad baja',
+  },
+  staffNote:
+    'Los efectos siguen las reglas oficiales de personal de Hattrick: nivel 1–5, máx. 4 especialistas (2 asistentes, 1 de cada otro), sueldos duplicados por nivel. Son cifras orientativas, no una garantía.',
 
   // Theme
   themeLabel: 'Tema',

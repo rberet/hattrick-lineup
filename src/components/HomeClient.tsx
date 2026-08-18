@@ -7,6 +7,7 @@ import { ImportDialog } from '@/components/ImportDialog';
 import { PlayerList } from '@/components/PlayerList';
 import { WorstPlayers } from '@/components/WorstPlayers';
 import { TrainingAdvisor } from '@/components/TrainingAdvisor';
+import { StaffAdvisor } from '@/components/StaffAdvisor';
 import { LineupManager } from '@/components/LineupManager';
 import { useAppStore } from '@/lib/store';
 import { useIsMounted } from '@/hooks/useIsMounted';
@@ -18,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import { Users, Layout, Trophy, Download, GitFork, UserMinus, ChevronDown, Coffee, Sun, Moon, Monitor, Dumbbell } from 'lucide-react';
+import { Users, Layout, Trophy, Download, GitFork, UserMinus, ChevronDown, Coffee, Sun, Moon, Monitor, Dumbbell, UserCog } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 
@@ -232,7 +233,7 @@ function HomeContent() {
       <main className="flex-1 container mx-auto px-4 py-8">
         <Tabs defaultValue="lineup" className="space-y-8">
           <div className="flex justify-center w-full overflow-x-auto pb-1 no-scrollbar">
-            <TabsList className="flex w-full min-w-[420px] sm:max-w-3xl grid-cols-4 p-1.5 bg-muted/60 backdrop-blur-md rounded-2xl border border-border/40 shadow-inner">
+            <TabsList className="flex w-full min-w-[500px] sm:max-w-4xl grid-cols-5 p-1.5 bg-muted/60 backdrop-blur-md rounded-2xl border border-border/40 shadow-inner">
               <TabsTrigger 
                 value="lineup" 
                 className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
@@ -261,6 +262,13 @@ function HomeContent() {
               >
                 <Dumbbell className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>{t.trainingTab}</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="staff" 
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+              >
+                <UserCog className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span>{t.staffTab}</span>
               </TabsTrigger>
             </TabsList>
           </div>
@@ -302,6 +310,16 @@ function HomeContent() {
           >
             <TabsContent value="training" className="space-y-6 m-0 focus-visible:outline-none">
               <TrainingAdvisor />
+            </TabsContent>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <TabsContent value="staff" className="space-y-6 m-0 focus-visible:outline-none">
+              <StaffAdvisor />
             </TabsContent>
           </motion.div>
         </Tabs>

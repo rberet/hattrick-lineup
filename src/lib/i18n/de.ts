@@ -344,7 +344,7 @@ export const de: TranslationDict = {
   trainingTab: 'Training',
   trainingTitle: 'Trainingsberater',
   trainingSubtitle:
-    'Was trainieren, mit welcher Intensität und wie lange — berechnet aus deinem importierten Kader.',
+    'Was trainieren, mit welcher Intensität und wie lange - berechnet aus deinem importierten Kader.',
   trainingNoPlayersTitle: 'Keine Spieler zum Trainieren',
   trainingNoPlayersBody:
     'Importiere zuerst deinen Kader, um personalisierte Trainingsempfehlungen zu erhalten.',
@@ -400,6 +400,41 @@ export const de: TranslationDict = {
     sat: 'Sa',
     sun: 'So',
   },
+
+  // Staff advisor
+  staffTab: 'Personal',
+  staffTitle: 'Personalberater',
+  staffSubtitle:
+    'Welche Spezialisten du auf welchem Level einstellen solltest, basierend auf Kader und Finanzen.',
+  staffNoPlayersTitle: 'Importiere zuerst deinen Kader',
+  staffNoPlayersBody:
+    'Personalempfehlungen hängen von deinen Spielern (Verletzungen, Form, Alter) und dem Kontostand ab.',
+  staffCashLabel: 'Kontostand des Vereins (€)',
+  staffCashPlaceholder: 'z. B. 12500000',
+  staffHire: 'Einstellen',
+  staffHired: 'Angestelltes Personal',
+  staffNoHired: 'Noch kein Personal eingestellt.',
+  staffTotalWage: 'Wöchentliche Gesamtgehälter',
+  staffSlots: 'Plätze belegt',
+  staffOf: 'von',
+  staffPerWeek: '/Woche',
+  staffNoBenefit: 'Derzeit kein Nutzen',
+  staffLevelShort: 'L',
+  staffType: {
+    medic: 'Arzt',
+    assistantCoach: 'Co-Trainer',
+    formCoach: 'Formtrainer',
+    sportsPsychologist: 'Sportpsychologe',
+    financialDirector: 'Finanzdirektor',
+    tacticalAssistant: 'Taktikassistent',
+  },
+  staffPriority: {
+    high: 'Hohe Priorität',
+    medium: 'Mittlere Priorität',
+    low: 'Niedrige Priorität',
+  },
+  staffNote:
+    'Die Effekte folgen den offiziellen Hattrick-Personalregeln: Level 1–5, max. 4 Spezialisten (2 Co-Trainer, je 1 der übrigen), Gehälter verdoppeln sich pro Level. Die Werte sind Richtwerte, keine Garantie.',
 
   // Theme
   themeLabel: 'Design',

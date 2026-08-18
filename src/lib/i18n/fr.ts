@@ -344,7 +344,7 @@ export const fr: TranslationDict = {
   trainingTab: 'Entraînement',
   trainingTitle: "Conseiller d'entraînement",
   trainingSubtitle:
-    "Quoi entraîner, à quelle intensité et pendant combien de temps — calculé à partir de votre effectif importé.",
+    "Quoi entraîner, à quelle intensité et pendant combien de temps - calculé à partir de votre effectif importé.",
   trainingNoPlayersTitle: "Aucun joueur à entraîner",
   trainingNoPlayersBody:
     "Importez d'abord votre effectif pour recevoir des recommandations personnalisées.",
@@ -400,6 +400,41 @@ export const fr: TranslationDict = {
     sat: 'sam',
     sun: 'dim',
   },
+
+  // Staff advisor
+  staffTab: 'Personnel',
+  staffTitle: 'Conseiller personnel',
+  staffSubtitle:
+    'Quels spécialistes embaucher, à quel niveau, selon votre effectif et vos finances.',
+  staffNoPlayersTitle: "Importez d'abord votre effectif",
+  staffNoPlayersBody:
+    'Les recommandations dépendent de vos joueurs (blessures, forme, âge) et de votre trésorerie.',
+  staffCashLabel: 'Trésorerie du club (€)',
+  staffCashPlaceholder: 'ex. 12500000',
+  staffHire: 'Embaucher',
+  staffHired: 'Personnel embauché',
+  staffNoHired: 'Aucun personnel embauché pour le moment.',
+  staffTotalWage: 'Salaires hebdomadaires totaux',
+  staffSlots: 'postes occupés',
+  staffOf: 'sur',
+  staffPerWeek: '/semaine',
+  staffNoBenefit: 'Aucun bénéfice actuel',
+  staffLevelShort: 'L',
+  staffType: {
+    medic: 'Médecin',
+    assistantCoach: 'Entraîneur adjoint',
+    formCoach: 'Coach de forme',
+    sportsPsychologist: 'Psychologue sportif',
+    financialDirector: 'Directeur financier',
+    tacticalAssistant: 'Assistant tactique',
+  },
+  staffPriority: {
+    high: 'Priorité élevée',
+    medium: 'Priorité moyenne',
+    low: 'Priorité faible',
+  },
+  staffNote:
+    'Les effets suivent les règles officielles du personnel Hattrick : niveau 1–5, max 4 spécialistes (2 adjoints, 1 de chaque autre), salaires doublés par niveau. Ces chiffres sont indicatifs.',
 
   // Theme
   themeLabel: 'Thème',

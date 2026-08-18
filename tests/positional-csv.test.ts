@@ -83,7 +83,7 @@ test('positional fallback parses unrecognized-locale CSV by column order', () =>
 });
 
 test('header-based mapping still takes priority for recognized locales', () => {
-  // Bosnian headers — recognized, so positional fallback must NOT apply.
+  // Bosnian headers - recognized, so positional fallback must NOT apply.
   // Shuffle columns to prove header names win over positions.
   const headers = ['Ime', 'ID Igrača', 'Godina', 'TSI'];
   const row = ['Test Igrač', '42', '30', '5000'];

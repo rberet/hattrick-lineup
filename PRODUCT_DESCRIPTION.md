@@ -1,4 +1,4 @@
-# Hattrick Lineup — Match Rating Simulator & Lineup Builder
+# Hattrick Lineup - Match Rating Simulator & Lineup Builder
 
 ## Purpose
 

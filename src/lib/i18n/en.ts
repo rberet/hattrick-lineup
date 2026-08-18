@@ -345,7 +345,7 @@ export const en = {
   trainingTab: 'Training',
   trainingTitle: 'Training Advisor',
   trainingSubtitle:
-    'What to train, at which intensity and for how long — calculated from your imported squad.',
+    'What to train, at which intensity and for how long - calculated from your imported squad.',
   trainingNoPlayersTitle: 'No players to train',
   trainingNoPlayersBody:
     'Import your roster first to get personalized training recommendations.',
@@ -401,6 +401,41 @@ export const en = {
     sat: 'Sat',
     sun: 'Sun',
   },
+
+  // Staff advisor
+  staffTab: 'Staff',
+  staffTitle: 'Staff Advisor',
+  staffSubtitle:
+    'Which specialists to hire, at which level, based on your squad and club finances.',
+  staffNoPlayersTitle: 'Import your squad first',
+  staffNoPlayersBody:
+    'Staff recommendations depend on your players (injuries, form, age) and cash balance.',
+  staffCashLabel: 'Club cash balance (€)',
+  staffCashPlaceholder: 'e.g. 12500000',
+  staffHire: 'Hire',
+  staffHired: 'Hired staff',
+  staffNoHired: 'No staff hired yet.',
+  staffTotalWage: 'Total weekly wage',
+  staffSlots: 'slots filled',
+  staffOf: 'of',
+  staffPerWeek: '/week',
+  staffNoBenefit: 'No current benefit',
+  staffLevelShort: 'L',
+  staffType: {
+    medic: 'Medic',
+    assistantCoach: 'Assistant coach',
+    formCoach: 'Form coach',
+    sportsPsychologist: 'Sports psychologist',
+    financialDirector: 'Financial director',
+    tacticalAssistant: 'Tactical assistant',
+  },
+  staffPriority: {
+    high: 'High priority',
+    medium: 'Medium priority',
+    low: 'Low priority',
+  },
+  staffNote:
+    'Effects follow the official Hattrick Staff rules: specialist level 1–5, max 4 specialists total (2 assistant coaches, 1 of every other type), wages double per level. Numbers are guidance, not a promise.',
 
   // Theme
   themeLabel: 'Theme',

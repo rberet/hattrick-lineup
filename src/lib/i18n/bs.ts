@@ -344,7 +344,7 @@ export const bs: TranslationDict = {
   trainingTab: 'Trening',
   trainingTitle: 'Trening savjetovalište',
   trainingSubtitle:
-    'Šta trenirati, kojim intenzitetom i koliko dugo — izračunato na osnovu uvezenog rostera.',
+    'Šta trenirati, kojim intenzitetom i koliko dugo - izračunato na osnovu uvezenog rostera.',
   trainingNoPlayersTitle: 'Nema igrača za trening',
   trainingNoPlayersBody:
     'Prvo uvezi roster kako bi dobio personalizirane preporuke za trening.',
@@ -400,6 +400,41 @@ export const bs: TranslationDict = {
     sat: 'sub',
     sun: 'ned',
   },
+
+  // Staff advisor
+  staffTab: 'Osoblje',
+  staffTitle: 'Savjetnik za osoblje',
+  staffSubtitle:
+    'Koga od osoblja zaposliti, na kojem nivou, s obzirom na ekipu i finansije kluba.',
+  staffNoPlayersTitle: 'Prvo uvezi ekipu',
+  staffNoPlayersBody:
+    'Preporuke za osoblje zavise od tvojih igrača (povrede, forma, dob) i stanja na računu.',
+  staffCashLabel: 'Stanje na računu kluba (€)',
+  staffCashPlaceholder: 'npr. 12500000',
+  staffHire: 'Zaposli',
+  staffHired: 'Zaposleno osoblje',
+  staffNoHired: 'Još nema zaposlenog osoblja.',
+  staffTotalWage: 'Ukupna sedmična plata',
+  staffSlots: 'popunjenih mjesta',
+  staffOf: 'od',
+  staffPerWeek: '/sedmično',
+  staffNoBenefit: 'Trenutno bez koristi',
+  staffLevelShort: 'N',
+  staffType: {
+    medic: 'Ljekar',
+    assistantCoach: 'Pomoćni trener',
+    formCoach: 'Trener forme',
+    sportsPsychologist: 'Sportski psiholog',
+    financialDirector: 'Finansijski direktor',
+    tacticalAssistant: 'Taktički asistent',
+  },
+  staffPriority: {
+    high: 'Visoki prioritet',
+    medium: 'Srednji prioritet',
+    low: 'Niski prioritet',
+  },
+  staffNote:
+    'Efekti prate zvanična Hattrick pravila o osoblju: nivo 1–5, maksimalno 4 specijalista (2 pomoćna trenera, po 1 od ostalih), plata se udvostručuje svakim nivoom. Brojke su smjernica, ne garancija.',
 
   // Theme
   themeLabel: 'Tema',
