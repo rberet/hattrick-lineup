@@ -252,9 +252,16 @@ export const bs: TranslationDict = {
 
   suspended: 'Suspendovan',
   ageTitle: 'Dob',
+  ageSuffix: 'g',
   daysShort: 'dana',
   aggressiveness: 'Agresivnost',
   ratingLabel: 'Ocjena',
+  formShort: 'Forma',
+  staminaShort: 'Izdrž.',
+  experienceShort: 'Isk.',
+  importedRating: 'Uvezena ocjena',
+  importedRatingsAvailable: 'Uvezene pozicijske ocjene dostupne',
+  filterRecommendations: 'Filtriraj preporuke',
 
   // LineupBuilder extras
   bestFormation: 'Najbolja formacija',

@@ -10,7 +10,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useAppStore } from '@/lib/store';
-import { calculateTeamRatings, getSkillLevelName, getRatingColor } from '@/lib/ratings';
+import { calculateTeamRatings, getSkillLevelName, getRatingColor, type SkillLevelDict } from '@/lib/ratings';
 import { Shield, Swords, Target, TrendingUp, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -152,7 +152,7 @@ function RatingBox({
   value: number;
   color: 'blue' | 'red';
   delay?: number;
-  t?: Record<string, any>;
+  t?: SkillLevelDict;
 }) {
   const styles = color === 'blue' 
     ? { bg: 'bg-blue-500/10 dark:bg-blue-500/15', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/20', bar: 'bg-blue-500' }

@@ -252,9 +252,16 @@ export const fr: TranslationDict = {
 
   suspended: 'Suspendu',
   ageTitle: 'Âge',
+  ageSuffix: 'a',
   daysShort: 'jours',
   aggressiveness: 'Agressivité',
   ratingLabel: 'Note',
+  formShort: 'Forme',
+  staminaShort: 'Endur.',
+  experienceShort: 'Exp.',
+  importedRating: 'Note importée',
+  importedRatingsAvailable: 'Notes de poste importées disponibles',
+  filterRecommendations: 'Filtrer les recommandations',
 
   // LineupBuilder extras
   bestFormation: 'Meilleure formation',

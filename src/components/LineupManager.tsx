@@ -65,6 +65,7 @@ export function LineupManager() {
       captain: lineup.captain,
       setPiecesTaker: lineup.setPiecesTaker,
       penalties: lineup.penalties,
+      reserves: lineup.reserves ? { ...lineup.reserves } : undefined,
       tacticType: lineup.tacticType,
       tacticSkill: lineup.tacticSkill,
       playStyle: lineup.playStyle,

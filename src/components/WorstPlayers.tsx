@@ -9,7 +9,6 @@ import { bsReasons } from '@/lib/i18n/bs';
 import { deReasons } from '@/lib/i18n/de';
 import { frReasons } from '@/lib/i18n/fr';
 import { esReasons } from '@/lib/i18n/es';
-import { POSITION_SHORT_LABELS } from '@/lib/formations';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -106,7 +105,7 @@ export function WorstPlayers() {
             {t.retentionScoreDesc}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2" aria-label="Filtriraj preporuke">
+        <div className="flex flex-wrap gap-2" aria-label={t.filterRecommendations}>
           <Button variant={filter === 'candidates' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('candidates')} aria-pressed={filter === 'candidates'} className="h-8 sm:h-9 text-xs sm:text-sm">
             {t.candidates} ({releaseCount + reviewCount})
           </Button>

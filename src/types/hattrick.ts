@@ -143,6 +143,8 @@ export interface Lineup {
   captain?: string;
   setPiecesTaker?: string;
   penalties?: string;
+  // Reserve category -> player id overrides chosen by the user
+  reserves?: Record<string, string>;
   tacticType: TacticType;
   tacticSkill: number;
   playStyle?: PlayStyle;

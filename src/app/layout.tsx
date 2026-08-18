@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter-sans",
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 const geist = Geist({
   variable: "--font-geist-heading",
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -20,41 +20,88 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
+const SITE_URL = "https://hattrick-lineup.vercel.app";
+const SITE_NAME = "Hattrick Lineup Assistant";
+const SITE_DESCRIPTION =
+  "Free Hattrick lineup builder with auto-optimize, real-time team ratings, match predictions and squad audit. Import players via CHPP XML, CSV or JSON, compare formations and export BBCode lineups.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://hattrick-lineup.vercel.app"),
-  title: "Hattrick Lineup Assistant",
-  description: "Build optimal lineups for your Hattrick team with player data import and team rating calculations",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Hattrick Lineup Assistant | Lineup Builder, Ratings & Match Predictor",
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
   keywords: [
     "hattrick",
-    "lineup builder",
-    "team manager",
-    "football",
-    "soccer simulator",
-    "tactics",
-    "hattrick assistant"
+    "hattrick lineup",
+    "hattrick lineup builder",
+    "hattrick assistant",
+    "hattrick tool",
+    "hattrick tools",
+    "hattrick match predictor",
+    "hattrick match prediction",
+    "hattrick ratings",
+    "hattrick team ratings",
+    "hattrick formations",
+    "hattrick tactics",
+    "hattrick optimizer",
+    "hattrick auto lineup",
+    "hattrick squad audit",
+    "hattrick release candidates",
+    "hattrick chpp",
+    "hattrick chpp xml",
+    "hattrick csv import",
+    "hattrick organizer",
+    "hattrick youthclub",
+    "hattrick bbcode lineup",
+    "hattrick midfield rating",
+    "hattrick expected goals",
+    "online football manager",
+    "online soccer manager",
+    "football manager tool",
+    "soccer lineup builder",
+    "football tactics board",
+    "lineup optimizer",
+    "match simulator",
+    "4-4-2",
+    "3-5-2",
+    "4-3-3",
+    "5-3-2",
+    "formation comparison",
+    "free hattrick tool",
+    "hattrick lineupe",
+    "hattrick aufstellung",
+    "hattrick composition",
+    "hattrick alineación",
   ],
-  authors: [{ name: "Hattrick Lineup Assistant" }],
+  authors: [{ name: "rberet", url: "https://github.com/rberet" }],
+  creator: "rberet",
+  publisher: "rberet",
+  applicationName: SITE_NAME,
+  category: "sports",
   openGraph: {
-    title: "Hattrick Lineup Assistant",
-    description: "Build optimal lineups for your Hattrick team with player data import and team rating calculations",
-    url: "https://hattrick-lineup.vercel.app",
-    siteName: "Hattrick Lineup Assistant",
+    title: "Hattrick Lineup Assistant | Lineup Builder, Ratings & Match Predictor",
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "Hattrick Lineup Assistant preview",
-      }
+      },
     ],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hattrick Lineup Assistant",
-    description: "Build optimal lineups for your Hattrick team with player data import and team rating calculations",
+    title: "Hattrick Lineup Assistant | Lineup Builder, Ratings & Match Predictor",
+    description: SITE_DESCRIPTION,
     images: ["/og-image.png"],
+    creator: "@rberet",
   },
   alternates: {
     canonical: "/",
@@ -65,11 +112,26 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
-  }
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: SITE_NAME,
+  },
+  formatDetection: {
+    telephone: false,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 };
 
 export default function RootLayout({

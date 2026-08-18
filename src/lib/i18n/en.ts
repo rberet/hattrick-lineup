@@ -251,9 +251,18 @@ export const en = {
   // PlayerCard extras
   suspended: 'Suspended',
   ageTitle: 'Age',
+  ageSuffix: 'y',
   daysShort: 'days',
   aggressiveness: 'Aggressiveness',
   ratingLabel: 'Rating',
+  formShort: 'Form',
+  staminaShort: 'Stamina',
+  experienceShort: 'Exp.',
+  importedRating: 'Imported rating',
+  importedRatingsAvailable: 'Imported position ratings available',
+
+  // Squad audit extras
+  filterRecommendations: 'Filter recommendations',
 
   // LineupBuilder extras
   bestFormation: 'Best formation',

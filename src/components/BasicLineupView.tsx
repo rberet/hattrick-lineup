@@ -80,9 +80,26 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
     [lineup?.tacticType, lineup?.playStyle]
   );
 
+  const playersById = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+
+  // User-picked reserve is valid only if the player still exists and is available
+  const isValidReserve = (playerId: string | undefined): boolean => {
+    if (!playerId || lineupPlayerIds.has(playerId)) return false;
+    const player = playersById.get(playerId);
+    return !!player && player.injuryLevel <= 0 && player.cards < 2;
+  };
+
+  const reserveOverrides = lineup?.reserves ?? {};
+
   const reserves = useMemo(() => {
-    return getBestReserves(players, lineupPlayerIds, 2, ratingContext);
-  }, [players, lineupPlayerIds, ratingContext]);
+    // Exclude starting XI and valid user-picked reserves from auto suggestions
+    const excluded = new Set(lineupPlayerIds);
+    for (const playerId of Object.values(reserveOverrides)) {
+      if (isValidReserve(playerId)) excluded.add(playerId);
+    }
+    return getBestReserves(players, excluded, 2, ratingContext);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [players, lineupPlayerIds, ratingContext, lineup?.reserves]);
 
   const availablePlayers = useMemo(() => {
     if (!lineup) return players;
@@ -92,6 +109,22 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
   if (!lineup) {
     return <div className="text-muted-foreground">{t.noLineupSelected}</div>;
   }
+
+  const handleReserveChange = (category: ReserveCategory, playerId: string) => {
+    const nextReserves = { ...lineup.reserves };
+    if (playerId === 'empty') {
+      delete nextReserves[category];
+    } else {
+      nextReserves[category] = playerId;
+    }
+    updateLineup(lineupId, { reserves: nextReserves });
+  };
+
+  const getReserveForCategory = (cat: ReserveCategory): Player | undefined => {
+    const overrideId = reserveOverrides[cat];
+    if (isValidReserve(overrideId)) return playersById.get(overrideId);
+    return reserves[cat][0]?.player;
+  };
 
   const getPlayerAtPosition = (position: Position): Player | undefined => {
     const lineupPlayer = lineup.players.find((lp) => lp.position === position);
@@ -219,7 +252,8 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
         <CardContent className="p-0">
           <div className="divide-y divide-border/50">
             {RESERVE_CATEGORIES.map((cat) => {
-              const slot = reserves[cat][0];
+              const reservePlayer = getReserveForCategory(cat);
+              const isOverride = isValidReserve(reserveOverrides[cat]);
               return (
                 <div
                   key={cat}
@@ -228,22 +262,28 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                   <span className="text-xs font-semibold text-muted-foreground sm:w-40 shrink-0">
                     {t.reserveLabel} {t[cat === 'winger' ? 'wingerPos' : cat]}
                   </span>
-                  <Select value={slot?.player?.id || 'empty'}>
+                  <Select
+                    value={reservePlayer?.id || 'empty'}
+                    onValueChange={(value) => handleReserveChange(cat, value)}
+                  >
                     <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
                       <SelectValue placeholder={t.empty} />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="empty" className="text-muted-foreground italic">{t.empty}</SelectItem>
-                      {slot?.player && (
-                        <SelectItem value={slot.player.id} className="font-semibold">
-                          {slot.player.firstName} {slot.player.lastName}
+                      {reservePlayer && (
+                        <SelectItem value={reservePlayer.id} className="font-semibold">
+                          {reservePlayer.firstName} {reservePlayer.lastName}
+                          {!isOverride ? ` (${t.autoOptimize})` : ''}
                         </SelectItem>
                       )}
-                      {availablePlayers.map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {p.firstName} {p.lastName}
-                        </SelectItem>
-                      ))}
+                      {availablePlayers
+                        .filter((p) => p.id !== reservePlayer?.id)
+                        .map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.firstName} {p.lastName}
+                          </SelectItem>
+                        ))}
                     </SelectContent>
                   </Select>
                 </div>

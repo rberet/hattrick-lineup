@@ -67,7 +67,7 @@ export function PlayerCard({
         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center border border-border shadow-inner relative shrink-0">
           <User className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
           {player.positionRatings && (
-            <div className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-blue-500 border border-white flex items-center justify-center" title="Uvezene ocjene dostupne">
+            <div className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-blue-500 border border-white flex items-center justify-center" title={t.importedRatingsAvailable}>
               <Star className="w-2 h-2 text-white fill-current" />
             </div>
           )}
@@ -131,7 +131,7 @@ export function PlayerCard({
                 <User className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground" />
               </div>
               <div className="absolute -bottom-1 -right-1 px-1 py-0.5 rounded-md bg-background border border-border text-[10px] font-bold shadow-xs tabular-nums" title={`${t.ageTitle}: ${player.age} · ${player.ageDays} ${t.daysShort}`}>
-                {player.age}g
+                {player.age}{t.ageSuffix}
               </div>
             </div>
             <div className="min-w-0 flex-1">
@@ -194,16 +194,16 @@ export function PlayerCard({
         <div className="space-y-2.5">
           {/* Primary Stats Grid */}
           <div className="grid grid-cols-4 gap-1 p-2 bg-muted/40 rounded-lg border border-border/50 text-center">
-            <SkillDisplay label="FOR" value={player.form} icon={<Activity className="w-3 h-3 text-emerald-500" />} />
-            <SkillDisplay label="STA" value={player.skills.stamina} icon={<Zap className="w-3 h-3 text-amber-500" />} />
-            <SkillDisplay label="ISK" value={player.experience} icon={<Star className="w-3 h-3 text-blue-500" />} />
+            <SkillDisplay label={t.formShort} value={player.form} icon={<Activity className="w-3 h-3 text-emerald-500" />} />
+            <SkillDisplay label={t.staminaShort} value={player.skills.stamina} icon={<Zap className="w-3 h-3 text-amber-500" />} />
+            <SkillDisplay label={t.experienceShort} value={player.experience} icon={<Star className="w-3 h-3 text-blue-500" />} />
             <div className="flex flex-col items-center justify-center relative min-w-0">
               <span className="text-[9px] uppercase text-muted-foreground font-bold truncate">{t.ratingLabel}</span>
               <span className={`text-sm sm:text-base font-bold tabular-nums ${getRatingColor(ratingValue)}`}>
                 {ratingValue.toFixed(1)}
               </span>
               {player.positionRatings && (
-                <div className="absolute -top-1 -right-1 text-[8px] text-blue-500 font-bold" title="Uvezena ocjena">
+                <div className="absolute -top-1 -right-1 text-[8px] text-blue-500 font-bold" title={t.importedRating}>
                   ★
                 </div>
               )}
@@ -213,15 +213,15 @@ export function PlayerCard({
           {/* Skills Breakdown */}
           <div className="grid grid-cols-2 gap-x-2 gap-y-1">
              <div className="space-y-1 min-w-0">
-                <SkillRow label="Golman" value={player.skills.keeper} highlight={primarySkill === 'keeper'} />
-                <SkillRow label="Odbrana" value={player.skills.defending} highlight={primarySkill === 'defending'} />
-                <SkillRow label="Vezni" value={player.skills.playmaking} highlight={primarySkill === 'playmaking'} />
-                <SkillRow label="Krilo" value={player.skills.winger} highlight={primarySkill === 'winger'} />
+                <SkillRow label={t.skill.keeper} value={player.skills.keeper} highlight={primarySkill === 'keeper'} />
+                <SkillRow label={t.skill.defending} value={player.skills.defending} highlight={primarySkill === 'defending'} />
+                <SkillRow label={t.skill.playmaking} value={player.skills.playmaking} highlight={primarySkill === 'playmaking'} />
+                <SkillRow label={t.skill.winger} value={player.skills.winger} highlight={primarySkill === 'winger'} />
              </div>
              <div className="space-y-1 min-w-0">
-                <SkillRow label="Dodavanje" value={player.skills.passing} />
-                <SkillRow label="Napad" value={player.skills.scoring} highlight={primarySkill === 'scoring'} />
-                <SkillRow label="Prekidi" value={player.skills.setPieces} />
+                <SkillRow label={t.skill.passing} value={player.skills.passing} />
+                <SkillRow label={t.skill.scoring} value={player.skills.scoring} highlight={primarySkill === 'scoring'} />
+                <SkillRow label={t.skill.setPieces} value={player.skills.setPieces} />
              </div>
           </div>
         </div>

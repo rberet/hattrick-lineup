@@ -489,8 +489,14 @@ export function getRatingColor(rating: number): string {
   return 'text-red-600 dark:text-red-400';
 }
 
+// Minimal translation shape needed for localized skill level names
+export interface SkillLevelDict {
+  skillLevelNames?: Record<string, string>;
+  skillSubLevels?: { veryHigh?: string; high?: string; low?: string };
+}
+
 // Get skill level name
-export function getSkillLevelName(level: number, t?: Record<string, any>): string {
+export function getSkillLevelName(level: number, t?: SkillLevelDict): string {
   const baseLevel = Math.floor(level);
   const subLevel = level - baseLevel;
   

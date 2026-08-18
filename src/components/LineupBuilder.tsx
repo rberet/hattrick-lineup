@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/tooltip';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Player, Position, PlayerOrder } from '@/types/hattrick';
-import { FORMATIONS, getFormationById, POSITION_LABELS, ORDER_LABELS, getValidOrdersForPosition } from '@/lib/formations';
+import { FORMATIONS, getFormationById, getValidOrdersForPosition } from '@/lib/formations';
 import { useAppStore } from '@/lib/store';
 import { useI18n } from '@/lib/i18n';
 import {
@@ -482,7 +482,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
               </Button>
             </div>
             <Badge variant="outline" className="bg-background">
-              {lineup.players.length}/11 Players
+              {lineup.players.length}/11 {t.players}
             </Badge>
           </div>
         </div>
