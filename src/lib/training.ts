@@ -1,42 +1,71 @@
 import type { Player } from '@/types/hattrick';
 
 /**
- * Hattrick training advisory model.
+ * Hattrick training advisory model, aligned with the real Hattrick training
+ * page (Club > Training) so the app can tell the manager exactly what to
+ * select there after importing players.
  *
- * Estimates follow the official Hattrick training rules (wiki.hattrick.org):
- * full weekly training at 100% intensity lifts a main skill by about one level
- * every 8 weeks, reduced by age (players peak at ~17 and slow down into their
- * late twenties), form and stamina factors. Stamina/conditioning trains faster
- * (~0.25 level/week at full intensity) and is capped by the player's form.
+ * On the real page the manager chooses three things:
+ *   1. Tip treninga  — one of the 11 training types below.
+ *   2. Intenzitet treninga — a 0-100% intensity slider (also affects team spirit).
+ *   3. Izdržljivost — the share of weekly training spent on stamina (0-25% typical).
+ *
+ * Training-type effects follow wiki.hattrick.org:
+ *   - focused: one skill, best speed (mode factor 1.0);
+ *   - extended: one skill across more positions, slightly slower (factor 0.7);
+ *   - combined: scoring + set pieces for everyone, noticeably slower (factor 0.5).
  */
 
-/** Trainable skill areas (goalkeeping is mutually exclusive with outfield training) */
-export type TrainingType =
-  | 'defending'
-  | 'wing'
-  | 'playmaking'
-  | 'scoring'
-  | 'passing'
+export type SkillKey = keyof Player['skills'];
+export type TrainingMode = 'focused' | 'extended' | 'combined';
+
+/** Localized-label key for a Hattrick training type */
+export type TrainingTypeKey =
   | 'setPieces'
-  | 'stamina'
-  | 'goalkeeping';
+  | 'defending'
+  | 'scoring'
+  | 'wing'
+  | 'scoringSetPieces'
+  | 'passing'
+  | 'playmaking'
+  | 'goalkeeping'
+  | 'passingExtended'
+  | 'defendingExtended'
+  | 'wingExtended';
 
-/** Training intensity 1-10, displayed as 10%-100% in Hattrick */
-export type TrainingIntensity = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export interface HattrickTrainingType {
+  /** Hattrick's internal training-type id (2..12) */
+  id: number;
+  /** Stable key used to look up the localized label (trainingType.{key}) */
+  key: TrainingTypeKey;
+  mode: TrainingMode;
+  /** The primary skill this type improves */
+  mainSkill: SkillKey;
+}
 
-/** Map a training type to the player skill it improves */
-export const TRAINING_TO_SKILL: Record<TrainingType, keyof Player['skills']> = {
-  defending: 'defending',
-  wing: 'winger',
-  playmaking: 'playmaking',
-  scoring: 'scoring',
-  passing: 'passing',
-  setPieces: 'setPieces',
-  stamina: 'stamina',
-  goalkeeping: 'keeper',
+/** The 11 training types shown on the Hattrick training page */
+export const HATTRICK_TRAINING_TYPES: HattrickTrainingType[] = [
+  { id: 2, key: 'setPieces', mode: 'focused', mainSkill: 'setPieces' },
+  { id: 3, key: 'defending', mode: 'focused', mainSkill: 'defending' },
+  { id: 4, key: 'scoring', mode: 'focused', mainSkill: 'scoring' },
+  { id: 5, key: 'wing', mode: 'focused', mainSkill: 'winger' },
+  { id: 6, key: 'scoringSetPieces', mode: 'combined', mainSkill: 'scoring' },
+  { id: 7, key: 'passing', mode: 'focused', mainSkill: 'passing' },
+  { id: 8, key: 'playmaking', mode: 'focused', mainSkill: 'playmaking' },
+  { id: 9, key: 'goalkeeping', mode: 'focused', mainSkill: 'keeper' },
+  { id: 10, key: 'passingExtended', mode: 'extended', mainSkill: 'passing' },
+  { id: 11, key: 'defendingExtended', mode: 'extended', mainSkill: 'defending' },
+  { id: 12, key: 'wingExtended', mode: 'extended', mainSkill: 'winger' },
+];
+
+/** Training-speed multiplier relative to a focused type */
+export const MODE_FACTOR: Record<TrainingMode, number> = {
+  focused: 1,
+  extended: 0.7,
+  combined: 0.5,
 };
 
-/** Hattrick form factor table (1 = disastrous ... 8 = formidable) */
+/** Hattrick form factor table (1 = disastrous … 8 = formidable) */
 export const FORM_FACTOR: Record<number, number> = {
   1: 0.33,
   2: 0.43,
@@ -69,75 +98,36 @@ export type PlayerRole =
   | 'winger'
   | 'forward';
 
-/** Skill targets for each role (a "competitive" level worth training towards) */
-const ROLE_BENCHMARKS: Record<PlayerRole, Partial<Record<TrainingType, number>>> = {
-  keeper: { goalkeeping: 12, defending: 9, setPieces: 8 },
-  wingBack: { wing: 11, defending: 10, playmaking: 8, passing: 8, stamina: 9 },
+/** Competitive skill targets per role */
+const ROLE_BENCHMARKS: Record<PlayerRole, Partial<Record<SkillKey, number>>> = {
+  keeper: { keeper: 12, defending: 9, setPieces: 8 },
+  wingBack: { winger: 11, defending: 10, playmaking: 8, passing: 8 },
   centralDefender: { defending: 12, playmaking: 8, passing: 8, setPieces: 8 },
   innerMidfield: { playmaking: 11, passing: 10, defending: 8, scoring: 7 },
-  winger: { wing: 12, playmaking: 8, passing: 8, scoring: 8, stamina: 8 },
-  forward: { scoring: 11, passing: 8, setPieces: 8, wing: 7 },
+  winger: { winger: 12, playmaking: 8, passing: 8, scoring: 8 },
+  forward: { scoring: 11, passing: 8, setPieces: 8, winger: 7 },
 };
 
-/** How relevant each training type is for the player's role (multiplier) */
-const ROLE_RELEVANCE: Record<PlayerRole, Partial<Record<TrainingType, number>>> = {
-  keeper: { goalkeeping: 2, defending: 1.2, setPieces: 1.1 },
-  wingBack: { wing: 1.8, defending: 1.4, playmaking: 1.2, passing: 1.2, stamina: 1.3 },
-  centralDefender: { defending: 2, playmaking: 1.3, passing: 1.2, setPieces: 1.2 },
-  innerMidfield: { playmaking: 1.8, passing: 1.5, defending: 1.1, scoring: 1.1, stamina: 1.1 },
-  winger: { wing: 2, playmaking: 1.3, passing: 1.2, scoring: 1.2, stamina: 1.2 },
-  forward: { scoring: 2, passing: 1.2, setPieces: 1.3, wing: 1.1 },
-};
+export function inferPlayerRole(player: Player): PlayerRole {
+  const s = player.skills;
 
-/** Days of the week a routine runs on, per number of weekly sessions */
-const SESSION_DAY_PATTERNS: Record<number, number[]> = {
-  1: [2],
-  2: [1, 4],
-  3: [1, 3, 5],
-};
-
-/** Like Hattrick's training week, a plan is always a weekly routine */
-export interface TrainingSession {
-  day: number; // 0 = Monday ... 6 = Sunday
-  intensity: TrainingIntensity;
-}
-
-export interface TrainingPlan {
-  id: string;
-  playerId: string;
-  skill: TrainingType;
-  createdAt: string;
-  currentLevel: number;
-  targetLevel: number;
-  /** Planned duration in (Hattrick) training weeks */
-  weeks: number;
-  intensity: TrainingIntensity;
-  sessionsPerWeek: number;
-  /** One representative training week, repeated every week of the plan */
-  sessions: TrainingSession[];
-  status: 'active' | 'completed' | 'cancelled';
-}
-
-export interface TrainingRecommendation {
-  playerId: string;
-  playerName: string;
-  role: PlayerRole;
-  recommendedSkill: TrainingType;
-  currentLevel: number;
-  targetLevel: number;
-  skillGap: number;
-  recommendedIntensity: TrainingIntensity;
-  sessionsPerWeek: number;
-  expectedWeeklyGain: number;
-  estimatedWeeksToTarget: number;
-  priority: 'high' | 'medium' | 'low';
+  if (s.keeper >= 8 && s.keeper >= s.defending) return 'keeper';
+  if (s.scoring > s.winger && s.scoring > s.playmaking && s.scoring > s.defending) return 'forward';
+  if (s.playmaking > s.winger && s.playmaking > s.scoring + 1 && s.playmaking > s.defending) {
+    return 'innerMidfield';
+  }
+  if (s.defending > s.playmaking + 1 && s.defending > s.winger + 1 && s.defending >= s.scoring) {
+    return 'centralDefender';
+  }
+  if (s.defending >= 5 || s.winger >= s.playmaking) return 'winger';
+  return 'wingBack';
 }
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Age factor: younger players train faster (Hattrick aging curve) */
+/** Age factor: younger players train faster */
 export function getAgeTrainingFactor(age: number): number {
   if (age <= 17) return 1.5;
   if (age <= 18) return 1.4;
@@ -161,27 +151,31 @@ export function getFormTrainingFactor(form: number): number {
   return FORM_FACTOR[clamp(form, 1, 8)] ?? 0.73;
 }
 
-/**
- * Expected skill gain per training week.
- * Base: 5 levels over 8 weeks at 100% intensity => 0.625 level/week is the
- * Hattrick ceiling we calibrate towards; here we use a conservative base of
- * 0.20 level/week for outfield skills (main-skill training) and 0.25 for
- * stamina, scaled by intensity, age, form and stamina factors.
- */
-export function calculateWeeklyGain(
-  intensity: TrainingIntensity,
-  age: number,
-  form: number,
-  stamina: number,
-  isStaminaTraining: boolean
-): number {
-  const baseGain = isStaminaTraining ? 0.25 : 0.2;
-  const intensityFactor = intensity / 10;
-  const ageFactor = getAgeTrainingFactor(age);
-  const formFactor = getFormTrainingFactor(form);
-  const staminaFactor = getStaminaTrainingFactor(stamina);
+export function average(values: number[]): number {
+  if (values.length === 0) return 0;
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
 
-  return baseGain * intensityFactor * ageFactor * formFactor * staminaFactor;
+/**
+ * Expected skill gain per training week at a given intensity and type.
+ * Base: 5 levels over 8 weeks at 100% focused training => 0.625 level/week is
+ * the ceiling; we calibrate conservatively to 0.2 level/week for focused
+ * outfield training, scaled by intensity, age, form and training-mode factor.
+ */
+export function calculateWeeklyGain(opts: {
+  intensityPercent: number;
+  age: number;
+  form: number;
+  mode: TrainingMode;
+}): number {
+  const base = 0.2;
+  return (
+    base *
+    (opts.intensityPercent / 100) *
+    getAgeTrainingFactor(opts.age) *
+    getFormTrainingFactor(opts.form) *
+    MODE_FACTOR[opts.mode]
+  );
 }
 
 /** Number of training weeks needed to close a gap, Infinity when untrainable */
@@ -196,159 +190,153 @@ export function estimateWeeksToTarget(
   return Math.ceil(gap / weeklyGain);
 }
 
-/** Infer the broad role a player fills from his skill profile */
-export function inferPlayerRole(player: Player): PlayerRole {
-  const s = player.skills;
-
-  if (s.keeper >= 8 && s.keeper >= s.defending) return 'keeper';
-  if (s.scoring > s.winger && s.scoring > s.playmaking && s.scoring > s.defending) return 'forward';
-  if (s.playmaking > s.winger && s.playmaking > s.scoring + 1 && s.playmaking > s.defending) {
-    return 'innerMidfield';
-  }
-  if (s.defending > s.playmaking + 1 && s.defending > s.winger + 1 && s.defending >= s.scoring) {
-    return 'centralDefender';
-  }
-  if (s.defending >= 5 || s.winger >= s.playmaking) return 'winger';
-  return 'wingBack';
-}
-
-const TRAINABLE_SKILLS: TrainingType[] = [
-  'defending',
-  'wing',
-  'playmaking',
-  'scoring',
-  'passing',
-  'setPieces',
-  'stamina',
-  'goalkeeping',
-];
-
-const PRIORITY_THRESHOLD_HIGH = 22;
-const PRIORITY_THRESHOLD_MEDIUM = 10;
-
 /**
- * Recommend what one player should train: the highest-yield trainable skill
- * given his role, age, form and current levels. Returns null when the player
- * cannot train (injured, suspended) or when nothing is worth training.
+ * Recommended "Intenzitet treninga" (0-100%), lowered for aging squads and
+ * poor form (mirrors the team-spirit trade-off described on the page).
  */
-export function analyzePlayerForTraining(player: Player): TrainingRecommendation | null {
-  if (player.injuryLevel > 0 || player.cards >= 2) return null;
+export function recommendIntensityPercent(players: Player[]): number {
+  if (players.length === 0) return 100;
+  const avgAge = average(players.map((p) => p.age));
+  const avgForm = average(players.map((p) => p.form));
 
-  const role = inferPlayerRole(player);
-  const benchmarks = ROLE_BENCHMARKS[role];
+  let intensity = 100;
+  if (avgAge >= 32) intensity = 55;
+  else if (avgAge >= 28) intensity = 70;
+  else if (avgAge >= 24) intensity = 85;
 
-  let best: TrainingRecommendation | null = null;
-  let bestScore = 0;
+  if (avgForm <= 4) intensity = Math.min(intensity, 65);
+  else if (avgForm <= 5) intensity = Math.min(intensity, 80);
 
-  for (const skill of TRAINABLE_SKILLS) {
-    if (skill === 'goalkeeping' && role !== 'keeper') continue;
-    if (skill === 'stamina' && player.skills.stamina >= 8) continue;
-
-    const skillKey = TRAINING_TO_SKILL[skill];
-    const currentLevel = player.skills[skillKey];
-    const targetLevel = benchmarks[skill] ?? currentLevel + 2;
-    const skillGap = targetLevel - currentLevel;
-    if (skillGap <= 0) continue;
-
-    // Aim high on real gaps, but protect veterans, bad form and fragile stamina
-    let intensity = clamp(Math.round(3 + skillGap * 1.6), 1, 10) as TrainingIntensity;
-    if (player.age >= 28) intensity = Math.min(intensity, 7) as TrainingIntensity;
-    if (player.age >= 32) intensity = Math.min(intensity, 5) as TrainingIntensity;
-    if (player.form <= 4) intensity = Math.min(intensity, 6) as TrainingIntensity;
-    if (skill === 'stamina') intensity = Math.min(intensity, 7) as TrainingIntensity;
-
-    const weeklyGain = calculateWeeklyGain(
-      intensity,
-      player.age,
-      player.form,
-      player.skills.stamina,
-      skill === 'stamina'
-    );
-    const weeks = estimateWeeksToTarget(currentLevel, targetLevel, weeklyGain);
-
-    const ageFactor = getAgeTrainingFactor(player.age);
-    const formFactor = getFormTrainingFactor(player.form);
-    const relevance = ROLE_RELEVANCE[role][skill] ?? 1;
-
-    // Bigger gap, younger body, better form and role-fit training win
-    const score = skillGap * 7 * ageFactor * formFactor * relevance;
-
-    if (score > bestScore) {
-      bestScore = score;
-      const sessionsPerWeek = skill === 'stamina' ? 3 : 2;
-      best = {
-        playerId: player.id,
-        playerName: `${player.firstName} ${player.lastName}`,
-        role,
-        recommendedSkill: skill,
-        currentLevel,
-        targetLevel,
-        skillGap,
-        recommendedIntensity: intensity,
-        sessionsPerWeek,
-        expectedWeeklyGain: weeklyGain,
-        estimatedWeeksToTarget: weeks,
-        priority:
-          score >= PRIORITY_THRESHOLD_HIGH
-            ? 'high'
-            : score >= PRIORITY_THRESHOLD_MEDIUM
-              ? 'medium'
-              : 'low',
-      };
-    }
-  }
-
-  return best;
-}
-
-const PRIORITY_WEIGHT: Record<TrainingRecommendation['priority'], number> = {
-  high: 3,
-  medium: 2,
-  low: 1,
-};
-
-/** Recommendations for the whole squad, best first */
-export function getSquadRecommendations(players: Player[]): TrainingRecommendation[] {
-  return players
-    .map((player) => analyzePlayerForTraining(player))
-    .filter((rec): rec is TrainingRecommendation => rec !== null)
-    .sort((a, b) => {
-      const byPriority = PRIORITY_WEIGHT[b.priority] - PRIORITY_WEIGHT[a.priority];
-      if (byPriority !== 0) return byPriority;
-      if (!Number.isFinite(a.estimatedWeeksToTarget)) return 1;
-      if (!Number.isFinite(b.estimatedWeeksToTarget)) return -1;
-      const byWeeks = a.estimatedWeeksToTarget - b.estimatedWeeksToTarget;
-      if (byWeeks !== 0) return byWeeks;
-      return a.playerName.localeCompare(b.playerName);
-    });
+  return clamp(Math.round(intensity / 5) * 5, 50, 100);
 }
 
 /**
- * Turn a recommendation into a concrete weekly training plan.
- * The schedule is one representative Hattrick training week (the same routine
- * repeats each week) so the plan stays compact even for long training cycles.
+ * Recommended "Izdržljivost" share (0-25%) — the weekly % spent on stamina
+ * training rather than the selected skill.
  */
-export function generateTrainingPlan(rec: TrainingRecommendation): TrainingPlan {
-  const weeks = Number.isFinite(rec.estimatedWeeksToTarget)
-    ? Math.max(1, Math.ceil(rec.estimatedWeeksToTarget))
-    : 52;
+export function recommendStaminaSharePercent(players: Player[]): number {
+  if (players.length === 0) return 10;
+  const avgStamina = average(players.map((p) => p.skills.stamina));
 
-  const dayPattern = SESSION_DAY_PATTERNS[rec.sessionsPerWeek] ?? SESSION_DAY_PATTERNS[2];
+  if (avgStamina < 5) return 25;
+  if (avgStamina < 6) return 20;
+  if (avgStamina < 7) return 15;
+  if (avgStamina < 8) return 10;
+  return 5;
+}
+
+export interface SquadTrainingRecommendation {
+  type: HattrickTrainingType;
+  intensityPercent: number;
+  staminaSharePercent: number;
+  /** Aggregate weighted skill gap the type would close (higher = more useful) */
+  totalGap: number;
+  /** Number of imported players whose key skill is below target */
+  affectedCount: number;
+  /** Weeks before the affected players reach their targets on average */
+  estimatedWeeks: number;
+  priority: 'high' | 'medium' | 'low';
+}
+
+/** Whether a player's role uses a given skill as a meaningful target */
+function roleTargetFor(player: Player, skill: SkillKey): number | undefined {
+  return ROLE_BENCHMARKS[inferPlayerRole(player)][skill];
+}
+
+function computeGap(players: Player[], type: HattrickTrainingType): { totalGap: number; affectedCount: number; avgGap: number } {
+  let totalGap = 0;
+  let affectedCount = 0;
+  let gapSum = 0;
+
+  for (const player of players) {
+    if (player.injuryLevel > 0 || player.cards >= 2) continue;
+    const target = roleTargetFor(player, type.mainSkill);
+    if (target === undefined) continue;
+    const gap = target - player.skills[type.mainSkill];
+    if (gap <= 0) continue;
+
+    affectedCount += 1;
+    gapSum += gap;
+    // Younger players are worth more (they have more years to capitalize on training)
+    totalGap += gap * getAgeTrainingFactor(player.age);
+  }
 
   return {
-    id: `plan-${rec.playerId}-${rec.recommendedSkill}-${Date.now().toString(36)}`,
-    playerId: rec.playerId,
-    skill: rec.recommendedSkill,
+    totalGap,
+    affectedCount,
+    avgGap: affectedCount > 0 ? gapSum / affectedCount : 0,
+  };
+}
+
+/**
+ * Rank the 11 Hattrick training types by how much they'd move the squad,
+ * producing the sequence of types to select (best first).
+ */
+export function recommendSquadTraining(players: Player[]): SquadTrainingRecommendation[] {
+  const intensityPercent = recommendIntensityPercent(players);
+  const staminaSharePercent = recommendStaminaSharePercent(players);
+
+  const recommendations = HATTRICK_TRAINING_TYPES.map((type) => {
+    const { totalGap, affectedCount, avgGap } = computeGap(players, type);
+
+    const representativeAge = average(
+      players
+        .filter((p) => p.injuryLevel <= 0 && p.cards < 2 && roleTargetFor(p, type.mainSkill) !== undefined)
+        .map((p) => p.age)
+    );
+    const representativeForm = average(
+      players
+        .filter((p) => p.injuryLevel <= 0 && p.cards < 2 && roleTargetFor(p, type.mainSkill) !== undefined)
+        .map((p) => p.form)
+    );
+
+    const weeklyGain = calculateWeeklyGain({
+      intensityPercent,
+      age: representativeAge || 24,
+      form: representativeForm || 7,
+      mode: type.mode,
+    });
+
+    const estimatedWeeks =
+      affectedCount > 0 ? estimateWeeksToTarget(0, avgGap, weeklyGain) : 0;
+
+    return { type, intensityPercent, staminaSharePercent, totalGap, affectedCount, estimatedWeeks };
+  });
+
+  recommendations.sort((a, b) => b.totalGap - a.totalGap);
+
+  return recommendations.map((rec, index) => ({
+    ...rec,
+    priority: index === 0 ? 'high' : index <= 2 ? 'medium' : 'low',
+  }));
+}
+
+/** Imported players that would meaningfully benefit from a training type */
+export function playersBenefiting(players: Player[], type: HattrickTrainingType): Player[] {
+  return players.filter((player) => {
+    if (player.injuryLevel > 0 || player.cards >= 2) return false;
+    const target = roleTargetFor(player, type.mainSkill);
+    return target !== undefined && player.skills[type.mainSkill] < target;
+  });
+}
+
+/** A concrete training block the manager will select on the Hattrick page */
+export interface TrainingBlock {
+  id: string;
+  typeKey: TrainingTypeKey;
+  intensityPercent: number;
+  staminaSharePercent: number;
+  weeks: number;
+  createdAt: string;
+}
+
+export function createTrainingBlock(rec: SquadTrainingRecommendation): TrainingBlock {
+  return {
+    id: `block-${rec.type.key}-${Date.now().toString(36)}`,
+    typeKey: rec.type.key,
+    intensityPercent: rec.intensityPercent,
+    staminaSharePercent: rec.staminaSharePercent,
+    weeks: Number.isFinite(rec.estimatedWeeks) ? Math.max(1, rec.estimatedWeeks) : 8,
     createdAt: new Date().toISOString(),
-    currentLevel: rec.currentLevel,
-    targetLevel: rec.targetLevel,
-    weeks,
-    intensity: rec.recommendedIntensity,
-    sessionsPerWeek: rec.sessionsPerWeek,
-    sessions: dayPattern.map((day) => ({
-      day,
-      intensity: rec.recommendedIntensity,
-    })),
-    status: 'active',
   };
 }

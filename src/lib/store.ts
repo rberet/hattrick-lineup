@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Player, Lineup, LineupPlayer, TacticType } from '@/types/hattrick';
-import type { TrainingPlan } from '@/lib/training';
+import type { TrainingBlock } from '@/lib/training';
 import type { HiredStaff } from '@/lib/staff';
 import { v4 as uuidv4 } from 'uuid';
 import type { Locale } from '@/lib/i18n';
@@ -11,7 +11,7 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 interface AppState {
   players: Player[];
   lineups: Lineup[];
-  trainingPlans: TrainingPlan[];
+  trainingSchedule: TrainingBlock[];
   hiredStaff: HiredStaff[];
   clubCash: number | null;
   currentLineupId: string | null;
@@ -34,11 +34,11 @@ interface AppState {
   deleteLineup: (id: string) => void;
   setCurrentLineup: (id: string | null) => void;
   
-  // Training plan actions
-  addTrainingPlan: (plan: TrainingPlan) => void;
-  updateTrainingPlan: (id: string, updates: Partial<TrainingPlan>) => void;
-  removeTrainingPlan: (id: string) => void;
-  clearTrainingPlans: () => void;
+  // Training schedule actions
+  addTrainingBlock: (block: TrainingBlock) => void;
+  updateTrainingBlock: (id: string, updates: Partial<TrainingBlock>) => void;
+  removeTrainingBlock: (id: string) => void;
+  clearTrainingSchedule: () => void;
   
   // Staff actions
   hireStaff: (staff: HiredStaff) => void;
@@ -93,7 +93,7 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       players: [],
       lineups: [],
-      trainingPlans: [],
+      trainingSchedule: [],
       hiredStaff: [],
       clubCash: null,
       currentLineupId: null,
@@ -121,7 +121,6 @@ export const useAppStore = create<AppState>()(
       
       removePlayer: (id) => set((state) => ({
         players: state.players.filter((p) => p.id !== id),
-        trainingPlans: state.trainingPlans.filter((plan) => plan.playerId !== id),
         lineups: state.lineups.map((lineup) => ({
           ...lineup,
           players: lineup.players.filter((lp) => lp.playerId !== id),
@@ -133,7 +132,6 @@ export const useAppStore = create<AppState>()(
       
       clearPlayers: () => set((state) => ({
         players: [],
-        trainingPlans: [],
         lineups: state.lineups.map((lineup) => ({
           ...lineup,
           players: [],
@@ -244,27 +242,25 @@ export const useAppStore = create<AppState>()(
         }),
       })),
       
-      // Training plan actions
-      addTrainingPlan: (plan) => set((state) => ({
-        trainingPlans: [
-          ...state.trainingPlans.filter(
-            (existing) => !(existing.playerId === plan.playerId && existing.skill === plan.skill)
-          ),
-          plan,
+      // Training schedule actions
+      addTrainingBlock: (block) => set((state) => ({
+        trainingSchedule: [
+          ...state.trainingSchedule.filter((existing) => existing.typeKey !== block.typeKey),
+          block,
         ],
       })),
       
-      updateTrainingPlan: (id, updates) => set((state) => ({
-        trainingPlans: state.trainingPlans.map((plan) =>
-          plan.id === id ? { ...plan, ...updates } : plan
+      updateTrainingBlock: (id, updates) => set((state) => ({
+        trainingSchedule: state.trainingSchedule.map((block) =>
+          block.id === id ? { ...block, ...updates } : block
         ),
       })),
       
-      removeTrainingPlan: (id) => set((state) => ({
-        trainingPlans: state.trainingPlans.filter((plan) => plan.id !== id),
+      removeTrainingBlock: (id) => set((state) => ({
+        trainingSchedule: state.trainingSchedule.filter((block) => block.id !== id),
       })),
       
-      clearTrainingPlans: () => set({ trainingPlans: [] }),
+      clearTrainingSchedule: () => set({ trainingSchedule: [] }),
       
       // Staff actions
       hireStaff: (staff) => set((state) => ({
@@ -286,12 +282,10 @@ export const useAppStore = create<AppState>()(
       importData: (data) => set((state) => {
         const players = data.players ?? state.players;
         const lineups = data.lineups ?? state.lineups;
-        const playerIds = new Set(players.map((player) => player.id));
 
         return {
           players,
           lineups: pruneLineupReferences(lineups, players),
-          trainingPlans: state.trainingPlans.filter((plan) => playerIds.has(plan.playerId)),
           teamName: data.teamName ?? state.teamName,
         };
       }),
@@ -310,7 +304,7 @@ export const useAppStore = create<AppState>()(
       partialize: (state) => ({
         players: state.players,
         lineups: state.lineups,
-        trainingPlans: state.trainingPlans,
+        trainingSchedule: state.trainingSchedule,
         hiredStaff: state.hiredStaff,
         clubCash: state.clubCash,
         teamName: state.teamName,
