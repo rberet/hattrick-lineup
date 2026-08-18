@@ -81,7 +81,7 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
             {ratings.midfield.toFixed(1)}
           </p>
           <p className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider mt-1 truncate">
-            {getSkillLevelName(ratings.midfield / 4, t)}
+            {getSkillLevelName(ratings.midfield, t)}
           </p>
         </motion.div>
 
@@ -158,7 +158,7 @@ function RatingBox({
     ? { bg: 'bg-blue-500/10 dark:bg-blue-500/15', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/20', bar: 'bg-blue-500' }
     : { bg: 'bg-rose-500/10 dark:bg-rose-500/15', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-500/20', bar: 'bg-rose-500' };
 
-  const levelName = getSkillLevelName(value / 4, t);
+  const levelName = getSkillLevelName(value, t);
 
   return (
     <TooltipProvider>

@@ -340,6 +340,67 @@ export const es: TranslationDict = {
   // Donation
   buyMeACoffee: 'Invítame un café',
 
+  // Training advisor
+  trainingTab: 'Entrenamiento',
+  trainingTitle: 'Asesor de entrenamiento',
+  trainingSubtitle:
+    'Qué entrenar, con qué intensidad y durante cuánto tiempo — calculado a partir de tu plantilla importada.',
+  trainingNoPlayersTitle: 'No hay jugadores para entrenar',
+  trainingNoPlayersBody:
+    'Importa primero tu plantilla para recibir recomendaciones personalizadas.',
+  trainingSummaryHigh: 'prioridad alta',
+  trainingSummaryMedium: 'prioridad media',
+  trainingSummaryLow: 'prioridad baja',
+  trainingSkipped: 'jugadores no disponibles omitidos (lesionados o sancionados)',
+  trainingPriority: {
+    high: 'Prioridad alta',
+    medium: 'Prioridad media',
+    low: 'Prioridad baja',
+  },
+  trainingType: {
+    defending: 'Defensa',
+    wing: 'Banda',
+    playmaking: 'Creación de juego',
+    scoring: 'Anotación',
+    passing: 'Pases',
+    setPieces: 'Balón parado',
+    stamina: 'Resistencia',
+    goalkeeping: 'Portería',
+  },
+  trainingRole: {
+    keeper: 'Portero',
+    wingBack: 'Lateral',
+    centralDefender: 'Defensa central',
+    innerMidfield: 'Mediocentro',
+    winger: 'Extremo',
+    forward: 'Delantero',
+  },
+  trainingCurrent: 'Actual',
+  trainingTarget: 'Objetivo',
+  trainingIntensity: 'Intensidad',
+  trainingSessionsPerWeek: 'sesiones',
+  trainingEstWeeks: 'Duración est.',
+  trainingExpectedGain: 'Mejora',
+  trainingPerWeek: '/semana',
+  trainingWeeksShort: 'sem.',
+  trainingGeneratePlan: 'Generar plan',
+  trainingPlanActive: 'Plan activo',
+  trainingDismissPlan: 'Quitar plan',
+  trainingWeeklyRoutine: 'Rutina semanal',
+  trainingRepeatsFor: 'se repite durante',
+  trainingWeeksLong: 'semanas',
+  trainingModelNote:
+    'Las estimaciones siguen las reglas de entrenamiento de Hattrick: aproximadamente un nivel de habilidad por cada 8 semanas al 100 %, ajustado por intensidad, edad, forma y resistencia. Son orientativas, no una garantía.',
+  weekdaysShort: {
+    mon: 'lun',
+    tue: 'mar',
+    wed: 'mié',
+    thu: 'jue',
+    fri: 'vie',
+    sat: 'sáb',
+    sun: 'dom',
+  },
+
   // Theme
   themeLabel: 'Tema',
   themeSystem: 'Sistema',

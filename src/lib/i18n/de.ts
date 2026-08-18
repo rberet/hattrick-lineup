@@ -340,6 +340,67 @@ export const de: TranslationDict = {
   // Donation
   buyMeACoffee: 'Spendier mir einen Kaffee',
 
+  // Training advisor
+  trainingTab: 'Training',
+  trainingTitle: 'Trainingsberater',
+  trainingSubtitle:
+    'Was trainieren, mit welcher Intensität und wie lange — berechnet aus deinem importierten Kader.',
+  trainingNoPlayersTitle: 'Keine Spieler zum Trainieren',
+  trainingNoPlayersBody:
+    'Importiere zuerst deinen Kader, um personalisierte Trainingsempfehlungen zu erhalten.',
+  trainingSummaryHigh: 'hohe Priorität',
+  trainingSummaryMedium: 'mittlere Priorität',
+  trainingSummaryLow: 'niedrige Priorität',
+  trainingSkipped: 'nicht verfügbare Spieler übersprungen (verletzt oder gesperrt)',
+  trainingPriority: {
+    high: 'Hohe Priorität',
+    medium: 'Mittlere Priorität',
+    low: 'Niedrige Priorität',
+  },
+  trainingType: {
+    defending: 'Verteidigung',
+    wing: 'Flügel',
+    playmaking: 'Spielaufbau',
+    scoring: 'Torschuss',
+    passing: 'Passspiel',
+    setPieces: 'Standards',
+    stamina: 'Ausdauer',
+    goalkeeping: 'Torwartspiel',
+  },
+  trainingRole: {
+    keeper: 'Torwart',
+    wingBack: 'Außenverteidiger',
+    centralDefender: 'Innenverteidiger',
+    innerMidfield: 'Mittelfeldspieler',
+    winger: 'Flügelspieler',
+    forward: 'Stürmer',
+  },
+  trainingCurrent: 'Jetzt',
+  trainingTarget: 'Ziel',
+  trainingIntensity: 'Intensität',
+  trainingSessionsPerWeek: 'Einheiten',
+  trainingEstWeeks: 'Geschätzte Dauer',
+  trainingExpectedGain: 'Zuwachs',
+  trainingPerWeek: '/Woche',
+  trainingWeeksShort: 'Wo.',
+  trainingGeneratePlan: 'Plan erstellen',
+  trainingPlanActive: 'Plan aktiv',
+  trainingDismissPlan: 'Plan entfernen',
+  trainingWeeklyRoutine: 'Wochenroutine',
+  trainingRepeatsFor: 'wiederholt für',
+  trainingWeeksLong: 'Wochen',
+  trainingModelNote:
+    'Schätzungen folgen den Hattrick-Trainingsregeln: etwa ein Skilllevel pro 8 Wochen 100%-Training, skaliert nach Intensität, Alter, Form und Ausdauer. Die Werte sind Richtwerte, keine Garantie.',
+  weekdaysShort: {
+    mon: 'Mo',
+    tue: 'Di',
+    wed: 'Mi',
+    thu: 'Do',
+    fri: 'Fr',
+    sat: 'Sa',
+    sun: 'So',
+  },
+
   // Theme
   themeLabel: 'Design',
   themeSystem: 'System',

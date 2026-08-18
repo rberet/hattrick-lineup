@@ -341,6 +341,67 @@ export const en = {
   // Donation
   buyMeACoffee: 'Buy me a coffee',
 
+  // Training advisor
+  trainingTab: 'Training',
+  trainingTitle: 'Training Advisor',
+  trainingSubtitle:
+    'What to train, at which intensity and for how long — calculated from your imported squad.',
+  trainingNoPlayersTitle: 'No players to train',
+  trainingNoPlayersBody:
+    'Import your roster first to get personalized training recommendations.',
+  trainingSummaryHigh: 'high priority',
+  trainingSummaryMedium: 'medium priority',
+  trainingSummaryLow: 'low priority',
+  trainingSkipped: 'unavailable players skipped (injured or suspended)',
+  trainingPriority: {
+    high: 'High priority',
+    medium: 'Medium priority',
+    low: 'Low priority',
+  },
+  trainingType: {
+    defending: 'Defending',
+    wing: 'Wing',
+    playmaking: 'Playmaking',
+    scoring: 'Scoring',
+    passing: 'Passing',
+    setPieces: 'Set Pieces',
+    stamina: 'Stamina',
+    goalkeeping: 'Goalkeeping',
+  },
+  trainingRole: {
+    keeper: 'Goalkeeper',
+    wingBack: 'Wing Back',
+    centralDefender: 'Central Defender',
+    innerMidfield: 'Inner Midfielder',
+    winger: 'Winger',
+    forward: 'Forward',
+  },
+  trainingCurrent: 'Now',
+  trainingTarget: 'Target',
+  trainingIntensity: 'Intensity',
+  trainingSessionsPerWeek: 'sessions',
+  trainingEstWeeks: 'Est. duration',
+  trainingExpectedGain: 'Gain',
+  trainingPerWeek: '/week',
+  trainingWeeksShort: 'wks',
+  trainingGeneratePlan: 'Generate plan',
+  trainingPlanActive: 'Plan active',
+  trainingDismissPlan: 'Dismiss plan',
+  trainingWeeklyRoutine: 'Weekly routine',
+  trainingRepeatsFor: 'repeats for',
+  trainingWeeksLong: 'weeks',
+  trainingModelNote:
+    'Estimates follow Hattrick training rules: roughly one skill level per 8 weeks of 100% training, scaled by intensity, age, form and stamina. Treat the numbers as guidance, not an exact promise.',
+  weekdaysShort: {
+    mon: 'Mon',
+    tue: 'Tue',
+    wed: 'Wed',
+    thu: 'Thu',
+    fri: 'Fri',
+    sat: 'Sat',
+    sun: 'Sun',
+  },
+
   // Theme
   themeLabel: 'Theme',
   themeSystem: 'System',

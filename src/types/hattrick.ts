@@ -222,7 +222,7 @@ export interface CHPPPlayer {
   ScorerSkill: number;
   SetPiecesSkill: number;
   Specialty: number;
-  InjuryLevel: number;
+  InjuryLevel?: number;
   Cards: number;
   TransferListed: boolean;
   NationalTeamID?: number;

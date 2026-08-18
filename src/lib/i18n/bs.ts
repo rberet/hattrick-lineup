@@ -340,6 +340,67 @@ export const bs: TranslationDict = {
   // Donation
   buyMeACoffee: 'Kupi mi kafu',
 
+  // Training advisor
+  trainingTab: 'Trening',
+  trainingTitle: 'Trening savjetovalište',
+  trainingSubtitle:
+    'Šta trenirati, kojim intenzitetom i koliko dugo — izračunato na osnovu uvezenog rostera.',
+  trainingNoPlayersTitle: 'Nema igrača za trening',
+  trainingNoPlayersBody:
+    'Prvo uvezi roster kako bi dobio personalizirane preporuke za trening.',
+  trainingSummaryHigh: 'visoki prioritet',
+  trainingSummaryMedium: 'srednji prioritet',
+  trainingSummaryLow: 'niski prioritet',
+  trainingSkipped: 'nedostupnih igrača preskočeno (povrijeđeni ili suspendovani)',
+  trainingPriority: {
+    high: 'Visoki prioritet',
+    medium: 'Srednji prioritet',
+    low: 'Niski prioritet',
+  },
+  trainingType: {
+    defending: 'Odbrana',
+    wing: 'Krilo',
+    playmaking: 'Vezni red',
+    scoring: 'Napad',
+    passing: 'Dodavanje',
+    setPieces: 'Prekidi',
+    stamina: 'Izdržljivost',
+    goalkeeping: 'Golmanski',
+  },
+  trainingRole: {
+    keeper: 'Golman',
+    wingBack: 'Bek',
+    centralDefender: 'Stoper',
+    innerMidfield: 'Vezni igrač',
+    winger: 'Krilo',
+    forward: 'Napadač',
+  },
+  trainingCurrent: 'Sada',
+  trainingTarget: 'Cilj',
+  trainingIntensity: 'Intenzitet',
+  trainingSessionsPerWeek: 'treninga',
+  trainingEstWeeks: 'Proc. trajanje',
+  trainingExpectedGain: 'Napredak',
+  trainingPerWeek: '/sedmično',
+  trainingWeeksShort: 'sed.',
+  trainingGeneratePlan: 'Generiši plan',
+  trainingPlanActive: 'Plan aktivan',
+  trainingDismissPlan: 'Ukloni plan',
+  trainingWeeklyRoutine: 'Sedmična rutina',
+  trainingRepeatsFor: 'ponavlja se',
+  trainingWeeksLong: 'sedmica',
+  trainingModelNote:
+    'Procjene prate Hattrick pravila treninga: otprilike jedan nivo vještine na 8 sedmica treninga od 100%, skalirano intenzitetom, dobi, formom i izdržljivošću. Tretiraj brojke kao smjernicu, ne kao tačno obećanje.',
+  weekdaysShort: {
+    mon: 'pon',
+    tue: 'uto',
+    wed: 'sri',
+    thu: 'čet',
+    fri: 'pet',
+    sat: 'sub',
+    sun: 'ned',
+  },
+
   // Theme
   themeLabel: 'Tema',
   themeSystem: 'Sistem',

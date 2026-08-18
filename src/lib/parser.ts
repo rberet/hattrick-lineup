@@ -69,6 +69,13 @@ export function parseHattrickXML(xmlString: string): Player[] {
       const value = getTextContent(selector);
       return value ? parseInt(value, 10) : 0;
     };
+
+    // Missing numeric tag → undefined (caller applies the sensible default,
+    // e.g. InjuryLevel defaults to -1 = healthy, not 0 = bruised)
+    const getOptionalNumber = (selector: string): number | undefined => {
+      const value = getTextContent(selector);
+      return value ? parseInt(value, 10) : undefined;
+    };
     
     const getBool = (selector: string): boolean => {
       const value = getTextContent(selector);
@@ -98,7 +105,7 @@ export function parseHattrickXML(xmlString: string): Player[] {
       ScorerSkill: getNumber('ScorerSkill'),
       SetPiecesSkill: getNumber('SetPiecesSkill'),
       Specialty: getNumber('Specialty'),
-      InjuryLevel: getNumber('InjuryLevel'),
+      InjuryLevel: getOptionalNumber('InjuryLevel'),
       Cards: getNumber('Cards'),
       TransferListed: getBool('TransferListed'),
       NationalTeamID: getNumber('NationalTeamID') || undefined,

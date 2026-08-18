@@ -340,6 +340,67 @@ export const fr: TranslationDict = {
   // Donation
   buyMeACoffee: 'Offrez-moi un café',
 
+  // Training advisor
+  trainingTab: 'Entraînement',
+  trainingTitle: "Conseiller d'entraînement",
+  trainingSubtitle:
+    "Quoi entraîner, à quelle intensité et pendant combien de temps — calculé à partir de votre effectif importé.",
+  trainingNoPlayersTitle: "Aucun joueur à entraîner",
+  trainingNoPlayersBody:
+    "Importez d'abord votre effectif pour recevoir des recommandations personnalisées.",
+  trainingSummaryHigh: 'priorité élevée',
+  trainingSummaryMedium: 'priorité moyenne',
+  trainingSummaryLow: 'priorité faible',
+  trainingSkipped: 'joueurs indisponibles ignorés (blessés ou suspendus)',
+  trainingPriority: {
+    high: 'Priorité élevée',
+    medium: 'Priorité moyenne',
+    low: 'Priorité faible',
+  },
+  trainingType: {
+    defending: 'Défense',
+    wing: 'Ailier',
+    playmaking: 'Construction',
+    scoring: 'Finition',
+    passing: 'Passes',
+    setPieces: 'Coups de pied arrêtés',
+    stamina: 'Endurance',
+    goalkeeping: 'Gardien de but',
+  },
+  trainingRole: {
+    keeper: 'Gardien',
+    wingBack: 'Latéral',
+    centralDefender: 'Défenseur central',
+    innerMidfield: 'Milieu de terrain',
+    winger: 'Ailier',
+    forward: 'Attaquant',
+  },
+  trainingCurrent: 'Actuel',
+  trainingTarget: 'Cible',
+  trainingIntensity: 'Intensité',
+  trainingSessionsPerWeek: 'séances',
+  trainingEstWeeks: 'Durée estimée',
+  trainingExpectedGain: 'Progression',
+  trainingPerWeek: '/semaine',
+  trainingWeeksShort: 'sem.',
+  trainingGeneratePlan: 'Générer le plan',
+  trainingPlanActive: 'Plan actif',
+  trainingDismissPlan: 'Retirer le plan',
+  trainingWeeklyRoutine: 'Routine hebdomadaire',
+  trainingRepeatsFor: 'répété pendant',
+  trainingWeeksLong: 'semaines',
+  trainingModelNote:
+    "Les estimations suivent les règles d'entraînement de Hattrick : environ un niveau de compétence par 8 semaines d'entraînement à 100 %, ajusté selon l'intensité, l'âge, la forme et l'endurance. Ce sont des indications, pas une garantie.",
+  weekdaysShort: {
+    mon: 'lun',
+    tue: 'mar',
+    wed: 'mer',
+    thu: 'jeu',
+    fri: 'ven',
+    sat: 'sam',
+    sun: 'dim',
+  },
+
   // Theme
   themeLabel: 'Thème',
   themeSystem: 'Système',
