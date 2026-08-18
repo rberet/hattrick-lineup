@@ -439,6 +439,9 @@ export const bs: TranslationDict = {
   staffPerWeek: '/sedmično',
   staffNoBenefit: 'Trenutno bez koristi',
   staffLevelShort: 'N',
+  staffLevelLabel: 'Nivo',
+  staffHireNow: 'Zaposli sada',
+  staffHireHint: 'Na Hattrick stranici osoblja zaposli:',
   staffType: {
     medic: 'Doktor',
     assistantCoach: 'Pomoćni trener',

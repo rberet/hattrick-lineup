@@ -388,6 +388,79 @@ export function recommendStaff(context: StaffContext): StaffRecommendation[] {
   );
 }
 
+/** One concrete hire in the final plan */
+export interface HirePlanEntry {
+  type: StaffType;
+  level: StaffLevel;
+  wage: number;
+  effect: string;
+}
+
+/** A complete, slot-aware hiring plan the manager can follow on the staff page */
+export interface HirePlan {
+  entries: HirePlanEntry[];
+  totalWage: number;
+  slotsUsed: number;
+}
+
+/**
+ * Produce the concrete "hire this, at this level" plan, honouring the
+ * 4-specialist / 2-assistant-coach limit. Follows the Hattrick "basic"
+ * profile (2 assistant coaches + 1 medic) plus the strongest 4th specialist
+ * for the club's situation (form / psychology / finances / tactics).
+ */
+export function recommendHirePlan(context: StaffContext): HirePlan {
+  const medic = medicRecommendation(context.players);
+  const assistant = assistantCoachRecommendation(context.players);
+  const form = formCoachRecommendation(context.players);
+  const psychologist = sportsPsychologistRecommendation(context.players);
+  const finance = financialDirectorRecommendation(context.cash);
+  const tactical = tacticalAssistantRecommendation(context.players);
+
+  const entries: HirePlanEntry[] = [];
+
+  // Core: two assistant coaches (combined bonus) + one medic.
+  const assistantLevel: StaffLevel = assistant.level ?? 3;
+  const assistantEffect = `+${Math.round(
+    ASSISTANT_COACH_TRAINING_BONUS[assistantLevel] * 100
+  )}% training speed`;
+  entries.push({
+    type: 'assistantCoach',
+    level: assistantLevel,
+    wage: STAFF_WAGE[assistantLevel],
+    effect: assistantEffect,
+  });
+  entries.push({
+    type: 'assistantCoach',
+    level: assistantLevel,
+    wage: STAFF_WAGE[assistantLevel],
+    effect: assistantEffect,
+  });
+
+  const medicLevel: StaffLevel = medic.level ?? 3;
+  entries.push({
+    type: 'medic',
+    level: medicLevel,
+    wage: STAFF_WAGE[medicLevel],
+    effect: medic.effect,
+  });
+
+  // Fourth slot: the strongest competitive/financial specialist.
+  const fourth = [form, psychologist, finance, tactical]
+    .filter((rec): rec is StaffRecommendation & { level: StaffLevel } => rec.level !== null)
+    .sort((a, b) => PRIORITY_WEIGHT[b.priority] - PRIORITY_WEIGHT[a.priority])[0];
+
+  if (fourth) {
+    entries.push({ type: fourth.type, level: fourth.level, wage: fourth.wage, effect: fourth.effect });
+  }
+
+  return {
+    entries,
+    totalWage: entries.reduce((sum, entry) => sum + entry.wage, 0),
+    slotsUsed: entries.length,
+  };
+}
+
 /** Merge two assistant coaches: Hattrick combines their levels into one bonus */
 export function combinedAssistantCoachBonus(hired: HiredStaff[]): number {
   return hired

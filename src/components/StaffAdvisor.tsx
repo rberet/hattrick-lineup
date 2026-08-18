@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   recommendStaff,
+  recommendHirePlan,
   STAFF_MAX_HIRE,
   STAFF_TOTAL_LIMIT,
   STAFF_WAGE,
@@ -119,6 +120,11 @@ export function StaffAdvisor() {
     [players, clubCash]
   );
 
+  const hirePlan = useMemo(
+    () => recommendHirePlan({ players, cash: clubCash ?? undefined }),
+    [players, clubCash]
+  );
+
   const hiredByType = useMemo(() => {
     const map = new Map<StaffType, number>();
     for (const staff of hiredStaff) {
@@ -192,6 +198,57 @@ export function StaffAdvisor() {
             <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             {t.staffNote}
           </p>
+        </CardContent>
+      </Card>
+
+      {/* Concrete hire plan */}
+      <Card className="overflow-hidden border-primary/30">
+        <div className="h-1 w-full bg-primary" />
+        <CardContent className="p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <UserCog className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-semibold">{t.staffHireNow}</h2>
+            <Badge variant="outline" className="bg-card border-border/60 text-muted-foreground text-[10px] px-1.5 py-0">
+              {hirePlan.slotsUsed} {t.staffOf} {STAFF_TOTAL_LIMIT} {t.staffSlots}
+            </Badge>
+          </div>
+
+          <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+            <Info className="w-3.5 h-3.5 shrink-0" />
+            {t.staffHireHint}
+          </p>
+
+          <div className="space-y-2">
+            {hirePlan.entries.map((entry, index) => (
+              <div
+                key={`${entry.type}-${index}`}
+                className="flex items-center justify-between gap-3 rounded-lg border border-border/40 bg-muted/40 px-3 py-2"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <UserCog className="w-4 h-4 text-primary shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold truncate">{t.staffType[entry.type]}</p>
+                    <p className="text-[10px] text-muted-foreground">{entry.effect}</p>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 text-[11px] px-2 py-0.5">
+                    {t.staffLevelLabel} {entry.level}
+                  </Badge>
+                  <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">
+                    {formatCurrency(entry.wage)} €{t.staffPerWeek}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-border/40 pt-3">
+            <span>{t.staffTotalWage}</span>
+            <span className="font-mono font-semibold">
+              {formatCurrency(hirePlan.totalWage)} €{t.staffPerWeek}
+            </span>
+          </div>
         </CardContent>
       </Card>
 

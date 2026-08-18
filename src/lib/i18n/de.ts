@@ -439,6 +439,9 @@ export const de: TranslationDict = {
   staffPerWeek: '/Woche',
   staffNoBenefit: 'Derzeit kein Nutzen',
   staffLevelShort: 'L',
+  staffLevelLabel: 'Level',
+  staffHireNow: 'Jetzt einstellen',
+  staffHireHint: 'Auf der Hattrick-Personalseite einstellen:',
   staffType: {
     medic: 'Arzt',
     assistantCoach: 'Co-Trainer',

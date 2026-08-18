@@ -440,6 +440,9 @@ export const en = {
   staffPerWeek: '/week',
   staffNoBenefit: 'No current benefit',
   staffLevelShort: 'L',
+  staffLevelLabel: 'Level',
+  staffHireNow: 'Hire now',
+  staffHireHint: 'On the Hattrick staff page, hire:',
   staffType: {
     medic: 'Medic',
     assistantCoach: 'Assistant coach',

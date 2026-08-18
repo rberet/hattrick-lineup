@@ -8,6 +8,7 @@ import {
   MEDIC_RISK_REDUCTION,
   ASSISTANT_COACH_TRAINING_BONUS,
   recommendStaff,
+  recommendHirePlan,
   combinedAssistantCoachBonus,
   effectiveRecoverySpeed,
   effectiveInjuryRiskReduction,
@@ -156,4 +157,39 @@ test('total staff wage sums all hired staff', () => {
     { id: 'c1', type: 'formCoach', level: 2 },
   ];
   assert.equal(totalStaffWage(hired), STAFF_WAGE[3] + STAFF_WAGE[2]);
+});
+test('recommendHirePlan returns 4 slots: 2 assistant coaches + 1 medic + 1 specialist', () => {
+  const plan = recommendHirePlan({ players: [player('a')], cash: 5_000_000 });
+
+  assert.equal(plan.entries.length, 4);
+  assert.equal(plan.slotsUsed, 4);
+
+  const byType: Record<string, number> = {};
+  for (const entry of plan.entries) {
+    byType[entry.type] = (byType[entry.type] ?? 0) + 1;
+  }
+  assert.equal(byType.assistantCoach, 2);
+  assert.equal(byType.medic, 1);
+  assert.equal(Object.keys(byType).length, 3, 'one other specialist fills the fourth slot');
+});
+
+test('recommendHirePlan escalates the medic level with injuries', () => {
+  const healthy = recommendHirePlan({ players: [player('a')], cash: undefined });
+  const injured = recommendHirePlan({ players: [player('a', { injuryLevel: 12 })], cash: undefined });
+
+  const healthyMedic = healthy.entries.find((e) => e.type === 'medic')!;
+  const injuredMedic = injured.entries.find((e) => e.type === 'medic')!;
+  assert.ok(injuredMedic.level > healthyMedic.level, 'more injuries -> higher medic level');
+});
+
+test('recommendHirePlan picks a financial director as the 4th slot when cash is high', () => {
+  const plan = recommendHirePlan({ players: [player('a')], cash: 22_000_000 });
+  const types = plan.entries.map((e) => e.type);
+  assert.ok(types.includes('financialDirector'), 'rich club gets a financial director');
+});
+
+test('recommendHirePlan totalWage equals the sum of entry wages', () => {
+  const plan = recommendHirePlan({ players: [player('a')], cash: 10_000_000 });
+  const sum = plan.entries.reduce((acc, e) => acc + e.wage, 0);
+  assert.equal(plan.totalWage, sum);
 });

@@ -439,6 +439,9 @@ export const es: TranslationDict = {
   staffPerWeek: '/semana',
   staffNoBenefit: 'Sin beneficio actual',
   staffLevelShort: 'L',
+  staffLevelLabel: 'Nivel',
+  staffHireNow: 'Contratar ahora',
+  staffHireHint: 'En la página de personal de Hattrick, contrata:',
   staffType: {
     medic: 'Médico',
     assistantCoach: 'Entrenador asistente',
