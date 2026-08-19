@@ -100,19 +100,19 @@ export function WorstPlayers() {
             <ShieldAlert className="size-4 sm:size-5" />
             <span className="text-xs font-semibold uppercase tracking-wider">{t.rosterAnalysis}</span>
           </div>
-          <h2 id="worst-players-title" className="text-xl sm:text-2xl font-bold tracking-tight">{t.releaseCandidates}</h2>
+          <h2 id="worst-players-title" className="text-xl sm:text-2xl font-semibold tracking-tight">{t.releaseCandidates}</h2>
           <p className="mt-1 max-w-3xl text-xs sm:text-sm text-muted-foreground">
             {t.retentionScoreDesc}
           </p>
         </div>
         <div className="flex flex-wrap gap-2" aria-label={t.filterRecommendations}>
-          <Button variant={filter === 'candidates' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('candidates')} aria-pressed={filter === 'candidates'} className="h-8 sm:h-9 text-xs sm:text-sm">
+          <Button variant={filter === 'candidates' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('candidates')} aria-pressed={filter === 'candidates'} className="h-8 sm:h-9 text-xs sm:text-sm font-medium">
             {t.candidates} ({releaseCount + reviewCount})
           </Button>
-          <Button variant={filter === 'release' ? 'destructive' : 'outline'} size="sm" onClick={() => setFilter('release')} aria-pressed={filter === 'release'} className="h-8 sm:h-9 text-xs sm:text-sm">
+          <Button variant={filter === 'release' ? 'destructive' : 'outline'} size="sm" onClick={() => setFilter('release')} aria-pressed={filter === 'release'} className="h-8 sm:h-9 text-xs sm:text-sm font-medium">
             {t.forRelease} ({releaseCount})
           </Button>
-          <Button variant={filter === 'all' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('all')} aria-pressed={filter === 'all'} className="h-8 sm:h-9 text-xs sm:text-sm">
+          <Button variant={filter === 'all' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('all')} aria-pressed={filter === 'all'} className="h-8 sm:h-9 text-xs sm:text-sm font-medium">
             {t.all} ({players.length})
           </Button>
         </div>
@@ -197,7 +197,7 @@ function SummaryCard({ label, value, icon, tone }: { label: string; value: numbe
       <CardContent className="flex items-center justify-between px-4">
         <div>
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{label}</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums">{value}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
         </div>
         <div className={`rounded-xl p-2.5 ${toneClass}`}>{icon}</div>
       </CardContent>
@@ -211,8 +211,8 @@ function ScoreDisplay({ assessment, labels }: { assessment: ReleaseAssessment; l
   return (
     <div className="w-full">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="font-bold text-sm sm:text-base tabular-nums">{assessment.retentionScore.toFixed(1)}</span>
-        <Badge variant={recommendationBadge(assessment.recommendation)} className="text-[9px] sm:text-[10px] px-1.5 py-0.5 uppercase font-bold">
+        <span className="font-semibold text-sm sm:text-base tabular-nums">{assessment.retentionScore.toFixed(1)}</span>
+        <Badge variant={recommendationBadge(assessment.recommendation)} className="text-[9px] sm:text-[10px] px-1.5 py-0.5 uppercase font-semibold">
           {labels[assessment.recommendation]}
         </Badge>
       </div>
@@ -236,13 +236,13 @@ function CandidateRow({ assessment, lineupCount, onRelease, labels }: CandidateP
   return (
     <tr className="transition-colors hover:bg-muted/30">
       <td className="px-4 py-3.5 whitespace-nowrap">
-        <div className="font-bold text-sm">#{assessment.rank} {player.firstName} {player.lastName}</div>
+        <div className="font-semibold text-sm">#{assessment.rank} {player.firstName} {player.lastName}</div>
         <div className="mt-0.5 text-xs text-muted-foreground">{player.age} {t.ageShort} · {t.formLabel} {player.form} · TSI <span className="font-mono tabular-nums">{player.tsi.toLocaleString()}</span></div>
       </td>
       <td className="px-4 py-3.5"><ScoreDisplay assessment={assessment} labels={labels} /></td>
       <td className="px-4 py-3.5 whitespace-nowrap">
-        <div className="font-semibold text-xs sm:text-sm">{t.positionShort[assessment.bestPosition]} · <span className="text-primary tabular-nums">{assessment.bestRating.toFixed(1)}</span></div>
-        <div className="mt-0.5 text-[11px] text-muted-foreground">{t.top3Average}: <span className="tabular-nums">{assessment.versatilityRating.toFixed(1)}</span></div>
+        <div className="font-medium text-xs sm:text-sm">{t.positionShort[assessment.bestPosition]} · <span className="text-primary font-semibold tabular-nums">{assessment.bestRating.toFixed(1)}</span></div>
+        <div className="mt-0.5 text-[11px] text-muted-foreground">{t.top3Average}: <span className="tabular-nums font-medium">{assessment.versatilityRating.toFixed(1)}</span></div>
       </td>
       <td className="max-w-xs px-4 py-3.5">
         <div className="flex flex-wrap gap-1">
@@ -252,7 +252,7 @@ function CandidateRow({ assessment, lineupCount, onRelease, labels }: CandidateP
             </Badge>
           ))}
           {lineupCount > 0 && (
-            <Badge variant="secondary" className="text-[9px] sm:text-[10px] py-0 px-1.5 font-semibold">
+            <Badge variant="secondary" className="text-[9px] sm:text-[10px] py-0 px-1.5 font-medium">
               {t.inLineups} {lineupCount} {t.lineupsSuffix}
             </Badge>
           )}
@@ -271,10 +271,10 @@ function CandidateCard({ assessment, lineupCount, onRelease, labels }: Candidate
       <CardHeader className="px-4 pb-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <CardTitle className="text-base font-bold truncate">#{assessment.rank} {player.firstName} {player.lastName}</CardTitle>
+            <CardTitle className="text-base font-semibold truncate">#{assessment.rank} {player.firstName} {player.lastName}</CardTitle>
             <p className="mt-0.5 text-xs text-muted-foreground">{player.age} {t.ageShort} · {t.formLabel} {player.form} · TSI <span className="font-mono tabular-nums">{player.tsi.toLocaleString()}</span></p>
           </div>
-          <Badge variant={recommendationBadge(assessment.recommendation)} className="shrink-0 text-[10px] uppercase font-bold">
+          <Badge variant={recommendationBadge(assessment.recommendation)} className="shrink-0 text-[10px] uppercase font-semibold">
             {labels[assessment.recommendation]}
           </Badge>
         </div>
@@ -282,8 +282,8 @@ function CandidateCard({ assessment, lineupCount, onRelease, labels }: Candidate
       <CardContent className="space-y-3 px-4">
         <ScoreDisplay assessment={assessment} labels={labels} />
         <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted/40 p-2.5 text-xs">
-          <div><span className="block text-[9px] text-muted-foreground uppercase font-semibold">{t.bestRole}</span><strong className="text-foreground">{t.positionShort[assessment.bestPosition]} · {assessment.bestRating.toFixed(1)}</strong></div>
-          <div><span className="block text-[9px] text-muted-foreground uppercase font-semibold">{t.salary}</span><strong className="text-foreground font-mono">{player.salary.toLocaleString()} €</strong></div>
+          <div><span className="block text-[9px] text-muted-foreground uppercase font-semibold">{t.bestRole}</span><span className="text-foreground font-semibold">{t.positionShort[assessment.bestPosition]} · {assessment.bestRating.toFixed(1)}</span></div>
+          <div><span className="block text-[9px] text-muted-foreground uppercase font-semibold">{t.salary}</span><span className="text-foreground font-mono font-medium">{player.salary.toLocaleString()} €</span></div>
         </div>
         <div className="flex flex-wrap gap-1">
           {assessment.reasons.map((reason) => (
@@ -292,7 +292,7 @@ function CandidateCard({ assessment, lineupCount, onRelease, labels }: Candidate
             </Badge>
           ))}
           {lineupCount > 0 && (
-            <Badge variant="secondary" className="text-[10px] py-0.5 px-1.5 font-semibold">
+            <Badge variant="secondary" className="text-[10px] py-0.5 px-1.5 font-medium">
               {t.inLineups} {lineupCount} {t.lineupsSuffix}
             </Badge>
           )}

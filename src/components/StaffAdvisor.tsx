@@ -186,11 +186,11 @@ export function StaffAdvisor() {
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Wallet className="w-4 h-4" aria-hidden="true" />
               <span>
-                {t.staffHired}: <strong>{slotsUsed}</strong> {t.staffOf} {STAFF_TOTAL_LIMIT}
+                {t.staffHired}: <span className="font-medium text-foreground">{slotsUsed}</span> {t.staffOf} {STAFF_TOTAL_LIMIT}
               </span>
               <span className="text-muted-foreground/60">·</span>
               <span>
-                {t.staffTotalWage}: <strong className="font-mono">{formatCurrency(totalWage)} €</strong>
+                {t.staffTotalWage}: <span className="font-mono font-medium text-foreground">{formatCurrency(totalWage)} €</span>
               </span>
             </div>
           </div>

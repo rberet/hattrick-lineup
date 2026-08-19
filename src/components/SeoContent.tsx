@@ -49,7 +49,7 @@ export function SeoContent() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-12 sm:py-16 space-y-12 sm:space-y-16 w-full">
         {/* Intro */}
         <div className="space-y-4 text-center max-w-4xl mx-auto">
-          <h2 id="seo-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground">
+          <h2 id="seo-heading" className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-foreground">
             {t.seoTitle}
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
@@ -61,7 +61,7 @@ export function SeoContent() {
         <div className="space-y-6 w-full">
           <div className="flex items-center justify-center gap-2 text-center">
             <Sparkles className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
               {t.featuresTitle}
             </h3>
           </div>
@@ -72,7 +72,7 @@ export function SeoContent() {
                 className="rounded-2xl border border-border/70 bg-card p-4.5 sm:p-5 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div>
-                  <h4 className="font-bold text-sm sm:text-base text-foreground mb-2">{feature.title}</h4>
+                  <h4 className="font-semibold text-sm sm:text-base text-foreground mb-2">{feature.title}</h4>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
                 </div>
               </article>
@@ -84,7 +84,7 @@ export function SeoContent() {
         <div className="space-y-6 w-full">
           <div className="flex items-center justify-center gap-2 text-center">
             <Layout className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
               {t.howToTitle}
             </h3>
           </div>
@@ -95,7 +95,7 @@ export function SeoContent() {
                 className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-card p-4.5 shadow-xs hover:border-primary/40 transition-all"
               >
                 <div className="flex items-center justify-between">
-                  <span className="shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center shadow-xs">
+                  <span className="shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center shadow-xs">
                     {index + 1}
                   </span>
                   <ArrowRight className="w-4 h-4 text-muted-foreground/40 hidden xl:block" aria-hidden="true" />
@@ -111,7 +111,7 @@ export function SeoContent() {
           <div className="text-center space-y-1.5 max-w-3xl mx-auto">
             <div className="flex items-center justify-center gap-2">
               <Trophy className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
                 {t.formationsSectionTitle}
               </h3>
             </div>
@@ -125,7 +125,7 @@ export function SeoContent() {
                 key={formation.name}
                 className="rounded-xl border border-border/70 bg-card p-3 text-center hover:border-primary/40 transition-colors flex flex-col justify-center"
               >
-                <span className="block font-mono font-bold text-base sm:text-lg text-primary">{formation.name}</span>
+                <span className="block font-mono font-semibold text-base sm:text-lg text-primary">{formation.name}</span>
                 <span className="block text-[11px] text-muted-foreground mt-1 leading-snug">
                   {formation.note}
                 </span>
@@ -138,7 +138,7 @@ export function SeoContent() {
         <div className="rounded-2xl border border-border/70 bg-card p-6 sm:p-8 space-y-4 shadow-xs w-full">
           <div className="flex items-center gap-2 text-primary">
             <Cpu className="w-5 h-5 shrink-0" aria-hidden="true" />
-            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
               {t.engineSectionTitle}
             </h3>
           </div>
@@ -152,7 +152,7 @@ export function SeoContent() {
         <div className="space-y-6 w-full">
           <div className="flex items-center justify-center gap-2 text-center">
             <HelpCircle className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
               {t.faqSectionTitle}
             </h3>
           </div>

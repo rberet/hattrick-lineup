@@ -77,7 +77,7 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
             <TrendingUp className="w-4 h-4" />
             <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider">{t.midfield}</span>
           </div>
-          <p className="text-2xl sm:text-3xl font-bold text-primary tabular-nums">
+          <p className="text-2xl sm:text-3xl font-semibold text-primary tabular-nums">
             {ratings.midfield.toFixed(1)}
           </p>
           <p className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider mt-1 truncate">
@@ -92,7 +92,7 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
               <Shield className="w-3.5 h-3.5" />
               {t.defense}
             </span>
-            <span className="text-blue-600 dark:text-blue-400 font-bold tabular-nums">
+            <span className="text-blue-600 dark:text-blue-400 font-semibold tabular-nums">
               {totalDefense.toFixed(1)}
             </span>
           </div>
@@ -110,7 +110,7 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
               <Swords className="w-3.5 h-3.5" />
               {t.attack}
             </span>
-            <span className="text-rose-600 dark:text-rose-400 font-bold tabular-nums">
+            <span className="text-rose-600 dark:text-rose-400 font-semibold tabular-nums">
               {totalAttack.toFixed(1)}
             </span>
           </div>
@@ -125,13 +125,13 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
         <div className="pt-3 border-t border-dashed grid grid-cols-2 gap-3 text-center">
           <div className="p-2 rounded-lg bg-blue-500/5 border border-blue-500/10">
             <p className="text-[9px] sm:text-[10px] uppercase font-semibold text-muted-foreground">{t.totalDefense}</p>
-            <p className="text-lg sm:text-xl font-bold text-blue-600 dark:text-blue-400 tabular-nums">
+            <p className="text-lg sm:text-xl font-semibold text-blue-600 dark:text-blue-400 tabular-nums">
               {totalDefense.toFixed(1)}
             </p>
           </div>
           <div className="p-2 rounded-lg bg-rose-500/5 border border-rose-500/10">
             <p className="text-[9px] sm:text-[10px] uppercase font-semibold text-muted-foreground">{t.totalAttack}</p>
-            <p className="text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+            <p className="text-lg sm:text-xl font-semibold text-rose-600 dark:text-rose-400 tabular-nums">
               {totalAttack.toFixed(1)}
             </p>
           </div>
@@ -172,7 +172,7 @@ function RatingBox({
             whileHover={{ scale: 1.02, y: -1 }}
           >
             <p className="text-[9px] sm:text-[10px] uppercase font-semibold text-muted-foreground mb-0.5 tracking-wider truncate">{label}</p>
-            <p className={`text-base sm:text-lg font-bold ${styles.text} tracking-tight tabular-nums`}>{value.toFixed(1)}</p>
+            <p className={`text-base sm:text-lg font-semibold ${styles.text} tracking-tight tabular-nums`}>{value.toFixed(1)}</p>
             <p className="text-[8px] sm:text-[9px] font-medium text-muted-foreground/90 truncate mt-0.5">
               {levelName}
             </p>
@@ -185,7 +185,7 @@ function RatingBox({
           </motion.div>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs font-medium">
-          <span>{label}: <strong>{value.toFixed(1)}</strong> ({levelName})</span>
+          <span>{label}: <span className="font-semibold">{value.toFixed(1)}</span> ({levelName})</span>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

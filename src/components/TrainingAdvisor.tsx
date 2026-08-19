@@ -44,11 +44,11 @@ function SelectHint({ rec }: { rec: SquadTrainingRecommendation }) {
       </div>
       <div className="rounded-lg border border-border/50 py-2 px-3 bg-background/50">
         <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">{t.trainingIntensityLabel}</p>
-        <p className="text-sm font-bold font-mono">{rec.intensityPercent}%</p>
+        <p className="text-sm font-semibold font-mono">{rec.intensityPercent}%</p>
       </div>
       <div className="rounded-lg border border-border/50 py-2 px-3 bg-background/50">
         <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">{t.trainingStaminaShareLabel}</p>
-        <p className="text-sm font-bold font-mono">{rec.staminaSharePercent}%</p>
+        <p className="text-sm font-semibold font-mono">{rec.staminaSharePercent}%</p>
       </div>
     </div>
   );
@@ -101,7 +101,7 @@ export function TrainingAdvisor() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xl sm:text-2xl font-bold">{t.trainingType[top.type.key]}</span>
+              <span className="text-xl sm:text-2xl font-semibold">{t.trainingType[top.type.key]}</span>
               <Badge variant="outline" className={`text-[10px] px-1.5 py-0 border font-semibold ${MODE_STYLES[top.type.mode]}`}>
                 {t.trainingMode[top.type.mode]}
               </Badge>

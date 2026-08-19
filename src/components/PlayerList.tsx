@@ -228,15 +228,15 @@ export function PlayerList({ onPlayerSelect, selectedPlayerId, filterPosition }:
 
       {/* Stats Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm px-1">
-        <span className="text-muted-foreground font-medium flex items-center gap-1.5">
-          {t.showingOf} <strong className="text-foreground">{filteredPlayers.length}</strong> {t.of} {players.length} {t.players}
+        <span className="text-muted-foreground font-normal flex items-center gap-1.5">
+          {t.showingOf} <span className="font-semibold text-foreground">{filteredPlayers.length}</span> {t.of} {players.length} {t.players}
         </span>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="bg-card border-border/60 text-muted-foreground px-2 py-0.5 text-[10px] sm:text-xs">
-            {t.avgTsi}: <strong className="text-foreground ml-1 font-mono">{Math.round(players.reduce((acc, p) => acc + p.tsi, 0) / (players.length || 1)).toLocaleString()}</strong>
+            {t.avgTsi}: <span className="text-foreground ml-1 font-mono font-medium">{Math.round(players.reduce((acc, p) => acc + p.tsi, 0) / (players.length || 1)).toLocaleString()}</span>
           </Badge>
           <Badge variant="outline" className="bg-card border-border/60 text-muted-foreground px-2 py-0.5 text-[10px] sm:text-xs">
-            {t.avgAge}: <strong className="text-foreground ml-1 font-mono">{(players.reduce((acc, p) => acc + p.age, 0) / (players.length || 1)).toFixed(1)}</strong>
+            {t.avgAge}: <span className="text-foreground ml-1 font-mono font-medium">{(players.reduce((acc, p) => acc + p.age, 0) / (players.length || 1)).toFixed(1)}</span>
           </Badge>
         </div>
       </div>

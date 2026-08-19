@@ -290,7 +290,7 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs uppercase tracking-wider font-medium text-muted-foreground">
                   <span>{t.possessionLabel}</span>
-                  <span className="font-bold text-foreground tabular-nums">
+                  <span className="font-semibold text-foreground tabular-nums">
                     {(prediction.homePossession * 100).toFixed(0)}% : {((1 - prediction.homePossession) * 100).toFixed(0)}%
                   </span>
                 </div>
@@ -313,7 +313,7 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
                   whileHover={{ scale: 1.02 }}
                 >
                   <p className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground mb-0.5">{t.yourXg}</p>
-                  <p className="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  <p className="text-2xl sm:text-3xl font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                     {prediction.expectedHomeGoals.toFixed(1)}
                   </p>
                 </motion.div>
@@ -322,7 +322,7 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
                   whileHover={{ scale: 1.02 }}
                 >
                   <p className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground mb-0.5">{t.opponentXg}</p>
-                  <p className="text-2xl sm:text-3xl font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+                  <p className="text-2xl sm:text-3xl font-semibold text-rose-600 dark:text-rose-400 tabular-nums">
                     {prediction.expectedAwayGoals.toFixed(1)}
                   </p>
                 </motion.div>
@@ -413,7 +413,7 @@ function RatingInput({
         min={0}
         max={50}
         step={0.5}
-        className={`h-8 sm:h-9 text-xs sm:text-sm font-mono text-center font-semibold tabular-nums px-1 ${borderStyle}`}
+        className={`h-8 sm:h-9 text-xs sm:text-sm font-mono text-center font-medium tabular-nums px-1 ${borderStyle}`}
       />
     </div>
   );
@@ -446,7 +446,7 @@ function ProbabilityBar({
           transition={{ type: 'spring', stiffness: 100, damping: 20 }}
         >
           {value > 0.15 && (
-            <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-white shadow-xs tabular-nums">
+            <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold text-white shadow-xs tabular-nums">
               {pct}%
             </span>
           )}
@@ -455,7 +455,7 @@ function ProbabilityBar({
       <div className="text-center mt-1.5 pt-1.5 border-t border-dashed border-border/60">
         <p className="text-[9px] sm:text-[10px] uppercase font-semibold text-muted-foreground truncate">{label}</p>
         {value <= 0.15 && (
-          <p className="text-[10px] font-bold tabular-nums">{pct}%</p>
+          <p className="text-[10px] font-semibold tabular-nums">{pct}%</p>
         )}
       </div>
     </div>

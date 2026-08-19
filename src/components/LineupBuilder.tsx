@@ -497,7 +497,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
           >
             <Trophy className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <span>
-              {t.bestFit}: <strong>{formationRecommendation.name}</strong>
+              {t.bestFit}: <span className="font-semibold">{formationRecommendation.name}</span>
             </span>
             <span className="text-muted-foreground">
               {formationRecommendation.filledSlots}/11 {t.positionsFilled} - {t.averageFit}{' '}
@@ -786,7 +786,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                       <span>{t.midfield}</span>
                     </div>
                     <div className="text-center py-1">
-                      <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      <p className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                         {teamRatings.midfield.toFixed(1)}
                       </p>
                       <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
@@ -992,7 +992,7 @@ function RatingDisplay({
   return (
     <div className="flex flex-col items-center justify-center p-1.5 rounded-lg bg-background/60 border border-border/40 min-w-0">
       <span className="text-[9px] uppercase font-semibold text-muted-foreground tracking-wider truncate w-full">{label}</span>
-      <p className={`text-sm sm:text-base font-bold tabular-nums ${textColor}`}>
+      <p className={`text-sm sm:text-base font-semibold tabular-nums ${textColor}`}>
         {displayValue.toFixed(1)}
       </p>
     </div>
