@@ -165,9 +165,10 @@ export function PlayerList({ onPlayerSelect, selectedPlayerId, filterPosition }:
       {/* Search and Filters */}
       <div className="flex flex-col md:flex-row gap-3 sm:gap-4 bg-card p-3 sm:p-4 rounded-xl border shadow-xs">
         <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
           <Input
             placeholder={t.searchPlaceholder}
+            aria-label={t.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 h-9 sm:h-10 bg-background text-xs sm:text-sm"
@@ -175,7 +176,7 @@ export function PlayerList({ onPlayerSelect, selectedPlayerId, filterPosition }:
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Select value={sortField} onValueChange={(v: SortField) => setSortField(v)}>
-            <SelectTrigger className="w-32 sm:w-40 h-9 sm:h-10 bg-background text-xs sm:text-sm">
+            <SelectTrigger aria-label={t.sortBy} className="w-32 sm:w-40 h-9 sm:h-10 bg-background text-xs sm:text-sm">
               <SelectValue placeholder={t.sortBy} />
             </SelectTrigger>
             <SelectContent>
@@ -198,11 +199,12 @@ export function PlayerList({ onPlayerSelect, selectedPlayerId, filterPosition }:
             onClick={() => setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')}
             className="h-9 sm:h-10 w-9 sm:w-10 shrink-0 bg-background"
             title={sortDirection === 'asc' ? t.ascending : t.descending}
+            aria-label={sortDirection === 'asc' ? t.ascending : t.descending}
           >
             {sortDirection === 'asc' ? (
-              <SortAsc className="w-4 h-4" />
+              <SortAsc className="w-4 h-4" aria-hidden="true" />
             ) : (
-              <SortDesc className="w-4 h-4" />
+              <SortDesc className="w-4 h-4" aria-hidden="true" />
             )}
           </Button>
           
@@ -212,8 +214,9 @@ export function PlayerList({ onPlayerSelect, selectedPlayerId, filterPosition }:
               size="sm"
               className={`h-9 sm:h-10 px-3 shrink-0 text-xs sm:text-sm ${!showUnavailable ? 'text-muted-foreground' : ''}`}
               onClick={() => setShowUnavailable(!showUnavailable)}
+              aria-pressed={!showUnavailable}
             >
-              <AlertTriangle className={`w-3.5 h-3.5 mr-1.5 ${showUnavailable ? 'text-amber-500' : ''}`} />
+              <AlertTriangle className={`w-3.5 h-3.5 mr-1.5 ${showUnavailable ? 'text-amber-500' : ''}`} aria-hidden="true" />
               <span>{t.unavailable}</span>
               <Badge variant="secondary" className="ml-1.5 h-5 min-w-5 px-1 bg-background font-mono text-[10px]">
                 {unavailableCount}

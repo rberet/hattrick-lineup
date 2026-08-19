@@ -200,7 +200,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                         value={currentPlayerId || 'empty'}
                         onValueChange={(value) => handlePlayerChange(pos, value)}
                       >
-                        <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 min-w-0 bg-background">
+                        <SelectTrigger aria-label={`${t.position[pos]}: ${player ? `${player.firstName} ${player.lastName}` : t.emptySlot}`} className="h-9 text-xs sm:text-sm flex-1 min-w-0 bg-background">
                           <SelectValue placeholder={t.empty} />
                         </SelectTrigger>
                         <SelectContent>
@@ -224,7 +224,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                             handleOrderChange(pos, value)
                           }
                         >
-                          <SelectTrigger className="h-9 text-xs sm:text-sm w-32 sm:w-36 shrink-0 bg-background">
+                          <SelectTrigger aria-label={`${t.position[pos]} ${t.instructions}`} className="h-9 text-xs sm:text-sm w-32 sm:w-36 shrink-0 bg-background">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -266,7 +266,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                     value={reservePlayer?.id || 'empty'}
                     onValueChange={(value) => handleReserveChange(cat, value)}
                   >
-                    <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
+                    <SelectTrigger aria-label={`${t.reserveLabel} ${t[cat === 'winger' ? 'wingerPos' : cat]}`} className="h-9 text-xs sm:text-sm flex-1 bg-background">
                       <SelectValue placeholder={t.empty} />
                     </SelectTrigger>
                     <SelectContent>
@@ -308,7 +308,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                   updateLineup(lineupId, { captain: value === 'empty' ? undefined : value })
                 }
               >
-                <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
+                <SelectTrigger aria-label={t.captain} className="h-9 text-xs sm:text-sm flex-1 bg-background">
                   <SelectValue placeholder={t.coachChoice} />
                 </SelectTrigger>
                 <SelectContent>
@@ -334,7 +334,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                   updateLineup(lineupId, { setPiecesTaker: value === 'empty' ? undefined : value })
                 }
               >
-                <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
+                <SelectTrigger aria-label={t.setPiecesTaker} className="h-9 text-xs sm:text-sm flex-1 bg-background">
                   <SelectValue placeholder={t.coachChoice} />
                 </SelectTrigger>
                 <SelectContent>
@@ -360,7 +360,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                   updateLineup(lineupId, { tacticType: value as Lineup['tacticType'] })
                 }
               >
-                <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
+                <SelectTrigger aria-label={t.tactic} className="h-9 text-xs sm:text-sm flex-1 bg-background">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -383,7 +383,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                   updateLineup(lineupId, { playStyle: value as Lineup['playStyle'] })
                 }
               >
-                <SelectTrigger className="h-9 text-xs sm:text-sm flex-1 bg-background">
+                <SelectTrigger aria-label={t.playStyleLabel} className="h-9 text-xs sm:text-sm flex-1 bg-background">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -534,13 +534,13 @@ export function calculatePlayerRating(
 
 // Get rating color based on value (Hattrick skill scale 0-20)
 export function getRatingColor(rating: number): string {
-  if (rating >= 15) return 'text-purple-600 dark:text-purple-400';
-  if (rating >= 12) return 'text-indigo-600 dark:text-indigo-400';
-  if (rating >= 9) return 'text-blue-600 dark:text-blue-400';
-  if (rating >= 7) return 'text-green-600 dark:text-green-400';
-  if (rating >= 5) return 'text-yellow-600 dark:text-yellow-400';
-  if (rating >= 3) return 'text-orange-600 dark:text-orange-400';
-  return 'text-red-600 dark:text-red-400';
+  if (rating >= 15) return 'text-purple-700 dark:text-purple-300';
+  if (rating >= 12) return 'text-indigo-700 dark:text-indigo-300';
+  if (rating >= 9) return 'text-blue-700 dark:text-blue-300';
+  if (rating >= 7) return 'text-emerald-700 dark:text-emerald-300';
+  if (rating >= 5) return 'text-amber-700 dark:text-amber-300';
+  if (rating >= 3) return 'text-orange-700 dark:text-orange-300';
+  return 'text-rose-700 dark:text-rose-300';
 }
 
 // Minimal translation shape needed for localized skill level names

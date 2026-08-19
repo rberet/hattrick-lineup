@@ -20,13 +20,13 @@ interface PlayerCardProps {
 
 const SPECIALTY_COLORS: Record<string, string> = {
   none: '',
-  technical: 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
-  quick: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-  powerful: 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
-  unpredictable: 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-  head: 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-  regainer: 'bg-teal-500/20 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800',
-  support: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800',
+  technical: 'bg-blue-500/20 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-700',
+  quick: 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700',
+  powerful: 'bg-rose-500/20 text-rose-800 dark:text-rose-200 border-rose-300 dark:border-rose-700',
+  unpredictable: 'bg-purple-500/20 text-purple-800 dark:text-purple-200 border-purple-300 dark:border-purple-700',
+  head: 'bg-amber-500/20 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700',
+  regainer: 'bg-teal-500/20 text-teal-800 dark:text-teal-200 border-teal-300 dark:border-teal-700',
+  support: 'bg-yellow-500/20 text-yellow-900 dark:text-yellow-200 border-yellow-300 dark:border-yellow-700',
 };
 
 export function PlayerCard({
@@ -171,8 +171,8 @@ export function PlayerCard({
             <div className="flex items-center gap-1">
               {isInjured && (
                 <Badge variant="destructive" className="h-5 px-1.5 text-[9px] font-bold bg-red-600 hover:bg-red-700">
-                  <Plus className="w-2.5 h-2.5 mr-0.5" />
-                  {player.injuryLevel}d
+                  <Plus className="w-2.5 h-2.5 mr-0.5" aria-hidden="true" />
+                  {player.injuryLevel}{t.injuryDaysShort}
                 </Badge>
               )}
               {isBruised && (

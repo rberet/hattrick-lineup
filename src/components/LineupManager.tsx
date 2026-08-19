@@ -115,7 +115,7 @@ export function LineupManager() {
                 <div className="space-y-2">
                   <Label htmlFor="formation">{t.formation}</Label>
                   <Select value={newLineupFormation} onValueChange={setNewLineupFormation}>
-                    <SelectTrigger>
+                    <SelectTrigger id="formation" aria-label={t.formation}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -177,7 +177,7 @@ export function LineupManager() {
                       >
                         <div className="flex items-center justify-between w-full">
                           <span className="font-semibold truncate max-w-25">{lineup.name}</span>
-                          {currentLineupId === lineup.id && <ChevronRight className="w-3 h-3 opacity-80" />}
+                          {currentLineupId === lineup.id && <ChevronRight className="w-3 h-3 opacity-80" aria-hidden="true" />}
                         </div>
                         <div className="flex items-center gap-2 text-xs opacity-80 w-full">
                           <Badge variant={currentLineupId === lineup.id ? "secondary" : "outline"} className="px-1 py-0 h-4 text-[10px] font-normal">
@@ -194,8 +194,9 @@ export function LineupManager() {
                               variant="ghost"
                               size="icon"
                               className="h-6 w-6 rounded-full bg-background/80 backdrop-blur-sm shadow-sm hover:bg-background"
+                              aria-label={`${t.action} ${lineup.name}`}
                             >
-                              <MoreVertical className="w-3 h-3" />
+                              <MoreVertical className="w-3 h-3" aria-hidden="true" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">

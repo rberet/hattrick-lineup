@@ -167,12 +167,14 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
         {/* Home Advantage */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between text-xs sm:text-sm">
-            <Label className="font-semibold">{t.homeAdvantage}</Label>
+            <Label htmlFor="home-advantage-slider" className="font-semibold">{t.homeAdvantage}</Label>
             <Badge variant="secondary" className="font-mono text-xs">
               +{((homeAdvantage - 1) * 100).toFixed(0)}%
             </Badge>
           </div>
           <Slider
+            id="home-advantage-slider"
+            aria-label={t.homeAdvantage}
             value={[homeAdvantage]}
             onValueChange={([v]) => setHomeAdvantage(v)}
             min={1}
@@ -180,7 +182,7 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
             step={0.05}
             className="cursor-pointer py-1"
           />
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t.homeAdvantageNote}
           </p>
         </div>
@@ -190,7 +192,7 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
         {/* Opponent Ratings */}
         <div className="space-y-3">
           <h4 className="font-semibold flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wider">
-            <Target className="w-3.5 h-3.5 text-primary" />
+            <Target className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
             {t.opponentRatings}
           </h4>
           
@@ -198,6 +200,7 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
             {/* Midfield */}
             <div>
               <RatingInput
+                id="opp-midfield"
                 label={t.midfield}
                 value={opponentRatings.midfield}
                 onChange={(v) => updateOpponentRating('midfield', v)}
@@ -208,22 +211,25 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
             {/* Defense */}
             <div className="space-y-1">
               <span className="text-[10px] uppercase font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1">
-                <Shield className="w-3 h-3" /> {t.defense}
+                <Shield className="w-3 h-3" aria-hidden="true" /> {t.defense}
               </span>
               <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                 <RatingInput
+                  id="opp-left-defense"
                   label={t.left}
                   value={opponentRatings.leftDefense}
                   onChange={(v) => updateOpponentRating('leftDefense', v)}
                   accent="blue"
                 />
                 <RatingInput
+                  id="opp-central-defense"
                   label={t.center}
                   value={opponentRatings.centralDefense}
                   onChange={(v) => updateOpponentRating('centralDefense', v)}
                   accent="blue"
                 />
                 <RatingInput
+                  id="opp-right-defense"
                   label={t.right}
                   value={opponentRatings.rightDefense}
                   onChange={(v) => updateOpponentRating('rightDefense', v)}
@@ -235,22 +241,25 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
             {/* Attack */}
             <div className="space-y-1">
               <span className="text-[10px] uppercase font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1">
-                <Swords className="w-3 h-3" /> {t.attack}
+                <Swords className="w-3 h-3" aria-hidden="true" /> {t.attack}
               </span>
               <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                 <RatingInput
+                  id="opp-left-attack"
                   label={t.left}
                   value={opponentRatings.leftAttack}
                   onChange={(v) => updateOpponentRating('leftAttack', v)}
                   accent="red"
                 />
                 <RatingInput
+                  id="opp-central-attack"
                   label={t.center}
                   value={opponentRatings.centralAttack}
                   onChange={(v) => updateOpponentRating('centralAttack', v)}
                   accent="red"
                 />
                 <RatingInput
+                  id="opp-right-attack"
                   label={t.right}
                   value={opponentRatings.rightAttack}
                   onChange={(v) => updateOpponentRating('rightAttack', v)}
@@ -373,16 +382,19 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
 }
 
 function RatingInput({
+  id,
   label,
   value,
   onChange,
   accent = 'neutral',
 }: {
+  id?: string;
   label: string;
   value: number;
   onChange: (value: number) => void;
   accent?: 'emerald' | 'blue' | 'red' | 'neutral';
 }) {
+  const inputId = id || `rating-input-${label.toLowerCase().replace(/\s+/g, '-')}`;
   const borderStyle = {
     emerald: 'border-emerald-500/30 focus:border-emerald-500 bg-emerald-500/5',
     blue: 'border-blue-500/30 focus:border-blue-500 bg-blue-500/5',
@@ -392,8 +404,9 @@ function RatingInput({
 
   return (
     <div className="space-y-1 min-w-0">
-      <Label className="text-[9px] sm:text-[10px] uppercase text-muted-foreground font-semibold truncate block">{label}</Label>
+      <Label htmlFor={inputId} className="text-[10px] uppercase text-muted-foreground font-semibold truncate block">{label}</Label>
       <Input
+        id={inputId}
         type="number"
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value) || 0)}

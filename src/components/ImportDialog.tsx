@@ -74,7 +74,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
     const parsedPlayers = parseHattrickData(text);
 
     if (parsedPlayers.length === 0) {
-      throw new Error('No players found in the data');
+      throw new Error(t.noPlayersInImportData);
     }
 
     const backup = parseApplicationBackup(text);
@@ -84,11 +84,11 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
         lineups: backup.lineups,
         teamName: backup.teamName,
       });
-      return `Successfully restored ${parsedPlayers.length} players and ${backup.lineups.length} lineups`;
+      return `${t.restoreSuccess}: ${parsedPlayers.length} ${t.players}, ${backup.lineups.length} ${t.lineupsSuffix}`;
     }
 
     setPlayers(parsedPlayers);
-    return `Successfully imported ${parsedPlayers.length} players`;
+    return `${t.importSuccess}: ${parsedPlayers.length} ${t.players}`;
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -106,7 +106,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
       setSuccess(importText(text));
       setTimeout(() => setOpen(false), 1500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to parse file');
+      setError(err instanceof Error ? err.message : t.parseFileError);
     }
   };
 
@@ -134,7 +134,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
     setSuccess(null);
 
     if (!textData.trim()) {
-      setError('Please paste your player data');
+      setError(t.pasteDataPrompt);
       return;
     }
 
@@ -143,14 +143,14 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
       setTextData('');
       setTimeout(() => setOpen(false), 1500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to parse data');
+      setError(err instanceof Error ? err.message : t.parseDataError);
     }
   };
 
   const handleLoadSample = () => {
     const samplePlayers = generateSamplePlayers();
     setPlayers(samplePlayers);
-    setSuccess(`Loaded ${samplePlayers.length} sample players`);
+    setSuccess(`${t.sampleLoadedSuccess} (${samplePlayers.length})`);
     setTimeout(() => setOpen(false), 1500);
   };
 
@@ -316,11 +316,11 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
         {players.length > 0 && (
           <div className="flex justify-between items-center pt-4 border-t mt-4">
             <span className="text-sm text-muted-foreground font-medium">
-              {t.currentlyManaging} <span className="text-foreground">{players.length}</span> {t.players}
+              {t.currentlyManaging} <span className="text-foreground font-semibold">{players.length}</span> {t.players}
             </span>
-            <Button variant="ghost" size="sm" onClick={handleExport} className="text-xs h-8">
-              <Download className="w-3 h-3 mr-2" />
-              Export JSON
+            <Button variant="ghost" size="sm" onClick={handleExport} className="text-xs h-8" aria-label={t.exportData}>
+              <Download className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+              {t.exportData} (JSON)
             </Button>
           </div>
         )}

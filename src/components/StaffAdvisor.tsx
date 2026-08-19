@@ -169,10 +169,11 @@ export function StaffAdvisor() {
 
           <div className="flex flex-col sm:flex-row sm:items-end gap-2 pt-1">
             <div className="flex-1">
-              <label className="text-xs font-medium text-muted-foreground block mb-1">
+              <label htmlFor="staff-cash-input" className="text-xs font-semibold text-muted-foreground block mb-1">
                 {t.staffCashLabel}
               </label>
               <Input
+                id="staff-cash-input"
                 inputMode="numeric"
                 placeholder={t.staffCashPlaceholder}
                 value={cashInput}
@@ -183,7 +184,7 @@ export function StaffAdvisor() {
               />
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Wallet className="w-4 h-4" />
+              <Wallet className="w-4 h-4" aria-hidden="true" />
               <span>
                 {t.staffHired}: <strong>{slotsUsed}</strong> {t.staffOf} {STAFF_TOTAL_LIMIT}
               </span>
@@ -281,7 +282,7 @@ export function StaffAdvisor() {
                   className="flex items-center justify-between gap-2 rounded-lg border border-border/40 bg-muted/40 px-3 py-2"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <UserCog className="w-4 h-4 text-primary shrink-0" />
+                    <UserCog className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-xs font-medium truncate">
                         {t.staffType[staff.type]}
@@ -297,8 +298,9 @@ export function StaffAdvisor() {
                     className="h-7 w-7 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 shrink-0"
                     onClick={() => removeStaff(staff.id)}
                     title={t.delete}
+                    aria-label={`${t.delete} ${t.staffType[staff.type]}`}
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </Button>
                 </div>
               ))}

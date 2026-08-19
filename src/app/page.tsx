@@ -1,5 +1,6 @@
 import { HomeClient } from '@/components/HomeClient';
-import { SeoContent, FAQ } from '@/components/SeoContent';
+import { SeoContent } from '@/components/SeoContent';
+import { FAQ } from '@/lib/faq-data';
 
 const SITE_URL = 'https://hattrick-lineup.vercel.app';
 

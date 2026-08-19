@@ -158,16 +158,16 @@ export function WorstPlayers() {
             ))}
           </div>
 
-          <div className="hidden overflow-hidden rounded-xl border bg-card shadow-xs md:block">
-            <div className="overflow-x-auto">
+          <div className="hidden overflow-hidden rounded-xl border bg-card shadow-xs md:block w-full">
+            <div className="overflow-x-auto w-full">
               <table className="w-full text-xs sm:text-sm">
                 <thead className="border-b bg-muted/50 text-left text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">{t.player}</th>
-                    <th className="px-4 py-3 font-semibold min-w-40">{t.retentionScore}</th>
-                    <th className="px-4 py-3 font-semibold">{t.bestRole}</th>
-                    <th className="px-4 py-3 font-semibold">{t.keyReasons}</th>
-                    <th className="px-4 py-3 text-right font-semibold">{t.action}</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">{t.player}</th>
+                    <th scope="col" className="px-4 py-3 font-semibold min-w-40">{t.retentionScore}</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">{t.bestRole}</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">{t.keyReasons}</th>
+                    <th scope="col" className="px-4 py-3 text-right font-semibold">{t.action}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y border-border/50">
