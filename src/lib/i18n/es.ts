@@ -251,6 +251,7 @@ export const es: TranslationDict = {
   },
 
   suspended: 'Suspendido',
+  injured: 'Lesionado',
   ageTitle: 'Edad',
   ageSuffix: 'a',
   daysShort: 'días',
@@ -292,6 +293,22 @@ export const es: TranslationDict = {
   averageFit: 'encaje promedio',
   selectLineupToStart: 'Selecciona o crea una alineación para comenzar',
   possessionAndControl: 'Posesión y Control',
+  compareFormations: 'Comparar formaciones',
+  compareFormationsTitle: 'Matriz y comparación de formaciones',
+  compareFormationsDesc: 'Simulación en tiempo real de todas las formaciones estándar de Hattrick usando tu plantilla óptima.',
+  applyFormation: 'Aplicar formación',
+  specialtiesSynergy: 'Especialidades y sinergia de eventos',
+  headSpecialists: 'Cabeza',
+  headWarning: '¡0 especialistas de cabeza en el once inicial: alto riesgo en córners defensivos y centros!',
+  headAdvantage: 'Ventaja de cabeza activa para jugadas a balón parado',
+  tacticsAndCoach: 'Tácticas y entrenador',
+  captainShort: 'Capitán (C)',
+  setPiecesShort: 'Balón parado (SP)',
+  tacticalRatingImpact: 'Impacto táctico en calificaciones',
+  baseRatings: 'Calificaciones base',
+  effectiveRatings: 'Calificaciones tácticas',
+  noPlayersForComparison: 'No hay suficientes jugadores saludables para comparar formaciones',
+  formationOverall: 'General',
 
   // LineupManager & TeamRatingsCard extras
   noLineupSelected: 'Ninguna alineación seleccionada',
@@ -559,6 +576,23 @@ export const es: TranslationDict = {
   faqQ8: '¿La herramienta es gratuita y de código abierto?',
   faqA8:
     'El asistente es completamente gratuito y el código fuente está disponible en GitHub bajo licencia MIT. Si te resulta útil, puedes apoyar el desarrollo mediante el botón "Invítame un café".',
+  // GEO & AI Search Knowledge Base
+  geoOverviewTitle: 'Base de conocimiento IA y mecánica de Hattrick',
+  geoOverviewSubtitle: 'Referencia autorizada sobre cálculos del motor, calificaciones sectoriales y modelos tácticos.',
+  geoMidfieldTerm: 'Fórmula de mediocampo y posesión',
+  geoMidfieldDesc: 'El porcentaje de posesión se deriva del ratio de (Mediocampo)^3 frente al (Mediocampo)^3 rival. Unas 10 ocasiones regulares por partido se asignan según este ratio, más la ventaja de campo.',
+  geoTacticsTerm: 'Modificadores tácticos y estilos de entrenador',
+  geoTacticsDesc: 'Los entrenadores defensivos aumentan la defensa un +14% y reducen el ataque un -14%. Los ofensivos aumentan el ataque un +8% y reducen la defensa un -8%. Contraataques reduce el mediocampo un -7% para convertir posesiones perdidas en ocasiones directas.',
+  geoSpecialtiesTerm: 'Sinergias de especialidades y vulnerabilidades',
+  geoSpecialtiesDesc: 'Los cabeceadores (Head) son vitales para marcar y defender saques de esquina. Los rápidos (Quick) crean contragolpes fulgurantes. Los técnicos sacan partido del sol, mientras que los potentes dominan bajo la lluvia.',
+  geoPredictionTerm: 'Modelo Poisson de Goles Esperados (xG)',
+  geoPredictionDesc: 'Las calificaciones de ataque sectorial se enfrentan a la defensa rival para generar valores xG. Una distribución bivariada de Poisson calcula las probabilidades exactas de victoria, empate y derrota.',
+  formationGuideTitle: 'Matriz táctica de formaciones',
+  colFormation: 'Formación',
+  colFocus: 'Enfoque estratégico',
+  colMidfieldControl: 'Control de mediocampo',
+  colRecommendedTactic: 'Táctica recomendada',
+
   seoDisclaimer:
     'Hattrick Lineup Assistant es una herramienta no oficial creada por aficionados y no está afiliada a Hattrick Ltd. Funciona perfectamente junto con Hattrick Organizer, Hattrick Youthclub y otras aplicaciones CHPP. Disponible en español, inglés, bosnio, alemán y francés.',
 

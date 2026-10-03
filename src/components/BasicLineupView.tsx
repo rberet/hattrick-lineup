@@ -16,6 +16,7 @@ import {
   ReserveCategory,
 } from '@/lib/ratings';
 import { useAppStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 import { useI18n } from '@/lib/i18n';
 
 interface BasicLineupViewProps {
@@ -52,7 +53,15 @@ const RESERVE_CATEGORIES: ReserveCategory[] = [
 ];
 
 export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
-  const { players, lineups, setLineupPlayer, updateLineup } = useAppStore();
+  const { players, lineups, setLineupPlayer, updateLineup } =
+    useAppStore(
+      useShallow((s) => ({
+        players: s.players,
+        lineups: s.lineups,
+        setLineupPlayer: s.setLineupPlayer,
+        updateLineup: s.updateLineup,
+      }))
+    );
   const t = useI18n();
 
   const lineup = lineups.find((l) => l.id === lineupId);
@@ -170,7 +179,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
       {/* Main Lineup Section */}
       <Card className="overflow-hidden border-border/60 shadow-xs">
         <CardHeader className="py-2.5 px-4 bg-emerald-700 dark:bg-emerald-800 text-white rounded-t-lg">
-          <CardTitle className="text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-between">
+          <CardTitle className="text-xs sm:text-sm font-normal uppercase tracking-wider flex items-center justify-between">
             <span>{t.startingLineup}</span>
             <span className="font-mono text-xs opacity-90">{lineup.players.length} / 11 {t.selectedCount}</span>
           </CardTitle>
@@ -191,7 +200,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                     key={pos}
                     className="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 sm:px-4 sm:py-3 hover:bg-muted/40 transition-colors"
                   >
-                    <span className="text-xs font-semibold text-foreground/80 sm:w-32 shrink-0 flex items-center gap-1.5">
+                    <span className="text-xs font-normal text-foreground/80 sm:w-32 shrink-0 flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                       {t.position[pos]}
                     </span>
@@ -206,7 +215,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                         <SelectContent>
                           <SelectItem value="empty" className="text-muted-foreground italic">{t.emptySlot}</SelectItem>
                           {player && (
-                            <SelectItem value={player.id} className="font-semibold">
+                            <SelectItem value={player.id} className="font-normal">
                               {player.firstName} {player.lastName} ({player.tsi.toLocaleString()} TSI)
                             </SelectItem>
                           )}
@@ -247,7 +256,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
       {/* Reserves Section */}
       <Card className="overflow-hidden border-border/60 shadow-xs">
         <CardHeader className="py-2.5 px-4 bg-emerald-800/90 dark:bg-emerald-900 text-white rounded-t-lg">
-          <CardTitle className="text-xs sm:text-sm font-semibold uppercase tracking-wider">{t.reservesAndSubs}</CardTitle>
+          <CardTitle className="text-xs sm:text-sm font-normal uppercase tracking-wider">{t.reservesAndSubs}</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <div className="divide-y divide-border/50">
@@ -259,7 +268,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                   key={cat}
                   className="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 sm:px-4 sm:py-2.5 hover:bg-muted/40 transition-colors"
                 >
-                  <span className="text-xs font-semibold text-muted-foreground sm:w-40 shrink-0">
+                  <span className="text-xs font-normal text-muted-foreground sm:w-40 shrink-0">
                     {t.reserveLabel} {t[cat === 'winger' ? 'wingerPos' : cat]}
                   </span>
                   <Select
@@ -272,7 +281,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
                     <SelectContent>
                       <SelectItem value="empty" className="text-muted-foreground italic">{t.empty}</SelectItem>
                       {reservePlayer && (
-                        <SelectItem value={reservePlayer.id} className="font-semibold">
+                        <SelectItem value={reservePlayer.id} className="font-normal">
                           {reservePlayer.firstName} {reservePlayer.lastName}
                           {!isOverride ? ` (${t.autoOptimize})` : ''}
                         </SelectItem>
@@ -296,12 +305,12 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
       {/* Tactics Section */}
       <Card className="overflow-hidden border-border/60 shadow-xs">
         <CardHeader className="py-2.5 px-4 bg-emerald-800/90 dark:bg-emerald-900 text-white rounded-t-lg">
-          <CardTitle className="text-xs sm:text-sm font-semibold uppercase tracking-wider">{t.tacticsAndRoles}</CardTitle>
+          <CardTitle className="text-xs sm:text-sm font-normal uppercase tracking-wider">{t.tacticsAndRoles}</CardTitle>
         </CardHeader>
         <CardContent className="p-3 sm:p-4 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-              <span className="text-xs font-semibold text-muted-foreground w-24 shrink-0">{t.captain}</span>
+              <span className="text-xs font-normal text-muted-foreground w-24 shrink-0">{t.captain}</span>
               <Select
                 value={lineup.captain || 'empty'}
                 onValueChange={(value) =>
@@ -327,7 +336,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-              <span className="text-xs font-semibold text-muted-foreground w-24 shrink-0">{t.setPiecesTaker}</span>
+              <span className="text-xs font-normal text-muted-foreground w-24 shrink-0">{t.setPiecesTaker}</span>
               <Select
                 value={lineup.setPiecesTaker || 'empty'}
                 onValueChange={(value) =>
@@ -353,7 +362,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-              <span className="text-xs font-semibold text-muted-foreground w-24 shrink-0">{t.tactic}</span>
+              <span className="text-xs font-normal text-muted-foreground w-24 shrink-0">{t.tactic}</span>
               <Select
                 value={lineup.tacticType || 'normal'}
                 onValueChange={(value) =>
@@ -376,7 +385,7 @@ export function BasicLineupView({ lineupId }: BasicLineupViewProps) {
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-              <span className="text-xs font-semibold text-muted-foreground w-24 shrink-0">{t.playStyleLabel}</span>
+              <span className="text-xs font-normal text-muted-foreground w-24 shrink-0">{t.playStyleLabel}</span>
               <Select
                 value={lineup.playStyle || 'neutral'}
                 onValueChange={(value) =>

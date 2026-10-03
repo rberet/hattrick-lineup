@@ -45,7 +45,7 @@ function getMaxPlayerRating(player: Player): number {
 }
 
 export function PlayerList({ onPlayerSelect, selectedPlayerId, filterPosition }: PlayerListProps) {
-  const { players } = useAppStore();
+  const players = useAppStore((s) => s.players);
   const t = useI18n();
   const [search, setSearch] = useState('');
   const [sortField, setSortField] = useState<SortField>('rating');
@@ -151,7 +151,7 @@ export function PlayerList({ onPlayerSelect, selectedPlayerId, filterPosition }:
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
             <Users className="w-8 h-8 text-muted-foreground" />
           </div>
-          <h3 className="text-xl font-semibold mb-2">{t.noPlayersTitle}</h3>
+          <h3 className="text-xl font-normal mb-2">{t.noPlayersTitle}</h3>
           <p className="text-muted-foreground max-w-sm mx-auto text-sm">
             {t.noPlayersBody}
           </p>
@@ -229,14 +229,14 @@ export function PlayerList({ onPlayerSelect, selectedPlayerId, filterPosition }:
       {/* Stats Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm px-1">
         <span className="text-muted-foreground font-normal flex items-center gap-1.5">
-          {t.showingOf} <span className="font-semibold text-foreground">{filteredPlayers.length}</span> {t.of} {players.length} {t.players}
+          {t.showingOf} <span className="font-normal text-foreground">{filteredPlayers.length}</span> {t.of} {players.length} {t.players}
         </span>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="bg-card border-border/60 text-muted-foreground px-2 py-0.5 text-[10px] sm:text-xs">
-            {t.avgTsi}: <span className="text-foreground ml-1 font-mono font-medium">{Math.round(players.reduce((acc, p) => acc + p.tsi, 0) / (players.length || 1)).toLocaleString()}</span>
+            {t.avgTsi}: <span className="text-foreground ml-1 font-mono font-normal">{Math.round(players.reduce((acc, p) => acc + p.tsi, 0) / (players.length || 1)).toLocaleString()}</span>
           </Badge>
           <Badge variant="outline" className="bg-card border-border/60 text-muted-foreground px-2 py-0.5 text-[10px] sm:text-xs">
-            {t.avgAge}: <span className="text-foreground ml-1 font-mono font-medium">{(players.reduce((acc, p) => acc + p.age, 0) / (players.length || 1)).toFixed(1)}</span>
+            {t.avgAge}: <span className="text-foreground ml-1 font-mono font-normal">{(players.reduce((acc, p) => acc + p.age, 0) / (players.length || 1)).toFixed(1)}</span>
           </Badge>
         </div>
       </div>

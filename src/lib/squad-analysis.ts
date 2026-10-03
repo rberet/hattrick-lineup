@@ -49,6 +49,22 @@ const ANALYZED_POSITIONS: Position[] = [
   'centralForward',
 ];
 
+// Retention-score component weights (sum to 1.0). Peak rating and versatility
+// dominate, followed by development potential, form, experience, roster position
+// (TSI), wage efficiency, availability, specialty and loyalty.
+const RETENTION_WEIGHTS = {
+  bestRating: 0.32,
+  versatility: 0.16,
+  potential: 0.12,
+  form: 0.08,
+  experience: 0.05,
+  tsi: 0.1,
+  wageEfficiency: 0.08,
+  availability: 0.05,
+  specialty: 0.02,
+  loyalty: 0.02,
+} as const;
+
 function clamp(value: number, min = 0, max = 100): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -101,16 +117,16 @@ export function assessReleaseCandidates(
     const potentialScore = clamp(((35 - player.age) / 18) * 100);
 
     const retentionScore =
-      clamp((bestRating / 10) * 100) * 0.32 +
-      clamp((versatilityRating / 10) * 100) * 0.16 +
-      potentialScore * 0.12 +
-      clamp((player.form / 8) * 100) * 0.08 +
-      clamp((player.experience / 10) * 100) * 0.05 +
-      tsiPercentile * 0.1 +
-      wageEfficiencyPercentile * 0.08 +
-      availabilityScore(player) * 0.05 +
-      (player.specialty === 'none' ? 0 : 100) * 0.02 +
-      clamp((player.loyalty / 20) * 100) * 0.02;
+      clamp((bestRating / 10) * 100) * RETENTION_WEIGHTS.bestRating +
+      clamp((versatilityRating / 10) * 100) * RETENTION_WEIGHTS.versatility +
+      potentialScore * RETENTION_WEIGHTS.potential +
+      clamp((player.form / 8) * 100) * RETENTION_WEIGHTS.form +
+      clamp((player.experience / 10) * 100) * RETENTION_WEIGHTS.experience +
+      tsiPercentile * RETENTION_WEIGHTS.tsi +
+      wageEfficiencyPercentile * RETENTION_WEIGHTS.wageEfficiency +
+      availabilityScore(player) * RETENTION_WEIGHTS.availability +
+      (player.specialty === 'none' ? 0 : 100) * RETENTION_WEIGHTS.specialty +
+      clamp((player.loyalty / 20) * 100) * RETENTION_WEIGHTS.loyalty;
 
     const reasons: string[] = [];
     if (bestRating < 5) reasons.push(reasonsStrings.lowPeakRating(bestRating.toFixed(1)));

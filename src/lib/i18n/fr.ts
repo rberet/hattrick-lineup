@@ -251,6 +251,7 @@ export const fr: TranslationDict = {
   },
 
   suspended: 'Suspendu',
+  injured: 'Blessé',
   ageTitle: 'Âge',
   ageSuffix: 'a',
   daysShort: 'jours',
@@ -292,6 +293,22 @@ export const fr: TranslationDict = {
   averageFit: 'correspondance moyenne',
   selectLineupToStart: 'Sélectionnez ou créez une composition pour commencer',
   possessionAndControl: 'Possession & Contrôle',
+  compareFormations: 'Comparer les formations',
+  compareFormationsTitle: 'Matrice et comparaison des formations',
+  compareFormationsDesc: 'Simulation en temps réel de toutes les formations standard Hattrick avec votre effectif optimal.',
+  applyFormation: 'Appliquer la formation',
+  specialtiesSynergy: 'Spécialités & Synergie des événements',
+  headSpecialists: 'Tête',
+  headWarning: '0 joueur de tête dans le 11 de départ : risque élevé sur coups de pied arrêtés défensifs !',
+  headAdvantage: 'Avantage de la tête actif sur les coups de pied arrêtés',
+  tacticsAndCoach: 'Tactiques & Entraîneur',
+  captainShort: 'Capitaine (C)',
+  setPiecesShort: 'Coups de pied arrêtés (SP)',
+  tacticalRatingImpact: 'Impact tactique sur les notes',
+  baseRatings: 'Notes de base',
+  effectiveRatings: 'Notes tactiques',
+  noPlayersForComparison: 'Pas assez de joueurs valides pour comparer les formations',
+  formationOverall: 'Global',
 
   // LineupManager & TeamRatingsCard extras
   noLineupSelected: 'Aucune composition sélectionnée',
@@ -510,7 +527,7 @@ export const fr: TranslationDict = {
     'Tout s\'exécute dans votre navigateur et est enregistré localement – aucun compte, aucun serveur, aucun pistage. Interface disponible en français, anglais, bosnien, allemand et espagnol, avec modes clair et sombre.',
   howToTitle: 'Comment bâtir votre composition optimale sur Hattrick',
   step1:
-    'Importez vos joueurs – téléversez un export CHPP XML ou CSV depuis Hattrick, collez du JSON ou chargez l\'équipe d\'exemple intégrée pour tester l\'application.',
+    'Importez vos joueurs – télé-ersez un export CHPP XML ou CSV depuis Hattrick, collez du JSON ou chargez l\'équipe d\'exemple intégrée pour tester l\'application.',
   step2: 'Créez une composition – choisissez un nom et une formation (4-4-2, 3-5-2, 4-3-3 et plus).',
   step3:
     'Composez votre onze – glissez des joueurs sur le terrain ou cliquez sur un poste pour voir la liste classée des candidats avec leurs consignes recommandées.',
@@ -559,6 +576,23 @@ export const fr: TranslationDict = {
   faqQ8: 'L\'outil est-il gratuit et open source ?',
   faqA8:
     'L\'assistant est entièrement gratuit et son code source est disponible sur GitHub sous licence MIT. Si l\'outil vous est utile, vous pouvez soutenir son développement via le bouton "Offrez-moi un café".',
+  // GEO & AI Search Knowledge Base
+  geoOverviewTitle: 'Base de connaissances IA & Mécaniques Hattrick',
+  geoOverviewSubtitle: 'Référence faisant autorité sur les calculs du moteur, les notes sectorielles et les modèles tactiques.',
+  geoMidfieldTerm: 'Formule du milieu et de la possession',
+  geoMidfieldDesc: 'Le pourcentage de possession est déterminé par le ratio de (Milieu)^3 contre le (Milieu)^3 adverse. Environ 10 occasions régulières par match sont distribuées selon ce ratio, plus l\'avantage du terrain.',
+  geoTacticsTerm: 'Modificateurs tactiques et styles d\'entraîneur',
+  geoTacticsDesc: 'Les entraîneurs défensifs augmentent la défense de +14% et réduisent l\'attaque de -14%. Les entraîneurs offensifs augmentent l\'attaque de +8% et réduisent la défense de -8%. Contre-attaques pénalise le milieu de -7% en échange de conversion de possession perdue en contre-attaques directes.',
+  geoSpecialtiesTerm: 'Synergies de spécialités et vulnérabilités',
+  geoSpecialtiesDesc: 'Les joueurs de tête (Head) sont vitaux pour marquer et défendre sur corners. Les rapides (Quick) déclenchent des contres fulgurants. Les techniques profitent du soleil, tandis que les costauds dominent sous la pluie.',
+  geoPredictionTerm: 'Modèle Poisson des Expected Goals (xG)',
+  geoPredictionDesc: 'Les notes d\'attaque sectorielles sont confrontées à la défense adverse pour générer des xG. Une distribution bivariée de Poisson calcule ensuite les probabilités exactes de victoire, nul et défaite.',
+  formationGuideTitle: 'Matrice tactique des formations',
+  colFormation: 'Formation',
+  colFocus: 'Objectif stratégique',
+  colMidfieldControl: 'Contrôle du milieu',
+  colRecommendedTactic: 'Tactique recommandée',
+
   seoDisclaimer:
     'Hattrick Lineup Assistant est un outil de fan non officiel et n\'est pas affilié à Hattrick Ltd. Fonctionne parfaitement avec Hattrick Organizer, Hattrick Youthclub et les autres outils CHPP. Disponible en français, anglais, bosnien, allemand et espagnol.',
 

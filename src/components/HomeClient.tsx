@@ -10,6 +10,7 @@ import { TrainingAdvisor } from '@/components/TrainingAdvisor';
 import { StaffAdvisor } from '@/components/StaffAdvisor';
 import { LineupManager } from '@/components/LineupManager';
 import { useAppStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import { I18nProvider, useI18n, LOCALES, type Locale } from '@/lib/i18n';
 import {
@@ -39,7 +40,18 @@ export function HomeClient() {
 
 function HomeContent() {
   const isMounted = useIsMounted();
-  const { players: storePlayers, teamName: storeTeamName, exportData, locale, setLocale, theme, setTheme } = useAppStore();
+  const { players: storePlayers, teamName: storeTeamName, exportData, locale, setLocale, theme, setTheme } =
+    useAppStore(
+      useShallow((s) => ({
+        players: s.players,
+        teamName: s.teamName,
+        exportData: s.exportData,
+        locale: s.locale,
+        setLocale: s.setLocale,
+        theme: s.theme,
+        setTheme: s.setTheme,
+      }))
+    );
   const t = useI18n();
 
   const players = isMounted ? storePlayers : [];
@@ -74,16 +86,16 @@ function HomeContent() {
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <h1 className="text-base sm:text-xl font-semibold tracking-tight text-foreground truncate">
+                  <h1 className="text-base sm:text-xl font-normal tracking-tight text-foreground truncate">
                     Hattrick Assistant
                   </h1>
-                  <Badge variant="outline" className="text-[10px] uppercase font-semibold tracking-wider px-1.5 sm:px-2 py-0.5 bg-primary/10 text-primary border-primary/20 shrink-0">
+                  <Badge variant="outline" className="text-[10px] uppercase font-normal tracking-wider px-1.5 sm:px-2 py-0.5 bg-primary/10 text-primary border-primary/20 shrink-0">
                     Pro
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground font-normal flex items-center gap-1.5 mt-0.5 truncate">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true" />
-                  <span className="truncate">{teamName || t.mySquad}</span> • <span className="font-medium text-foreground">{players.length}</span> {t.players}
+                  <span className="truncate">{teamName || t.mySquad}</span> • <span className="font-normal font-mono text-foreground">{players.length}</span> {t.players}
                 </p>
               </div>
             </motion.div>
@@ -99,7 +111,7 @@ function HomeContent() {
                 size="sm" 
                 onClick={handleExport} 
                 disabled={players.length === 0} 
-                className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:text-primary hover:border-primary/40 transition-all text-xs sm:text-sm font-medium"
+                className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:text-primary hover:border-primary/40 transition-all text-xs sm:text-sm font-normal"
                 title={t.exportData}
                 aria-label={t.exportData}
                 suppressHydrationWarning
@@ -111,7 +123,7 @@ function HomeContent() {
                 variant="outline"
                 size="sm"
                 asChild
-                className="h-9 px-2.5 sm:px-3 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 hover:border-amber-500/50 transition-all text-xs sm:text-sm font-medium"
+                className="h-9 px-2.5 sm:px-3 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 hover:border-amber-500/50 transition-all text-xs sm:text-sm font-normal"
                 title={t.buyMeACoffee}
                 aria-label={t.buyMeACoffee}
               >
@@ -129,7 +141,7 @@ function HomeContent() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:border-primary/40 transition-all text-xs sm:text-sm flex items-center gap-2 font-medium"
+                    className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:border-primary/40 transition-all text-xs sm:text-sm flex items-center gap-2 font-normal"
                     title={t.selectLanguage}
                     aria-label={t.selectLanguage}
                     suppressHydrationWarning
@@ -155,8 +167,8 @@ function HomeContent() {
                       <DropdownMenuItem
                         key={locKey}
                         onClick={() => setLocale(locKey)}
-                        className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg ${
-                          isSelected ? 'bg-primary/10 text-primary font-semibold' : 'font-medium'
+                        className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg font-normal ${
+                          isSelected ? 'bg-primary/10 text-primary' : ''
                         }`}
                       >
                         <Image
@@ -177,7 +189,7 @@ function HomeContent() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:border-primary/40 transition-all text-xs sm:text-sm flex items-center gap-1.5"
+                    className="h-9 px-2.5 sm:px-3 border-border/80 hover:bg-primary/10 hover:border-primary/40 transition-all text-xs sm:text-sm flex items-center gap-1.5 font-normal"
                     title={t.themeLabel}
                     aria-label={t.themeLabel}
                     suppressHydrationWarning
@@ -191,8 +203,8 @@ function HomeContent() {
                 <DropdownMenuContent align="end" className="w-36 p-1">
                   <DropdownMenuItem
                     onClick={() => setTheme('light')}
-                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg ${
-                      isMounted && theme === 'light' ? 'bg-primary/10 text-primary font-semibold' : 'font-medium'
+                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg font-normal ${
+                      isMounted && theme === 'light' ? 'bg-primary/10 text-primary' : ''
                     }`}
                   >
                     <Sun className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
@@ -200,8 +212,8 @@ function HomeContent() {
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => setTheme('dark')}
-                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg ${
-                      isMounted && theme === 'dark' ? 'bg-primary/10 text-primary font-semibold' : 'font-medium'
+                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg font-normal ${
+                      isMounted && theme === 'dark' ? 'bg-primary/10 text-primary' : ''
                     }`}
                   >
                     <Moon className="w-4 h-4 text-indigo-400 shrink-0" aria-hidden="true" />
@@ -209,8 +221,8 @@ function HomeContent() {
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => setTheme('system')}
-                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg ${
-                      isMounted && theme === 'system' ? 'bg-primary/10 text-primary font-semibold' : 'font-medium'
+                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs cursor-pointer rounded-lg font-normal ${
+                      isMounted && theme === 'system' ? 'bg-primary/10 text-primary' : ''
                     }`}
                   >
                     <Monitor className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
@@ -218,7 +230,7 @@ function HomeContent() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <Button variant="ghost" size="icon" asChild className="h-9 w-9 rounded-full hover:bg-muted">
+              <Button variant="ghost" size="icon" asChild className="h-9 w-9 rounded-full hover:bg-muted font-normal">
                 <a
                   href="https://github.com/rberet/hattrick-lineup"
                   target="_blank"
@@ -240,21 +252,21 @@ function HomeContent() {
             <TabsList className="flex w-full min-w-[500px] max-w-5xl grid-cols-5 p-1.5 bg-muted/60 backdrop-blur-md rounded-2xl border border-border/50 shadow-inner">
               <TabsTrigger 
                 value="lineup" 
-                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:font-semibold data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-normal data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
                 <Layout className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{t.lineupBuilder}</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="players" 
-                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:font-semibold data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-normal data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
                 <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{t.playersTab} ({players.length})</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="worst" 
-                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:font-semibold data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-normal data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
                 <UserMinus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span className="sm:hidden">{t.audit}</span>
@@ -262,14 +274,14 @@ function HomeContent() {
               </TabsTrigger>
               <TabsTrigger 
                 value="training" 
-                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:font-semibold data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-normal data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
                 <Dumbbell className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{t.trainingTab}</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="staff" 
-                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-medium data-[state=active]:font-semibold data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-normal data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
                 <UserCog className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{t.staffTab}</span>
@@ -298,7 +310,7 @@ function HomeContent() {
       {/* Footer */}
       <footer className="border-t border-border/40 py-6 mt-auto bg-card/60 backdrop-blur-md w-full">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 text-center text-xs text-muted-foreground max-w-7xl">
-          <div className="flex items-center justify-center gap-2 font-semibold text-foreground mb-1">
+          <div className="flex items-center justify-center gap-2 font-normal text-foreground mb-1">
             <Trophy className="w-4 h-4 text-primary" aria-hidden="true" />
             <span>{t.footerTitle}</span>
           </div>

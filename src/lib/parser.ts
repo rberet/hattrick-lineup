@@ -1,5 +1,4 @@
-import { Player, CHPPPlayer, Specialty } from '@/types/hattrick';
-import { v4 as uuidv4 } from 'uuid';
+import { Player, CHPPPlayer, Specialty, ImportedRatingKey } from '@/types/hattrick';
 
 // Map CHPP specialty numbers to Specialty types
 const SPECIALTY_MAP: Record<number, Specialty> = {
@@ -16,7 +15,7 @@ const SPECIALTY_MAP: Record<number, Specialty> = {
 // Parse CHPP XML player data
 export function parseCHPPPlayer(chppPlayer: CHPPPlayer): Player {
   return {
-    id: chppPlayer.PlayerID?.toString() || uuidv4(),
+    id: chppPlayer.PlayerID?.toString() || crypto.randomUUID(),
     firstName: chppPlayer.FirstName || '',
     lastName: chppPlayer.LastName || '',
     nickname: chppPlayer.NickName || undefined,
@@ -222,18 +221,18 @@ function parsePlayerObject(obj: unknown): Player {
     : SPECIALTY_MAP[typeof specialtyRaw === 'number' ? specialtyRaw : 0] || 'none';
 
   const rawPositionRatings = data.positionRatings;
-  const positionRatings =
+  const positionRatings: Partial<Record<ImportedRatingKey, number>> | undefined =
     typeof rawPositionRatings === 'object' && rawPositionRatings !== null
-      ? Object.fromEntries(
+      ? (Object.fromEntries(
           Object.entries(rawPositionRatings).filter(
             (entry): entry is [string, number] =>
               typeof entry[1] === 'number' && Number.isFinite(entry[1])
           )
-        )
+        ) as Partial<Record<ImportedRatingKey, number>>)
       : undefined;
   
   return {
-    id: getString(['PlayerID', 'playerId', 'id'], uuidv4()),
+    id: getString(['PlayerID', 'playerId', 'id'], crypto.randomUUID()),
     firstName: getString(['FirstName', 'firstName', 'first_name']),
     lastName: getString(['LastName', 'lastName', 'last_name']),
     nickname: getString(['NickName', 'nickName', 'nickname']) || undefined,
@@ -658,7 +657,7 @@ function createPlayerFromCSVData(data: Record<string, string>, rowIndex: number)
   const honesty = data.honesty || '';
 
   // Parse position ratings
-  const positionRatings: Record<string, number> = {};
+  const positionRatings: Partial<Record<ImportedRatingKey, number>> = {};
   const ratingKeys = [
     'rating_GK',
     'rating_CD', 'rating_CD_O', 'rating_CD_TW',
@@ -671,7 +670,7 @@ function createPlayerFromCSVData(data: Record<string, string>, rowIndex: number)
   ratingKeys.forEach(key => {
     if (data[key]) {
       // Remove 'rating_' prefix for cleaner storage
-      const shortKey = key.replace('rating_', '');
+      const shortKey = key.replace('rating_', '') as ImportedRatingKey;
       const val = parseFloat(data[key]);
       if (!isNaN(val)) {
         positionRatings[shortKey] = val;
@@ -758,295 +757,4 @@ export function parseHattrickData(data: string): Player[] {
   }
   
   throw new Error('Could not parse data. Please provide valid XML, JSON, or CSV format.');
-}
-
-// Generate sample players for testing
-export function generateSamplePlayers(): Player[] {
-  return [
-    {
-      id: '1',
-      firstName: 'Marcus',
-      lastName: 'Berg',
-      age: 25,
-      ageDays: 45,
-      tsi: 2500000,
-      salary: 45000,
-      form: 7,
-      experience: 8,
-      leadership: 4,
-      loyalty: 15,
-      motherClubBonus: true,
-      skills: { stamina: 8, keeper: 1, defending: 3, playmaking: 4, winger: 2, passing: 6, scoring: 14, setPieces: 5 },
-      specialty: 'quick',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '2',
-      firstName: 'Erik',
-      lastName: 'Johansson',
-      age: 28,
-      ageDays: 20,
-      tsi: 1800000,
-      salary: 38000,
-      form: 8,
-      experience: 10,
-      leadership: 6,
-      loyalty: 18,
-      motherClubBonus: false,
-      skills: { stamina: 9, keeper: 1, defending: 14, playmaking: 5, winger: 3, passing: 5, scoring: 2, setPieces: 4 },
-      specialty: 'powerful',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '3',
-      firstName: 'Johan',
-      lastName: 'Lindqvist',
-      age: 24,
-      ageDays: 80,
-      tsi: 2200000,
-      salary: 42000,
-      form: 7,
-      experience: 7,
-      leadership: 3,
-      loyalty: 12,
-      motherClubBonus: true,
-      skills: { stamina: 9, keeper: 1, defending: 4, playmaking: 13, winger: 5, passing: 10, scoring: 3, setPieces: 6 },
-      specialty: 'technical',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '4',
-      firstName: 'Anders',
-      lastName: 'Svensson',
-      age: 30,
-      ageDays: 10,
-      tsi: 1500000,
-      salary: 35000,
-      form: 6,
-      experience: 12,
-      leadership: 8,
-      loyalty: 20,
-      motherClubBonus: false,
-      skills: { stamina: 7, keeper: 15, defending: 3, playmaking: 2, winger: 1, passing: 3, scoring: 1, setPieces: 8 },
-      specialty: 'none',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '5',
-      firstName: 'Gustav',
-      lastName: 'Nilsson',
-      age: 22,
-      ageDays: 55,
-      tsi: 900000,
-      salary: 25000,
-      form: 7,
-      experience: 5,
-      leadership: 2,
-      loyalty: 8,
-      motherClubBonus: true,
-      skills: { stamina: 8, keeper: 1, defending: 11, playmaking: 3, winger: 2, passing: 4, scoring: 2, setPieces: 3 },
-      specialty: 'head',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '6',
-      firstName: 'Oscar',
-      lastName: 'Larsson',
-      age: 26,
-      ageDays: 30,
-      tsi: 1600000,
-      salary: 36000,
-      form: 8,
-      experience: 8,
-      leadership: 4,
-      loyalty: 14,
-      motherClubBonus: false,
-      skills: { stamina: 9, keeper: 1, defending: 5, playmaking: 6, winger: 12, passing: 7, scoring: 4, setPieces: 5 },
-      specialty: 'quick',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '7',
-      firstName: 'Filip',
-      lastName: 'Andersson',
-      age: 23,
-      ageDays: 70,
-      tsi: 1100000,
-      salary: 28000,
-      form: 7,
-      experience: 6,
-      leadership: 3,
-      loyalty: 10,
-      motherClubBonus: true,
-      skills: { stamina: 8, keeper: 1, defending: 12, playmaking: 4, winger: 3, passing: 5, scoring: 2, setPieces: 4 },
-      specialty: 'none',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '8',
-      firstName: 'Viktor',
-      lastName: 'Eriksson',
-      age: 27,
-      ageDays: 40,
-      tsi: 1900000,
-      salary: 40000,
-      form: 7,
-      experience: 9,
-      leadership: 5,
-      loyalty: 16,
-      motherClubBonus: false,
-      skills: { stamina: 8, keeper: 1, defending: 3, playmaking: 12, winger: 4, passing: 9, scoring: 3, setPieces: 6 },
-      specialty: 'technical',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '9',
-      firstName: 'Emil',
-      lastName: 'Karlsson',
-      age: 21,
-      ageDays: 90,
-      tsi: 800000,
-      salary: 22000,
-      form: 8,
-      experience: 4,
-      leadership: 2,
-      loyalty: 6,
-      motherClubBonus: true,
-      skills: { stamina: 9, keeper: 1, defending: 4, playmaking: 5, winger: 11, passing: 6, scoring: 3, setPieces: 4 },
-      specialty: 'quick',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '10',
-      firstName: 'Alexander',
-      lastName: 'Olsson',
-      age: 29,
-      ageDays: 15,
-      tsi: 2100000,
-      salary: 43000,
-      form: 6,
-      experience: 11,
-      leadership: 7,
-      loyalty: 19,
-      motherClubBonus: false,
-      skills: { stamina: 7, keeper: 1, defending: 2, playmaking: 3, winger: 2, passing: 5, scoring: 13, setPieces: 7 },
-      specialty: 'head',
-      injuryLevel: -1,
-      cards: 1,
-      transferListed: false,
-    },
-    {
-      id: '11',
-      firstName: 'William',
-      lastName: 'Pettersson',
-      age: 24,
-      ageDays: 60,
-      tsi: 1400000,
-      salary: 33000,
-      form: 7,
-      experience: 7,
-      leadership: 3,
-      loyalty: 11,
-      motherClubBonus: true,
-      skills: { stamina: 8, keeper: 1, defending: 10, playmaking: 6, winger: 8, passing: 5, scoring: 2, setPieces: 4 },
-      specialty: 'none',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '12',
-      firstName: 'Lucas',
-      lastName: 'Gustafsson',
-      age: 20,
-      ageDays: 35,
-      tsi: 600000,
-      salary: 18000,
-      form: 7,
-      experience: 3,
-      leadership: 1,
-      loyalty: 4,
-      motherClubBonus: true,
-      skills: { stamina: 9, keeper: 1, defending: 3, playmaking: 9, winger: 4, passing: 7, scoring: 2, setPieces: 3 },
-      specialty: 'unpredictable',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '13',
-      firstName: 'Hugo',
-      lastName: 'Persson',
-      age: 19,
-      ageDays: 85,
-      tsi: 400000,
-      salary: 15000,
-      form: 8,
-      experience: 2,
-      leadership: 1,
-      loyalty: 3,
-      motherClubBonus: true,
-      skills: { stamina: 8, keeper: 12, defending: 2, playmaking: 1, winger: 1, passing: 2, scoring: 1, setPieces: 5 },
-      specialty: 'none',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '14',
-      firstName: 'Elias',
-      lastName: 'Jonsson',
-      age: 25,
-      ageDays: 25,
-      tsi: 1200000,
-      salary: 30000,
-      form: 7,
-      experience: 6,
-      leadership: 4,
-      loyalty: 13,
-      motherClubBonus: false,
-      skills: { stamina: 8, keeper: 1, defending: 8, playmaking: 3, winger: 10, passing: 4, scoring: 3, setPieces: 4 },
-      specialty: 'quick',
-      injuryLevel: 2,
-      cards: 0,
-      transferListed: false,
-    },
-    {
-      id: '15',
-      firstName: 'Noah',
-      lastName: 'Magnusson',
-      age: 23,
-      ageDays: 50,
-      tsi: 1000000,
-      salary: 26000,
-      form: 6,
-      experience: 5,
-      leadership: 2,
-      loyalty: 9,
-      motherClubBonus: true,
-      skills: { stamina: 8, keeper: 1, defending: 2, playmaking: 4, winger: 3, passing: 4, scoring: 11, setPieces: 5 },
-      specialty: 'powerful',
-      injuryLevel: -1,
-      cards: 0,
-      transferListed: false,
-    },
-  ];
 }

@@ -8,9 +8,11 @@ import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useAppStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 import { useI18n } from '@/lib/i18n';
-import { calculateTeamRatings } from '@/lib/ratings';
-import { TeamRatings, MatchPrediction } from '@/types/hattrick';
+import { calculateTeamRatings, calculateEffectiveTeamRatings } from '@/lib/ratings';
+import { calculateMatchPrediction, DEFAULT_HOME_ADVANTAGE } from '@/lib/match-prediction';
+import { TeamRatings } from '@/types/hattrick';
 import { Swords, Trophy, Target, TrendingUp, Percent, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -18,104 +20,10 @@ interface MatchPredictorProps {
   lineupId?: string;
 }
 
-/** Poisson probability mass function */
-function poissonPmf(lambda: number, k: number): number {
-  if (lambda <= 0) return k === 0 ? 1 : 0;
-  let logP = -lambda + k * Math.log(lambda);
-  for (let i = 2; i <= k; i++) logP -= Math.log(i);
-  return Math.exp(logP);
-}
-
-/** Compute full scoreline probability matrix and derive outcome probabilities */
-function computeOutcomeProbabilities(
-  homeXG: number,
-  awayXG: number,
-  maxGoals: number = 10
-): { homeWin: number; draw: number; awayWin: number } {
-  let homeWin = 0;
-  let draw = 0;
-  let awayWin = 0;
-  
-  for (let h = 0; h <= maxGoals; h++) {
-    const pH = poissonPmf(homeXG, h);
-    for (let a = 0; a <= maxGoals; a++) {
-      const pA = poissonPmf(awayXG, a);
-      const p = pH * pA;
-      if (h > a) homeWin += p;
-      else if (h === a) draw += p;
-      else awayWin += p;
-    }
-  }
-
-  // Normalize (truncate tail beyond maxGoals)
-  const total = homeWin + draw + awayWin;
-  return { homeWin: homeWin / total, draw: draw / total, awayWin: awayWin / total };
-}
-
-function calculateMatchPrediction(
-  homeRatings: TeamRatings,
-  awayRatings: TeamRatings,
-  homeAdvantage: number = 1.2
-): MatchPrediction {
-  // Apply home advantage
-  const adjustedHomeRatings = {
-    midfield: homeRatings.midfield * homeAdvantage,
-    rightDefense: homeRatings.rightDefense * homeAdvantage,
-    centralDefense: homeRatings.centralDefense * homeAdvantage,
-    leftDefense: homeRatings.leftDefense * homeAdvantage,
-    rightAttack: homeRatings.rightAttack * homeAdvantage,
-    centralAttack: homeRatings.centralAttack * homeAdvantage,
-    leftAttack: homeRatings.leftAttack * homeAdvantage,
-  };
-
-  // Calculate possession based on midfield
-  const totalMidfield = adjustedHomeRatings.midfield + awayRatings.midfield;
-  const homePossession = totalMidfield > 0 ? adjustedHomeRatings.midfield / totalMidfield : 0.5;
-
-  // Attack vs defense per sector → sector scoring probability
-  const sectorProb = (attack: number, defense: number) =>
-    attack / (attack + defense + 0.1);
-
-  const homeSectorProbs = [
-    sectorProb(adjustedHomeRatings.rightAttack, awayRatings.leftDefense),
-    sectorProb(adjustedHomeRatings.centralAttack, awayRatings.centralDefense),
-    sectorProb(adjustedHomeRatings.leftAttack, awayRatings.rightDefense),
-  ];
-  const awaySectorProbs = [
-    sectorProb(awayRatings.rightAttack, adjustedHomeRatings.leftDefense),
-    sectorProb(awayRatings.centralAttack, adjustedHomeRatings.centralDefense),
-    sectorProb(awayRatings.leftAttack, adjustedHomeRatings.rightDefense),
-  ];
-
-  // Expected goals: average sector chance quality × possession × base goal rate
-  const avgHome = (homeSectorProbs[0] + homeSectorProbs[1] + homeSectorProbs[2]) / 3;
-  const avgAway = (awaySectorProbs[0] + awaySectorProbs[1] + awaySectorProbs[2]) / 3;
-  const BASE_GOAL_RATE = 2.6;
-  const expectedHomeGoals = Math.max(0, avgHome * homePossession * BASE_GOAL_RATE * 2);
-  const expectedAwayGoals = Math.max(0, avgAway * (1 - homePossession) * BASE_GOAL_RATE * 2);
-
-  // Poisson-based outcome probabilities
-  const { homeWin, draw, awayWin } = computeOutcomeProbabilities(
-    expectedHomeGoals,
-    expectedAwayGoals
-  );
-
-  return {
-    homeRatings: adjustedHomeRatings,
-    awayRatings,
-    homePossession,
-    expectedHomeGoals,
-    expectedAwayGoals,
-    homeWinProbability: homeWin,
-    drawProbability: draw,
-    awayWinProbability: awayWin,
-  };
-}
-
 export function MatchPredictor({ lineupId }: MatchPredictorProps) {
-  const { players, lineups } = useAppStore();
+  const { players, lineups } = useAppStore(useShallow((s) => ({ players: s.players, lineups: s.lineups })));
   const t = useI18n();
-  const [homeAdvantage, setHomeAdvantage] = useState(1.2);
+  const [homeAdvantage, setHomeAdvantage] = useState(DEFAULT_HOME_ADVANTAGE);
   const [opponentRatings, setOpponentRatings] = useState<TeamRatings>({
     midfield: 10,
     rightDefense: 8,
@@ -130,7 +38,8 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
 
   const yourRatings = useMemo(() => {
     if (!lineup) return null;
-    return calculateTeamRatings(players, lineup.players);
+    const base = calculateTeamRatings(players, lineup.players);
+    return calculateEffectiveTeamRatings(base, lineup.tacticType, lineup.playStyle).ratings;
   }, [players, lineup]);
 
   const prediction = useMemo(() => {
@@ -139,36 +48,36 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
   }, [yourRatings, opponentRatings, homeAdvantage]);
 
   const updateOpponentRating = (key: keyof TeamRatings, value: number) => {
-    setOpponentRatings((prev) => ({ ...prev, [key]: value }));
+    setOpponentRatings((prev) => ({ ...prev, [key]: Math.max(0, value) }));
   };
 
   if (!lineup || !yourRatings) {
     return (
       <Card className="border-dashed h-full flex flex-col justify-center">
-        <CardContent className="py-8 text-center text-muted-foreground">
+        <CardContent className="py-8 text-center text-muted-foreground font-normal">
           <Swords className="w-8 h-8 mx-auto mb-2 opacity-50" />
-          <p className="text-sm">{t.selectLineupPrompt}</p>
+          <p className="text-sm font-normal">{t.selectLineupPrompt}</p>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card className="overflow-hidden border-border/60 shadow-sm hover:shadow-md transition-shadow">
-      <CardHeader className="bg-muted/30 pb-4">
-        <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-          <div className="p-2 bg-primary/10 rounded-lg shrink-0">
+    <Card className="overflow-hidden border-border/60 shadow-xs hover:shadow-sm transition-shadow">
+      <CardHeader className="bg-muted/30 pb-3 pt-3.5 px-4 sm:px-6">
+        <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-normal">
+          <div className="p-1.5 bg-primary/10 rounded-lg shrink-0 text-primary">
             <Swords className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
           </div>
           <span>{t.matchPredictor}</span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-5 pt-5 px-3.5 sm:px-6">
+      <CardContent className="space-y-4 pt-4 px-3.5 sm:px-6">
         {/* Home Advantage */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between text-xs sm:text-sm">
-            <Label htmlFor="home-advantage-slider" className="font-semibold">{t.homeAdvantage}</Label>
-            <Badge variant="secondary" className="font-mono text-xs">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs sm:text-sm font-normal">
+            <Label htmlFor="home-advantage-slider" className="font-normal">{t.homeAdvantage}</Label>
+            <Badge variant="secondary" className="font-mono text-xs font-normal">
               +{((homeAdvantage - 1) * 100).toFixed(0)}%
             </Badge>
           </div>
@@ -182,7 +91,7 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
             step={0.05}
             className="cursor-pointer py-1"
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground font-normal">
             {t.homeAdvantageNote}
           </p>
         </div>
@@ -190,13 +99,13 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
         <Separator />
 
         {/* Opponent Ratings */}
-        <div className="space-y-3">
-          <h4 className="font-semibold flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wider">
+        <div className="space-y-2.5">
+          <h4 className="font-normal flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wider">
             <Target className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
             {t.opponentRatings}
           </h4>
           
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {/* Midfield */}
             <div>
               <RatingInput
@@ -210,7 +119,7 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
 
             {/* Defense */}
             <div className="space-y-1">
-              <span className="text-[10px] uppercase font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1">
+              <span className="text-[10px] uppercase font-normal text-blue-600 dark:text-blue-400 flex items-center gap-1">
                 <Shield className="w-3 h-3" aria-hidden="true" /> {t.defense}
               </span>
               <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
@@ -240,7 +149,7 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
 
             {/* Attack */}
             <div className="space-y-1">
-              <span className="text-[10px] uppercase font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1">
+              <span className="text-[10px] uppercase font-normal text-rose-600 dark:text-rose-400 flex items-center gap-1">
                 <Swords className="w-3 h-3" aria-hidden="true" /> {t.attack}
               </span>
               <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
@@ -276,32 +185,31 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
         <AnimatePresence mode="wait">
           {prediction && (
             <motion.div 
-              className="space-y-5"
+              className="space-y-4"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               key="prediction"
             >
-              <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-primary uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 text-xs sm:text-sm font-normal text-primary uppercase tracking-wider">
                 <TrendingUp className="w-4 h-4" />
                 {t.matchAnalysis}
               </div>
 
               {/* Possession */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs uppercase tracking-wider font-medium text-muted-foreground">
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs uppercase tracking-wider font-normal text-muted-foreground">
                   <span>{t.possessionLabel}</span>
-                  <span className="font-semibold text-foreground tabular-nums">
+                  <span className="font-normal text-foreground tabular-nums font-mono">
                     {(prediction.homePossession * 100).toFixed(0)}% : {((1 - prediction.homePossession) * 100).toFixed(0)}%
                   </span>
                 </div>
-                <div className="h-2.5 bg-muted rounded-full overflow-hidden relative">
+                <div className="h-2 bg-muted rounded-full overflow-hidden relative">
                   <motion.div
-                    className="h-full bg-linear-to-r from-emerald-500 to-primary absolute left-0 top-0 bottom-0"
+                    className="h-full bg-gradient-to-r from-emerald-500 to-primary absolute left-0 top-0 bottom-0"
                     initial={{ width: 0 }}
                     animate={{ width: `${prediction.homePossession * 100}%` }}
                     transition={{ duration: 0.8, ease: "easeOut" }}
                   />
-                  {/* Center marker */}
                   <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-background z-10" />
                 </div>
               </div>
@@ -309,32 +217,32 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
               {/* Expected Goals */}
               <div className="grid grid-cols-2 gap-2.5">
                 <motion.div 
-                  className="text-center p-2.5 sm:p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20"
+                  className="text-center p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20"
                   whileHover={{ scale: 1.02 }}
                 >
-                  <p className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground mb-0.5">{t.yourXg}</p>
-                  <p className="text-2xl sm:text-3xl font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  <p className="text-[10px] uppercase font-normal tracking-wider text-muted-foreground mb-0.5">{t.yourXg}</p>
+                  <p className="text-2xl sm:text-3xl font-normal text-emerald-600 dark:text-emerald-400 tabular-nums font-mono">
                     {prediction.expectedHomeGoals.toFixed(1)}
                   </p>
                 </motion.div>
                 <motion.div 
-                  className="text-center p-2.5 sm:p-3 rounded-xl bg-rose-500/10 border border-rose-500/20"
+                  className="text-center p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20"
                   whileHover={{ scale: 1.02 }}
                 >
-                  <p className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground mb-0.5">{t.opponentXg}</p>
-                  <p className="text-2xl sm:text-3xl font-semibold text-rose-600 dark:text-rose-400 tabular-nums">
+                  <p className="text-[10px] uppercase font-normal tracking-wider text-muted-foreground mb-0.5">{t.opponentXg}</p>
+                  <p className="text-2xl sm:text-3xl font-normal text-rose-600 dark:text-rose-400 tabular-nums font-mono">
                     {prediction.expectedAwayGoals.toFixed(1)}
                   </p>
                 </motion.div>
               </div>
 
               {/* Win Probabilities */}
-              <div className="space-y-2.5">
-                <p className="text-xs uppercase font-semibold tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <div className="space-y-2">
+                <p className="text-xs uppercase font-normal tracking-wider text-muted-foreground flex items-center gap-1.5">
                   <Percent className="w-3.5 h-3.5" />
                   {t.outcomeProbability}
                 </p>
-                <div className="flex gap-2 h-20 sm:h-24 items-end pt-2">
+                <div className="flex gap-2 h-20 sm:h-22 items-end pt-2">
                   <ProbabilityBar
                     label={t.win}
                     value={prediction.homeWinProbability}
@@ -355,15 +263,15 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
 
               {/* Overall Assessment */}
               <motion.div 
-                className="p-3.5 rounded-xl bg-linear-to-br from-muted/60 to-muted border border-border/60 text-center relative overflow-hidden"
+                className="p-3 rounded-xl bg-muted/50 border border-border/60 text-center relative overflow-hidden"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.3 }}
               >
-                <Trophy className={`w-7 h-7 mx-auto mb-1 ${
+                <Trophy className={`w-6 h-6 mx-auto mb-1 ${
                   prediction.homeWinProbability > 0.5 ? 'text-amber-500' : 'text-muted-foreground'
                 }`} />
-                <p className="font-semibold text-sm sm:text-base text-foreground">
+                <p className="font-normal text-sm sm:text-base text-foreground">
                   {prediction.homeWinProbability > 0.6
                     ? t.strongFavorite
                     : prediction.homeWinProbability > 0.45
@@ -404,7 +312,7 @@ function RatingInput({
 
   return (
     <div className="space-y-1 min-w-0">
-      <Label htmlFor={inputId} className="text-[10px] uppercase text-muted-foreground font-semibold truncate block">{label}</Label>
+      <Label htmlFor={inputId} className="text-[10px] uppercase text-muted-foreground font-normal truncate block">{label}</Label>
       <Input
         id={inputId}
         type="number"
@@ -413,7 +321,7 @@ function RatingInput({
         min={0}
         max={50}
         step={0.5}
-        className={`h-8 sm:h-9 text-xs sm:text-sm font-mono text-center font-medium tabular-nums px-1 ${borderStyle}`}
+        className={`h-8 sm:h-9 text-xs sm:text-sm font-mono text-center font-normal tabular-nums px-1 ${borderStyle}`}
       />
     </div>
   );
@@ -446,19 +354,18 @@ function ProbabilityBar({
           transition={{ type: 'spring', stiffness: 100, damping: 20 }}
         >
           {value > 0.15 && (
-            <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold text-white shadow-xs tabular-nums">
+            <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[10px] font-normal text-white tabular-nums font-mono">
               {pct}%
             </span>
           )}
         </motion.div>
       </div>
-      <div className="text-center mt-1.5 pt-1.5 border-t border-dashed border-border/60">
-        <p className="text-[9px] sm:text-[10px] uppercase font-semibold text-muted-foreground truncate">{label}</p>
+      <div className="text-center mt-1 pt-1 border-t border-dashed border-border/60">
+        <p className="text-[9px] sm:text-[10px] uppercase font-normal text-muted-foreground truncate">{label}</p>
         {value <= 0.15 && (
-          <p className="text-[10px] font-semibold tabular-nums">{pct}%</p>
+          <p className="text-[10px] font-normal tabular-nums font-mono">{pct}%</p>
         )}
       </div>
     </div>
   );
 }
-

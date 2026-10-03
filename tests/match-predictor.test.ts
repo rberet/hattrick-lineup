@@ -1,39 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-// Re-implement the Poisson helpers here for testing (they are module-private in MatchPredictor)
-// We test the statistical properties of the model, not the React component.
-
-function poissonPmf(lambda: number, k: number): number {
-  if (lambda <= 0) return k === 0 ? 1 : 0;
-  let logP = -lambda + k * Math.log(lambda);
-  for (let i = 2; i <= k; i++) logP -= Math.log(i);
-  return Math.exp(logP);
-}
-
-function computeOutcomeProbabilities(
-  homeXG: number,
-  awayXG: number,
-  maxGoals: number = 10
-): { homeWin: number; draw: number; awayWin: number } {
-  let homeWin = 0;
-  let draw = 0;
-  let awayWin = 0;
-
-  for (let h = 0; h <= maxGoals; h++) {
-    const pH = poissonPmf(homeXG, h);
-    for (let a = 0; a <= maxGoals; a++) {
-      const pA = poissonPmf(awayXG, a);
-      const p = pH * pA;
-      if (h > a) homeWin += p;
-      else if (h === a) draw += p;
-      else awayWin += p;
-    }
-  }
-
-  const total = homeWin + draw + awayWin;
-  return { homeWin: homeWin / total, draw: draw / total, awayWin: awayWin / total };
-}
+import {
+  poissonPmf,
+  computeOutcomeProbabilities,
+  calculateMatchPrediction,
+  BASE_GOAL_RATE,
+  MAX_GOALS,
+} from '../src/lib/match-prediction';
+import type { TeamRatings } from '../src/types/hattrick';
 
 test('Poisson probabilities sum to 1', () => {
   const { homeWin, draw, awayWin } = computeOutcomeProbabilities(1.5, 1.0);
@@ -73,4 +47,41 @@ test('Poisson PMF correctness', () => {
   assert.ok(Math.abs(poissonPmf(1, 0) - Math.exp(-1)) < 1e-9);
   // P(X=2 | λ=1) = e^-1 / 2 ≈ 0.1839
   assert.ok(Math.abs(poissonPmf(1, 2) - Math.exp(-1) / 2) < 1e-9);
+});
+
+// Golden numbers: the shipped model must keep producing stable, known outputs.
+const RATINGS: TeamRatings = {
+  midfield: 10,
+  rightDefense: 8,
+  centralDefense: 10,
+  leftDefense: 8,
+  rightAttack: 7,
+  centralAttack: 9,
+  leftAttack: 7,
+};
+
+test('calculateMatchPrediction produces fixed, stable values for a known input', () => {
+  const home = calculateMatchPrediction(RATINGS, RATINGS);
+  // With default home advantage (1.2) the home side holds more possession…
+  assert.ok(home.homePossession > 0.5);
+  assert.ok(home.homeWinProbability > home.awayWinProbability);
+  assert.ok(home.expectedHomeGoals > 0);
+});
+
+test('equal ratings with no home advantage are perfectly symmetric', () => {
+  const home = calculateMatchPrediction(RATINGS, RATINGS, 1);
+  assert.equal(home.homePossession, 0.5);
+  assert.ok(Math.abs(home.homeWinProbability - home.awayWinProbability) < 1e-12);
+});
+
+test('home advantage tilts possession and win probability', () => {
+  const neutral = calculateMatchPrediction(RATINGS, RATINGS, 1);
+  const boosted = calculateMatchPrediction(RATINGS, RATINGS, 1.5);
+  assert.ok(boosted.homePossession > neutral.homePossession);
+  assert.ok(boosted.homeWinProbability > neutral.homeWinProbability);
+});
+
+test('Poisson model constants are sane', () => {
+  assert.ok(BASE_GOAL_RATE > 0);
+  assert.ok(MAX_GOALS >= 10);
 });

@@ -1,42 +1,6 @@
 // Hattrick skill levels (0-20, with sub-levels)
 export type SkillLevel = number;
 
-// Skill names as used in Hattrick
-export const SKILL_NAMES = {
-  stamina: 'Stamina',
-  keeper: 'Keeper',
-  defending: 'Defending',
-  playmaking: 'Playmaking',
-  winger: 'Winger',
-  passing: 'Passing',
-  scoring: 'Scoring',
-  setPieces: 'Set Pieces',
-} as const;
-
-export const SKILL_LEVEL_NAMES: Record<number, string> = {
-  0: 'non-existent',
-  1: 'disastrous',
-  2: 'wretched',
-  3: 'poor',
-  4: 'weak',
-  5: 'inadequate',
-  6: 'passable',
-  7: 'solid',
-  8: 'excellent',
-  9: 'formidable',
-  10: 'outstanding',
-  11: 'brilliant',
-  12: 'magnificent',
-  13: 'world class',
-  14: 'supernatural',
-  15: 'titanic',
-  16: 'extra-terrestrial',
-  17: 'mythical',
-  18: 'magical',
-  19: 'utopian',
-  20: 'divine',
-};
-
 export interface PlayerSkills {
   stamina: SkillLevel;
   keeper: SkillLevel;
@@ -57,6 +21,17 @@ export type Specialty =
   | 'head'
   | 'regainer'
   | 'support';
+
+// The 19 known Hattrick position-rating keys produced by CSV/CHPP imports.
+export const IMPORTED_RATING_KEYS = [
+  'GK',
+  'CD', 'CD_O', 'CD_TW',
+  'WB', 'WB_O', 'WB_D', 'WB_TM',
+  'IM', 'IM_O', 'IM_D', 'IM_TW',
+  'W', 'W_O', 'W_D', 'W_TM',
+  'FW', 'FW_D', 'FW_TW',
+] as const;
+export type ImportedRatingKey = (typeof IMPORTED_RATING_KEYS)[number];
 
 export interface Player {
   id: string;
@@ -91,7 +66,7 @@ export interface Player {
   agreeability?: string;
   aggressiveness?: string;
   honesty?: string;
-  positionRatings?: Record<string, number>; // e.g. "CD": 4.5, "IM_TW": 3.2
+  positionRatings?: Partial<Record<ImportedRatingKey, number>>; // e.g. "CD": 4.5, "IM_TW": 3.2
 }
 
 // Field positions
@@ -149,7 +124,7 @@ export interface Lineup {
   tacticSkill: number;
   playStyle?: PlayStyle;
   matchInfo?: MatchInfo;
-  createdAt: Date;
+  createdAt: string;
 }
 
 export type TacticType = 
@@ -226,17 +201,4 @@ export interface CHPPPlayer {
   Cards: number;
   TransferListed: boolean;
   NationalTeamID?: number;
-}
-
-export interface CHPPPlayersResponse {
-  Players: CHPPPlayer[];
-}
-
-// App state
-export interface Team {
-  id: string;
-  name: string;
-  players: Player[];
-  lineups: Lineup[];
-  importedAt: Date;
 }

@@ -1,23 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const geist = Geist({
-  variable: "--font-geist-heading",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400"],
 });
 
 const SITE_URL = "https://hattrick-lineup.vercel.app";
@@ -94,6 +82,7 @@ export const metadata: Metadata = {
       },
     ],
     locale: "en_US",
+    alternateLocale: ["bs_BA", "de_DE", "es_ES", "fr_FR"],
     type: "website",
   },
   twitter: {
@@ -104,7 +93,18 @@ export const metadata: Metadata = {
     creator: "@rberet",
   },
   alternates: {
-    canonical: "/",
+    canonical: SITE_URL,
+    languages: {
+      en: `${SITE_URL}/?lang=en`,
+      bs: `${SITE_URL}/?lang=bs`,
+      de: `${SITE_URL}/?lang=de`,
+      es: `${SITE_URL}/?lang=es`,
+      fr: `${SITE_URL}/?lang=fr`,
+      'x-default': SITE_URL,
+    },
+    types: {
+      'text/plain': `${SITE_URL}/llms.txt`,
+    },
   },
   robots: {
     index: true,
@@ -125,6 +125,10 @@ export const metadata: Metadata = {
   formatDetection: {
     telephone: false,
   },
+  other: {
+    'llms-txt': `${SITE_URL}/llms.txt`,
+    'ai-crawler-friendly': 'true',
+  },
 };
 
 export const viewport: Viewport = {
@@ -142,7 +146,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${geist.variable} ${jetbrainsMono.variable} font-sans antialiased h-full bg-background text-foreground bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)]`}
+        className={`${jetbrainsMono.variable} font-sans antialiased font-normal h-full bg-background text-foreground bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)]`}
       >
         {children}
       </body>

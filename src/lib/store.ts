@@ -3,7 +3,6 @@ import { persist } from 'zustand/middleware';
 import { Player, Lineup, LineupPlayer, TacticType } from '@/types/hattrick';
 import type { TrainingBlock } from '@/lib/training';
 import type { HiredStaff } from '@/lib/staff';
-import { v4 as uuidv4 } from 'uuid';
 import type { Locale } from '@/lib/i18n';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -63,29 +62,42 @@ interface AppState {
   exportData: () => { players: Player[]; lineups: Lineup[]; teamName: string };
 }
 
+/**
+ * Keep only lineup players whose id is in `validPlayerIds`, and drop captain /
+ * set-pieces / penalty references that no longer point at an on-field player.
+ * Single source of truth for the "dangling reference" invariant.
+ */
+export function retainValidLineupReferences(
+  lineup: Lineup,
+  validPlayerIds: Set<string>
+): Lineup {
+  const players = lineup.players.filter((lineupPlayer) =>
+    validPlayerIds.has(lineupPlayer.playerId)
+  );
+  const onFieldIds = new Set(players.map((lineupPlayer) => lineupPlayer.playerId));
+
+  return {
+    ...lineup,
+    players,
+    captain: lineup.captain && onFieldIds.has(lineup.captain) ? lineup.captain : undefined,
+    setPiecesTaker:
+      lineup.setPiecesTaker && onFieldIds.has(lineup.setPiecesTaker)
+        ? lineup.setPiecesTaker
+        : undefined,
+    penalties: lineup.penalties && onFieldIds.has(lineup.penalties) ? lineup.penalties : undefined,
+    reserves: lineup.reserves
+      ? Object.fromEntries(
+          Object.entries(lineup.reserves).filter(
+            ([, playerId]) => playerId && validPlayerIds.has(playerId)
+          )
+        )
+      : undefined,
+  };
+}
+
 function pruneLineupReferences(lineups: Lineup[], players: Player[]): Lineup[] {
   const playerIds = new Set(players.map((player) => player.id));
-
-  return lineups.map((lineup) => {
-    const lineupPlayers = lineup.players.filter((lineupPlayer) =>
-      playerIds.has(lineupPlayer.playerId)
-    );
-    const lineupPlayerIds = new Set(lineupPlayers.map((lineupPlayer) => lineupPlayer.playerId));
-
-    return {
-      ...lineup,
-      players: lineupPlayers,
-      captain: lineup.captain && lineupPlayerIds.has(lineup.captain) ? lineup.captain : undefined,
-      setPiecesTaker:
-        lineup.setPiecesTaker && lineupPlayerIds.has(lineup.setPiecesTaker)
-          ? lineup.setPiecesTaker
-          : undefined,
-      penalties:
-        lineup.penalties && lineupPlayerIds.has(lineup.penalties)
-          ? lineup.penalties
-          : undefined,
-    };
-  });
+  return lineups.map((lineup) => retainValidLineupReferences(lineup, playerIds));
 }
 
 export const useAppStore = create<AppState>()(
@@ -119,31 +131,23 @@ export const useAppStore = create<AppState>()(
         players: state.players.map((p) => (p.id === id ? { ...p, ...updates } : p)),
       })),
       
-      removePlayer: (id) => set((state) => ({
-        players: state.players.filter((p) => p.id !== id),
-        lineups: state.lineups.map((lineup) => ({
-          ...lineup,
-          players: lineup.players.filter((lp) => lp.playerId !== id),
-          captain: lineup.captain === id ? undefined : lineup.captain,
-          setPiecesTaker: lineup.setPiecesTaker === id ? undefined : lineup.setPiecesTaker,
-          penalties: lineup.penalties === id ? undefined : lineup.penalties,
-        })),
-      })),
+      removePlayer: (id) => set((state) => {
+        const players = state.players.filter((p) => p.id !== id);
+        const playerIds = new Set(players.map((p) => p.id));
+        return {
+          players,
+          lineups: state.lineups.map((lineup) => retainValidLineupReferences(lineup, playerIds)),
+        };
+      }),
       
       clearPlayers: () => set((state) => ({
         players: [],
-        lineups: state.lineups.map((lineup) => ({
-          ...lineup,
-          players: [],
-          captain: undefined,
-          setPiecesTaker: undefined,
-          penalties: undefined,
-        })),
+        lineups: state.lineups.map((lineup) => retainValidLineupReferences(lineup, new Set())),
       })),
       
       // Lineup actions
       createLineup: (name, formation) => {
-        const id = uuidv4();
+        const id = crypto.randomUUID();
         const lineup: Lineup = {
           id,
           name,
@@ -151,7 +155,7 @@ export const useAppStore = create<AppState>()(
           players: [],
           tacticType: 'normal',
           tacticSkill: 0,
-          createdAt: new Date(),
+          createdAt: new Date().toISOString(),
         };
         set((state) => ({
           lineups: [...state.lineups, lineup],
@@ -180,10 +184,21 @@ export const useAppStore = create<AppState>()(
           const filteredPlayers = lineup.players.filter(
             (lp) => lp.position !== lineupPlayer.position && lp.playerId !== lineupPlayer.playerId
           );
+          const newPlayers = [...filteredPlayers, lineupPlayer];
+          const onFieldIds = new Set(newPlayers.map((lp) => lp.playerId));
           
           return {
             ...lineup,
-            players: [...filteredPlayers, lineupPlayer],
+            players: newPlayers,
+            captain: lineup.captain && onFieldIds.has(lineup.captain) ? lineup.captain : undefined,
+            setPiecesTaker:
+              lineup.setPiecesTaker && onFieldIds.has(lineup.setPiecesTaker)
+                ? lineup.setPiecesTaker
+                : undefined,
+            penalties:
+              lineup.penalties && onFieldIds.has(lineup.penalties)
+                ? lineup.penalties
+                : undefined,
           };
         }),
       })),
@@ -191,9 +206,19 @@ export const useAppStore = create<AppState>()(
       setLineupPlayers: (lineupId, lineupPlayers) => set((state) => ({
         lineups: state.lineups.map((lineup) => {
           if (lineup.id !== lineupId) return lineup;
+          const onFieldIds = new Set(lineupPlayers.map((lp) => lp.playerId));
           return {
             ...lineup,
             players: lineupPlayers,
+            captain: lineup.captain && onFieldIds.has(lineup.captain) ? lineup.captain : undefined,
+            setPiecesTaker:
+              lineup.setPiecesTaker && onFieldIds.has(lineup.setPiecesTaker)
+                ? lineup.setPiecesTaker
+                : undefined,
+            penalties:
+              lineup.penalties && onFieldIds.has(lineup.penalties)
+                ? lineup.penalties
+                : undefined,
           };
         }),
       })),
@@ -201,9 +226,20 @@ export const useAppStore = create<AppState>()(
       removeLineupPlayer: (lineupId, position) => set((state) => ({
         lineups: state.lineups.map((lineup) => {
           if (lineup.id !== lineupId) return lineup;
+          const remainingPlayers = lineup.players.filter((lp) => lp.position !== position);
+          const onFieldIds = new Set(remainingPlayers.map((lp) => lp.playerId));
           return {
             ...lineup,
-            players: lineup.players.filter((lp) => lp.position !== position),
+            players: remainingPlayers,
+            captain: lineup.captain && onFieldIds.has(lineup.captain) ? lineup.captain : undefined,
+            setPiecesTaker:
+              lineup.setPiecesTaker && onFieldIds.has(lineup.setPiecesTaker)
+                ? lineup.setPiecesTaker
+                : undefined,
+            penalties:
+              lineup.penalties && onFieldIds.has(lineup.penalties)
+                ? lineup.penalties
+                : undefined,
           };
         }),
       })),

@@ -250,6 +250,7 @@ export const en = {
 
   // PlayerCard extras
   suspended: 'Suspended',
+  injured: 'Injured',
   ageTitle: 'Age',
   ageSuffix: 'y',
   daysShort: 'days',
@@ -293,6 +294,22 @@ export const en = {
   averageFit: 'average fit',
   selectLineupToStart: 'Select or create a lineup to start building',
   possessionAndControl: 'Possession & Control',
+  compareFormations: 'Compare Formations',
+  compareFormationsTitle: 'Formation Matrix & Comparison',
+  compareFormationsDesc: 'Real-time simulation of all standard Hattrick formations using your optimal squad.',
+  applyFormation: 'Apply Formation',
+  specialtiesSynergy: 'Specialties & Event Synergy',
+  headSpecialists: 'Head',
+  headWarning: '0 Head players in starting XI: high risk on defensive corners/crosses!',
+  headAdvantage: 'Head advantage active for corner events',
+  tacticsAndCoach: 'Tactics & Coach',
+  captainShort: 'Captain (C)',
+  setPiecesShort: 'Set Pieces (SP)',
+  tacticalRatingImpact: 'Tactical Rating Impact',
+  baseRatings: 'Base ratings',
+  effectiveRatings: 'Tactical ratings',
+  noPlayersForComparison: 'Not enough healthy players to compare formations',
+  formationOverall: 'Overall',
 
   // LineupManager & TeamRatingsCard extras
   noLineupSelected: 'No lineup selected',
@@ -560,6 +577,23 @@ export const en = {
   faqQ8: 'Is the tool free and open source?',
   faqA8:
     'The assistant is completely free to use, and the source code is available on GitHub under the MIT license. If you find it useful, you can support development with the Buy me a coffee button.',
+  // GEO & AI Search Knowledge Base
+  geoOverviewTitle: 'AI Knowledge Base & Hattrick Mechanics',
+  geoOverviewSubtitle: 'Authoritative reference on Hattrick engine calculations, sector ratings, and tactical modeling.',
+  geoMidfieldTerm: 'Midfield & Possession Formula',
+  geoMidfieldDesc: 'Possession percentage is determined by the ratio of (Midfield)^3 against opponent (Midfield)^3. Approximately 10 regular match chances are distributed based on this ratio, plus home advantage adjustments.',
+  geoTacticsTerm: 'Tactical Modifiers & Coach Styles',
+  geoTacticsDesc: 'Defensive coaches boost defense by +14% while lowering attack by -14%. Offensive coaches boost attack by +8% while lowering defense by -8%. Counter-Attacks penalizes midfield by -7% in exchange for converting lost possession into lethal counter opportunities.',
+  geoSpecialtiesTerm: 'Specialty Synergies & Vulnerabilities',
+  geoSpecialtiesDesc: 'Head players are critical for converting and defending corner kicks. Quick players create fast-break scoring events. Technical players exploit weather advantages in the sun, while Powerful players dominate in the rain.',
+  geoPredictionTerm: 'Poisson Expected Goals (xG)',
+  geoPredictionDesc: 'Sector attack ratings are tested against opposing sector defense ratings to generate expected goal values (xG). A bivariate Poisson distribution then computes exact scoreline probabilities (Win, Draw, Loss).',
+  formationGuideTitle: 'Formation Tactical Matrix',
+  colFormation: 'Formation',
+  colFocus: 'Strategic Focus',
+  colMidfieldControl: 'Midfield Strength',
+  colRecommendedTactic: 'Best Tactic Pairing',
+
   seoDisclaimer:
     'Hattrick Lineup Assistant is an unofficial fan tool and is not affiliated with Hattrick Ltd. Works great alongside Hattrick Organizer, Hattrick Youthclub and other CHPP applications. Available in English, Bosanski, Deutsch, Français and Español.',
 

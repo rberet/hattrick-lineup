@@ -7,8 +7,14 @@ import {
   TacticType,
   PlayStyle,
   Formation,
+  ImportedRatingKey,
 } from '@/types/hattrick';
 import { getValidOrdersForPosition } from '@/lib/formations';
+import {
+  FORM_FACTOR_BY_LEVEL,
+  STAMINA_FACTOR_BY_LEVEL,
+  factorFromTable,
+} from '@/lib/skill-factors';
 
 // Contribution weights for each position/order combination.
 // Percentages of the relevant skill contributed to each sector, based on the
@@ -117,7 +123,7 @@ const CONTRIBUTION_MATRIX: ContributionMatrix = {
 };
 
 // Map Position and Order to imported rating keys
-export function getImportedRatingKey(position: Position, order: PlayerOrder = 'normal'): string | null {
+export function getImportedRatingKey(position: Position, order: PlayerOrder = 'normal'): ImportedRatingKey | null {
   // Keeper
   if (position === 'keeper') return 'GK';
 
@@ -160,22 +166,6 @@ export function getImportedRatingKey(position: Position, order: PlayerOrder = 'n
   }
 
   return null;
-}
-
-// Share of maximum capability retained at each form level (1-8), per the
-// official Hattrick wiki: https://wiki.hattrick.org/index.php?title=Form
-// (disastrous=1 … excellent=8)
-const FORM_FACTOR_BY_LEVEL = [0, 0.33, 0.46, 0.6, 0.72, 0.82, 0.9, 0.96, 1.0];
-
-// Share of performance retained at each stamina level (1-8), per the official
-// Hattrick wiki: https://wiki.hattrick.org/index.php?title=Stamina
-const STAMINA_FACTOR_BY_LEVEL = [0, 0.35, 0.44, 0.53, 0.63, 0.72, 0.81, 0.91, 1.0];
-
-function factorFromTable(table: number[], level: number): number {
-  const clamped = Math.min(8, Math.max(1, level));
-  const lower = Math.floor(clamped);
-  const upper = Math.min(8, lower + 1);
-  return table[lower] + (table[upper] - table[lower]) * (clamped - lower);
 }
 
 // Calculate effective skill based on form, stamina, loyalty and mother club
@@ -255,17 +245,20 @@ export function calculatePlayerContribution(
     return { ...EMPTY_CONTRIBUTION };
   }
 
-  // Effective skills; stamina itself gets no loyalty/mother-club bonus (wiki)
+  // Effective skills; stamina itself gets no loyalty/mother-club bonus (wiki).
   const withBonus = (skill: number) =>
     calculateEffectiveSkill(skill, player.form, player.skills.stamina, player.loyalty, player.motherClubBonus);
   const effectiveSkills = {
-    keeper: calculateEffectiveSkill(player.skills.keeper, player.form, player.skills.stamina),
+    keeper: withBonus(player.skills.keeper),
     defending: withBonus(player.skills.defending),
     playmaking: withBonus(player.skills.playmaking),
     winger: withBonus(player.skills.winger),
     passing: withBonus(player.skills.passing),
     scoring: withBonus(player.skills.scoring),
   };
+  // The goalkeeper's contribution to the defensive sectors uses Goalkeeping (not
+  // Defending), and - like every other skill - includes loyalty/mother-club bonus.
+  const defensiveSkill = position === 'keeper' ? effectiveSkills.keeper : effectiveSkills.defending;
 
   const attackValue = (coeffs: AttackCoeffs) =>
     (coeffs.winger ?? 0) * effectiveSkills.winger +
@@ -274,14 +267,26 @@ export function calculatePlayerContribution(
 
   return {
     midfield: contribution.midfield * effectiveSkills.playmaking,
-    rightDefense: contribution.rightDefense * effectiveSkills.defending,
-    centralDefense: contribution.centralDefense * effectiveSkills.defending,
-    leftDefense: contribution.leftDefense * effectiveSkills.defending,
+    rightDefense: contribution.rightDefense * defensiveSkill,
+    centralDefense: contribution.centralDefense * defensiveSkill,
+    leftDefense: contribution.leftDefense * defensiveSkill,
     rightAttack: attackValue(contribution.rightAttack),
     centralAttack: attackValue(contribution.centralAttack),
     leftAttack: attackValue(contribution.leftAttack),
   };
 }
+
+// Overcrowding penalties (share subtracted from midfield), wiki Midfield page:
+//   2 CD −3.6% / 3 CD −10%; 2 IM −6.5% / 3 IM −17.5%; 2 FW −5.5% / 3 FW −13.5%.
+const OVERCROWDING_PENALTY = {
+  centralDefender: { two: 0.036, three: 0.1 },
+  innerMidfield: { two: 0.065, three: 0.175 },
+  forward: { two: 0.055, three: 0.135 },
+} as const;
+
+// Raw contribution sums are divided by 4 (4 sub-levels per rating level) to
+// land on Hattrick's 0-20 display scale used in-game and by the match predictor.
+const DISPLAY_SCALE_DIVISOR = 4;
 
 // Calculate team ratings from lineup
 export function calculateTeamRatings(
@@ -329,20 +334,88 @@ export function calculateTeamRatings(
   const fwCount = countPositions(
     (p) => p === 'rightForward' || p === 'centralForward' || p === 'leftForward'
   );
+  const penalty = (count: number, p: { two: number; three: number }) =>
+    count >= 3 ? p.three : count === 2 ? p.two : 0;
   const overcrowding =
-    (cdCount >= 3 ? 0.1 : cdCount === 2 ? 0.036 : 0) +
-    (imCount >= 3 ? 0.175 : imCount === 2 ? 0.065 : 0) +
-    (fwCount >= 3 ? 0.135 : fwCount === 2 ? 0.055 : 0);
+    penalty(cdCount, OVERCROWDING_PENALTY.centralDefender) +
+    penalty(imCount, OVERCROWDING_PENALTY.innerMidfield) +
+    penalty(fwCount, OVERCROWDING_PENALTY.forward);
   ratings.midfield *= Math.max(0, 1 - overcrowding);
 
-  // Convert raw contribution sums to Hattrick's display scale
-  // (4 sub-levels per rating level), so ratings match the 0-20 word scale
-  // used in-game and by the match predictor's opponent inputs.
   for (const key of Object.keys(ratings) as Array<keyof TeamRatings>) {
-    ratings[key] /= 4;
+    ratings[key] /= DISPLAY_SCALE_DIVISOR;
   }
 
   return ratings;
+}
+
+export interface TacticalRatingModifiers {
+  defenseModifier: number;
+  attackModifier: number;
+  midfieldModifier: number;
+  centerAttackModifier: number;
+  wingAttackModifier: number;
+  notes: string[];
+}
+
+export function calculateEffectiveTeamRatings(
+  base: TeamRatings,
+  tactic: TacticType = 'normal',
+  playStyle: PlayStyle = 'neutral'
+): { ratings: TeamRatings; modifiers: TacticalRatingModifiers } {
+  let defMod = 1;
+  let attMod = 1;
+  let midMod = 1;
+  let centerAttMod = 1;
+  let wingAttMod = 1;
+  const notes: string[] = [];
+
+  // Coach play style
+  if (playStyle === 'defensive') {
+    defMod *= 1.14;
+    attMod *= 0.86;
+    notes.push('Defensive Coach: +14% Def, −14% Att');
+  } else if (playStyle === 'offensive') {
+    defMod *= 0.92;
+    attMod *= 1.08;
+    notes.push('Offensive Coach: +8% Att, −8% Def');
+  }
+
+  // Tactics
+  if (tactic === 'counterAttacks') {
+    midMod *= 0.93;
+    notes.push('Counter-Attacks: −7% Midfield');
+  } else if (tactic === 'attackInTheMiddle') {
+    centerAttMod *= 1.20;
+    wingAttMod *= 0.85;
+    notes.push('AIM: +20% Central Att, −15% Wing Att');
+  } else if (tactic === 'attackOnWings') {
+    centerAttMod *= 0.75;
+    wingAttMod *= 1.12;
+    notes.push('AoW: +12% Wing Att, −25% Central Att');
+  }
+
+  const effective: TeamRatings = {
+    midfield: Math.round(base.midfield * midMod * 10) / 10,
+    rightDefense: Math.round(base.rightDefense * defMod * 10) / 10,
+    centralDefense: Math.round(base.centralDefense * defMod * 10) / 10,
+    leftDefense: Math.round(base.leftDefense * defMod * 10) / 10,
+    rightAttack: Math.round(base.rightAttack * attMod * wingAttMod * 10) / 10,
+    centralAttack: Math.round(base.centralAttack * attMod * centerAttMod * 10) / 10,
+    leftAttack: Math.round(base.leftAttack * attMod * wingAttMod * 10) / 10,
+  };
+
+  return {
+    ratings: effective,
+    modifiers: {
+      defenseModifier: defMod,
+      attackModifier: attMod,
+      midfieldModifier: midMod,
+      centerAttackModifier: centerAttMod,
+      wingAttackModifier: wingAttMod,
+      notes,
+    },
+  };
 }
 
 export interface RatingContext {
@@ -427,12 +500,16 @@ function getEffectiveSkills(player: Player): Player['skills'] {
   ) as unknown as Player['skills'];
 }
 
-function calculateBasePositionRating(player: Player, position: Position, order: PlayerOrder): number {
+function calculateBasePositionRating(
+  player: Player,
+  position: Position,
+  order: PlayerOrder,
+  effectiveSkills: Player['skills'] = getEffectiveSkills(player)
+): number {
   const importedKey = getImportedRatingKey(position, order);
   const importedRating = importedKey ? player.positionRatings?.[importedKey] : undefined;
   if (importedRating !== undefined) return importedRating;
 
-  const effectiveSkills = getEffectiveSkills(player);
   const weights = getPositionSkillWeights(position, order);
 
   return Object.entries(weights).reduce(
@@ -445,9 +522,9 @@ function calculateTacticBonus(
   player: Player,
   position: Position,
   order: PlayerOrder,
-  tacticType: TacticType
+  tacticType: TacticType,
+  skills: Player['skills'] = getEffectiveSkills(player)
 ): number {
-  const skills = getEffectiveSkills(player);
   const isCentral = [
     'rightCentralDefender',
     'centralDefender',
@@ -482,9 +559,12 @@ function calculateTacticBonus(
   }
 }
 
-function calculatePlayStyleBonus(player: Player, order: PlayerOrder, playStyle: PlayStyle): number {
-  const skills = getEffectiveSkills(player);
-
+function calculatePlayStyleBonus(
+  player: Player,
+  order: PlayerOrder,
+  playStyle: PlayStyle,
+  skills: Player['skills'] = getEffectiveSkills(player)
+): number {
   if (playStyle === 'defensive') {
     return skills.defending * 0.04 + skills.stamina * 0.02 + (order === 'defensive' ? 0.15 : 0) - (order === 'offensive' ? 0.1 : 0);
   }
@@ -510,9 +590,10 @@ export function getPlayerSuitabilityBreakdown(
 ): SuitabilityBreakdown {
   const tacticType = context.tacticType ?? 'normal';
   const playStyle = context.playStyle ?? 'neutral';
-  const baseRating = calculateBasePositionRating(player, position, order);
-  const tacticBonus = calculateTacticBonus(player, position, order, tacticType);
-  const playStyleBonus = calculatePlayStyleBonus(player, order, playStyle);
+  const skills = getEffectiveSkills(player);
+  const baseRating = calculateBasePositionRating(player, position, order, skills);
+  const tacticBonus = calculateTacticBonus(player, position, order, tacticType, skills);
+  const playStyleBonus = calculatePlayStyleBonus(player, order, playStyle, skills);
 
   return {
     baseRating,
@@ -612,7 +693,7 @@ export function getBestOrderForPosition(
   let bestOrder: PlayerOrder = 'normal';
   let bestScore = Number.NEGATIVE_INFINITY;
 
-  for (const order of getValidOrdersForPosition(position) as PlayerOrder[]) {
+  for (const order of getValidOrdersForPosition(position)) {
     const score = getPlayerSuitabilityScore(player, position, order, context);
     if (score > bestScore) {
       bestScore = score;
@@ -623,14 +704,29 @@ export function getBestOrderForPosition(
   return { order: bestOrder, score: bestScore };
 }
 
+interface OptimizeResult {
+  lineup: LineupPlayer[];
+  totalScore: number;
+}
+
 // Find the globally best assignment for all slots in a formation.
 export function optimizeLineup(
   players: Player[],
   formationSlots: { position: Position }[],
   context: RatingContext = {}
 ): LineupPlayer[] {
+  return optimizeLineupDetailed(players, formationSlots, context).lineup;
+}
+
+function optimizeLineupDetailed(
+  players: Player[],
+  formationSlots: { position: Position }[],
+  context: RatingContext = {}
+): OptimizeResult {
   const availablePlayers = players.filter((p) => p.injuryLevel <= 0 && p.cards < 2);
-  if (availablePlayers.length === 0 || formationSlots.length === 0) return [];
+  if (availablePlayers.length === 0 || formationSlots.length === 0) {
+    return { lineup: [], totalScore: 0 };
+  }
 
   // DP state space is O(n * 2^slots); guard against exponential blowup
   if (formationSlots.length > 20) {
@@ -641,16 +737,24 @@ export function optimizeLineup(
     return optimizeLineupGreedy(availablePlayers, formationSlots, context);
   }
 
-  type OptimizerState = { score: number; lineup: LineupPlayer[] };
+  // DP over a bitmask of filled slots. Each state is an immutable linked node
+  // recording which player filled which slot - no per-improvement lineup-array
+  // copy; the final assignment is reconstructed by walking the parent pointers.
+  interface OptimizerState {
+    score: number;
+    playerIndex: number;
+    slotIndex: number;
+    order: PlayerOrder;
+    parent: OptimizerState | null;
+  }
   const stateCount = 1 << formationSlots.length;
   const candidateMatrix = availablePlayers.map((player) =>
     formationSlots.map((slot) => getBestOrderForPosition(player, slot.position, context))
   );
   let states: Array<OptimizerState | undefined> = new Array(stateCount);
-  states[0] = { score: 0, lineup: [] };
+  states[0] = { score: 0, playerIndex: -1, slotIndex: -1, order: 'normal', parent: null };
 
   for (let playerIndex = 0; playerIndex < availablePlayers.length; playerIndex++) {
-    const player = availablePlayers[playerIndex];
     const nextStates = states.slice();
 
     for (let mask = 0; mask < stateCount; mask++) {
@@ -661,18 +765,11 @@ export function optimizeLineup(
         const slotBit = 1 << slotIndex;
         if ((mask & slotBit) !== 0) return;
 
-        const { order: bestOrder, score: bestScore } = candidateMatrix[playerIndex][slotIndex];
-
+        const { order, score } = candidateMatrix[playerIndex][slotIndex];
         const nextMask = mask | slotBit;
-        const candidateScore = state.score + bestScore;
+        const candidateScore = state.score + score;
         if (!nextStates[nextMask] || candidateScore > nextStates[nextMask]!.score) {
-          nextStates[nextMask] = {
-            score: candidateScore,
-            lineup: [
-              ...state.lineup,
-              { playerId: player.id, position: slot.position, order: bestOrder },
-            ],
-          };
+          nextStates[nextMask] = { score: candidateScore, playerIndex, slotIndex, order, parent: state };
         }
       });
     }
@@ -683,16 +780,35 @@ export function optimizeLineup(
   const targetSize = Math.min(availablePlayers.length, formationSlots.length);
   let bestState: OptimizerState | undefined;
   for (let mask = 0; mask < stateCount; mask++) {
-    const assignedCount = mask.toString(2).replaceAll('0', '').length;
+    if (bitCount(mask) !== targetSize) continue;
     const state = states[mask];
-    if (assignedCount !== targetSize || !state) continue;
+    if (!state) continue;
     if (!bestState || state.score > bestState.score) bestState = state;
   }
 
+  if (!bestState) return { lineup: [], totalScore: 0 };
+
+  const assigned: Array<{ playerIndex: number; slotIndex: number; order: PlayerOrder }> = [];
+  for (let node: OptimizerState | null = bestState; node && node.parent; node = node.parent) {
+    assigned.push({ playerIndex: node.playerIndex, slotIndex: node.slotIndex, order: node.order });
+  }
+
   const positionOrder = new Map(formationSlots.map((slot, index) => [slot.position, index]));
-  return (bestState?.lineup ?? []).sort(
-    (a, b) => (positionOrder.get(a.position) ?? 0) - (positionOrder.get(b.position) ?? 0)
-  );
+  const lineup = assigned
+    .map(({ playerIndex, slotIndex, order }) => ({
+      playerId: availablePlayers[playerIndex].id,
+      position: formationSlots[slotIndex].position,
+      order,
+    }))
+    .sort((a, b) => (positionOrder.get(a.position) ?? 0) - (positionOrder.get(b.position) ?? 0));
+
+  return { lineup, totalScore: bestState.score };
+}
+
+function bitCount(mask: number): number {
+  let count = 0;
+  for (let m = mask; m > 0; m >>>= 1) count += m & 1;
+  return count;
 }
 
 /** Greedy fallback for formations with >20 slots (avoids exponential DP) */
@@ -700,9 +816,10 @@ function optimizeLineupGreedy(
   availablePlayers: Player[],
   formationSlots: { position: Position }[],
   context: RatingContext = {}
-): LineupPlayer[] {
+): OptimizeResult {
   const used = new Set<string>();
   const lineup: LineupPlayer[] = [];
+  let totalScore = 0;
 
   for (const slot of formationSlots) {
     let best: { player: Player; order: PlayerOrder; score: number } | null = null;
@@ -716,10 +833,11 @@ function optimizeLineupGreedy(
     if (best) {
       used.add(best.player.id);
       lineup.push({ playerId: best.player.id, position: slot.position, order: best.order });
+      totalScore += best.score;
     }
   }
 
-  return lineup;
+  return { lineup, totalScore };
 }
 
 // Rank formations by the best possible positional fit of the currently available squad.
@@ -730,23 +848,7 @@ export function rankFormationsForPlayers(
 ): FormationRecommendation[] {
   return formations
     .map((formation) => {
-      const lineup = optimizeLineup(players, formation.slots, context);
-      const playersById = new Map(players.map((player) => [player.id, player]));
-      const totalScore = lineup.reduce((total, lineupPlayer) => {
-        const player = playersById.get(lineupPlayer.playerId);
-        if (!player) return total;
-
-        return (
-          total +
-          getPlayerSuitabilityScore(
-            player,
-            lineupPlayer.position,
-            lineupPlayer.order,
-            context
-          )
-        );
-      }, 0);
-
+      const { lineup, totalScore } = optimizeLineupDetailed(players, formation.slots, context);
       return {
         formation,
         lineup,
@@ -854,14 +956,3 @@ export function getBestReserves(
 
   return result;
 }
-
-// Get category label for display
-export const RESERVE_CATEGORY_LABELS: Record<ReserveCategory, string> = {
-  goalkeeper: 'Goalkeeper',
-  defender: 'Defender',
-  wingback: 'Wing Back',
-  midfielder: 'Midfielder',
-  forward: 'Forward',
-  winger: 'Winger',
-  extra: 'Extra',
-};

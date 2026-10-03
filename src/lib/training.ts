@@ -1,4 +1,5 @@
 import type { Player } from '@/types/hattrick';
+import { FORM_FACTOR_BY_LEVEL, factorFromTable } from '@/lib/skill-factors';
 
 /**
  * Hattrick training advisory model, aligned with the real Hattrick training
@@ -6,9 +7,9 @@ import type { Player } from '@/types/hattrick';
  * select there after importing players.
  *
  * On the real page the manager chooses three things:
- *   1. Tip treninga  — one of the 11 training types below.
- *   2. Intenzitet treninga — a 0-100% intensity slider (also affects team spirit).
- *   3. Izdržljivost — the share of weekly training spent on stamina (0-25% typical).
+ *   1. Tip treninga  - one of the 11 training types below.
+ *   2. Intenzitet treninga - a 0-100% intensity slider (also affects team spirit).
+ *   3. Izdržljivost - the share of weekly training spent on stamina (0-25% typical).
  *
  * Training-type effects follow wiki.hattrick.org:
  *   - focused: one skill, best speed (mode factor 1.0);
@@ -65,30 +66,6 @@ export const MODE_FACTOR: Record<TrainingMode, number> = {
   combined: 0.5,
 };
 
-/** Hattrick form factor table (1 = disastrous … 8 = formidable) */
-export const FORM_FACTOR: Record<number, number> = {
-  1: 0.33,
-  2: 0.43,
-  3: 0.53,
-  4: 0.63,
-  5: 0.73,
-  6: 0.83,
-  7: 0.92,
-  8: 1.0,
-};
-
-/** Hattrick stamina factor table */
-export const STAMINA_FACTOR: Record<number, number> = {
-  1: 0.33,
-  2: 0.43,
-  3: 0.53,
-  4: 0.63,
-  5: 0.73,
-  6: 0.83,
-  7: 0.92,
-  8: 1.0,
-};
-
 /** Broad role a player fills, inferred from his skill profile */
 export type PlayerRole =
   | 'keeper'
@@ -143,12 +120,8 @@ export function getAgeTrainingFactor(age: number): number {
   return 0.25;
 }
 
-export function getStaminaTrainingFactor(stamina: number): number {
-  return STAMINA_FACTOR[clamp(stamina, 1, 8)] ?? 0.73;
-}
-
 export function getFormTrainingFactor(form: number): number {
-  return FORM_FACTOR[clamp(form, 1, 8)] ?? 0.73;
+  return factorFromTable(FORM_FACTOR_BY_LEVEL, clamp(form, 1, 8));
 }
 
 export function average(values: number[]): number {
@@ -211,7 +184,7 @@ export function recommendIntensityPercent(players: Player[]): number {
 }
 
 /**
- * Recommended "Izdržljivost" share (0-25%) — the weekly % spent on stamina
+ * Recommended "Izdržljivost" share (0-25%) - the weekly % spent on stamina
  * training rather than the selected skill.
  */
 export function recommendStaminaSharePercent(players: Player[]): number {

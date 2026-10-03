@@ -251,6 +251,7 @@ export const bs: TranslationDict = {
   },
 
   suspended: 'Suspendovan',
+  injured: 'Povrijeđen',
   ageTitle: 'Dob',
   ageSuffix: 'g',
   daysShort: 'dana',
@@ -292,6 +293,22 @@ export const bs: TranslationDict = {
   averageFit: 'prosječna ocjena',
   selectLineupToStart: 'Odaberi ili kreiraj postavu za početak slaganja',
   possessionAndControl: 'Posjed & Kontrola',
+  compareFormations: 'Uporedi formacije',
+  compareFormationsTitle: 'Matrica & Poređenje formacija',
+  compareFormationsDesc: 'Simulacija svih standardnih Hattrick formacija u realnom vremenu uz tvoj optimalni sastav.',
+  applyFormation: 'Primijeni formaciju',
+  specialtiesSynergy: 'Specijalnosti & Sinergija događaja',
+  headSpecialists: 'Glava',
+  headWarning: '0 igrača sa specijalnošću Glava u 11: Visok rizik kod kornera i prekida!',
+  headAdvantage: 'Prednost u skoku aktivna za prekide i kornere',
+  tacticsAndCoach: 'Taktika & Trener',
+  captainShort: 'Kapiten (C)',
+  setPiecesShort: 'Prekidi (SP)',
+  tacticalRatingImpact: 'Taktički utjecaj na ocjene',
+  baseRatings: 'Osnovne ocjene',
+  effectiveRatings: 'Taktičke ocjene',
+  noPlayersForComparison: 'Nedovoljno zdravih igrača za poređenje formacija',
+  formationOverall: 'Ukupno',
 
   // LineupManager & TeamRatingsCard extras
   noLineupSelected: 'Nijedna postava nije odabrana',
@@ -559,6 +576,23 @@ export const bs: TranslationDict = {
   faqQ8: 'Da li je alat besplatan i otvorenog koda?',
   faqA8:
     'Asistent je potpuno besplatan za korištenje, a izvorni kod je javno dostupan na GitHubu pod MIT licencom. Ako ti je alat koristan, razvoj možeš podržati putem dugmeta "Kupi mi kafu".',
+  // GEO & AI Baza znanja
+  geoOverviewTitle: 'AI Baza znanja i Hattrick mehanika',
+  geoOverviewSubtitle: 'Autoritativni pregled izračuna ocjena, taktičkih modifikatora i mehanike meča.',
+  geoMidfieldTerm: 'Formula veznog reda i posjeda lopte',
+  geoMidfieldDesc: 'Procenat posjeda lopte određuje se odnosom (Vezni red)^3 naprema protivnički (Vezni red)^3. Približno 10 regularnih prilika na meču dijeli se na osnovu ovog omjera, uz korekciju prednosti domaćeg terena.',
+  geoTacticsTerm: 'Taktički modifikatori i stil trenera',
+  geoTacticsDesc: 'Defanzivni trener daje +14% odbrani i -14% napadu. Ofanzivni trener daje +8% napadu i -8% odbrani. Kontranapadi smanjuju vezni red za -7% u zamjenu za pretvaranje izgubljenog posjeda u brze šanse.',
+  geoSpecialtiesTerm: 'Sinergija specijalnosti i ranjivosti',
+  geoSpecialtiesDesc: 'Igrači sa specijalnošću "Head" ključni su za realizaciju i odbranu kornera. "Quick" kreiraju brze kontranapade. "Technical" koriste prednost po suncu, dok "Powerful" dominiraju po kiši.',
+  geoPredictionTerm: 'Poisson model očekivanih golova (xG)',
+  geoPredictionDesc: 'Ocjene napada upoređuju se sa ocjenama protivničke odbrane po sektorima stvarajući xG vrijednosti. Dvodimenzionalna Poissonova distribucija zatim izračunava tačne vjerovatnoće ishoda i rezultata.',
+  formationGuideTitle: 'Taktička matrica formacija',
+  colFormation: 'Formacija',
+  colFocus: 'Strateški fokus',
+  colMidfieldControl: 'Kontrola veze',
+  colRecommendedTactic: 'Preporučena taktika',
+
   seoDisclaimer:
     'Hattrick Lineup Assistant je neslužbeni navijački alat i nije povezan sa Hattrick Ltd. Odlično funkcioniše uz Hattrick Organizer, Hattrick Youthclub i druge CHPP aplikacije. Dostupan je na bosanskom, engleskom, njemačkom, francuskom i španskom jeziku.',
 

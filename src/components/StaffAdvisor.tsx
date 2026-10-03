@@ -17,6 +17,7 @@ import {
   type StaffType,
 } from '@/lib/staff';
 import { useAppStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 import { useI18n } from '@/lib/i18n';
 import { UserCog, Wallet, Info, Plus, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -54,7 +55,7 @@ function RecommendationCard({
       <CardContent className="p-4 sm:p-5 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-semibold text-sm sm:text-base truncate">
+            <p className="font-normal text-sm sm:text-base truncate">
               {t.staffType[rec.type]}
             </p>
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
@@ -70,7 +71,7 @@ function RecommendationCard({
         </div>
 
         <div className="rounded-lg bg-muted/50 border border-border/40 px-3 py-2.5">
-          <p className="text-sm font-semibold text-foreground/90">{rec.effect}</p>
+          <p className="text-sm font-normal text-foreground/90">{rec.effect}</p>
           <p className="text-xs text-muted-foreground mt-1">{rec.reason}</p>
         </div>
 
@@ -106,7 +107,17 @@ function RecommendationCard({
 
 export function StaffAdvisor() {
   const t = useI18n();
-  const { players, hiredStaff, clubCash, hireStaff, removeStaff, setClubCash } = useAppStore();
+  const { players, hiredStaff, clubCash, hireStaff, removeStaff, setClubCash } =
+    useAppStore(
+      useShallow((s) => ({
+        players: s.players,
+        hiredStaff: s.hiredStaff,
+        clubCash: s.clubCash,
+        hireStaff: s.hireStaff,
+        removeStaff: s.removeStaff,
+        setClubCash: s.setClubCash,
+      }))
+    );
   const [cashInput, setCashInput] = useState<string>(
     clubCash !== null ? String(clubCash) : ''
   );
@@ -163,13 +174,13 @@ export function StaffAdvisor() {
         <CardContent className="p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <UserCog className="w-5 h-5 text-primary" />
-            <h2 className="text-lg font-semibold">{t.staffTitle}</h2>
+            <h2 className="text-lg font-normal">{t.staffTitle}</h2>
           </div>
           <p className="text-sm text-muted-foreground">{t.staffSubtitle}</p>
 
           <div className="flex flex-col sm:flex-row sm:items-end gap-2 pt-1">
             <div className="flex-1">
-              <label htmlFor="staff-cash-input" className="text-xs font-semibold text-muted-foreground block mb-1">
+              <label htmlFor="staff-cash-input" className="text-xs font-normal text-muted-foreground block mb-1">
                 {t.staffCashLabel}
               </label>
               <Input
@@ -186,11 +197,11 @@ export function StaffAdvisor() {
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Wallet className="w-4 h-4" aria-hidden="true" />
               <span>
-                {t.staffHired}: <span className="font-medium text-foreground">{slotsUsed}</span> {t.staffOf} {STAFF_TOTAL_LIMIT}
+                {t.staffHired}: <span className="font-normal text-foreground">{slotsUsed}</span> {t.staffOf} {STAFF_TOTAL_LIMIT}
               </span>
               <span className="text-muted-foreground/60">·</span>
               <span>
-                {t.staffTotalWage}: <span className="font-mono font-medium text-foreground">{formatCurrency(totalWage)} €</span>
+                {t.staffTotalWage}: <span className="font-mono font-normal text-foreground">{formatCurrency(totalWage)} €</span>
               </span>
             </div>
           </div>
@@ -208,13 +219,13 @@ export function StaffAdvisor() {
         <CardContent className="p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <UserCog className="w-5 h-5 text-primary" />
-            <h2 className="text-lg font-semibold">{t.staffHireNow}</h2>
+            <h2 className="text-lg font-normal">{t.staffHireNow}</h2>
             <Badge variant="outline" className="bg-card border-border/60 text-muted-foreground text-[10px] px-1.5 py-0">
               {hirePlan.slotsUsed} {t.staffOf} {STAFF_TOTAL_LIMIT} {t.staffSlots}
             </Badge>
           </div>
 
-          <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+          <p className="text-xs font-normal text-muted-foreground flex items-center gap-1.5">
             <Info className="w-3.5 h-3.5 shrink-0" />
             {t.staffHireHint}
           </p>
@@ -228,7 +239,7 @@ export function StaffAdvisor() {
                 <div className="flex items-center gap-2 min-w-0">
                   <UserCog className="w-4 h-4 text-primary shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold truncate">{t.staffType[entry.type]}</p>
+                    <p className="text-sm font-normal truncate">{t.staffType[entry.type]}</p>
                     <p className="text-[10px] text-muted-foreground">{entry.effect}</p>
                   </div>
                 </div>
@@ -246,7 +257,7 @@ export function StaffAdvisor() {
 
           <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-border/40 pt-3">
             <span>{t.staffTotalWage}</span>
-            <span className="font-mono font-semibold">
+            <span className="font-mono font-normal">
               {formatCurrency(hirePlan.totalWage)} €{t.staffPerWeek}
             </span>
           </div>
@@ -274,7 +285,7 @@ export function StaffAdvisor() {
       {hiredStaff.length > 0 && (
         <Card className="border-border/60">
           <CardContent className="p-4 sm:p-5 space-y-3">
-            <h3 className="text-sm font-semibold">{t.staffHired}</h3>
+            <h3 className="text-sm font-normal">{t.staffHired}</h3>
             <div className="space-y-2">
               {hiredStaff.map((staff) => (
                 <div
@@ -284,7 +295,7 @@ export function StaffAdvisor() {
                   <div className="flex items-center gap-2 min-w-0">
                     <UserCog className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="text-xs font-medium truncate">
+                      <p className="text-xs font-normal truncate">
                         {t.staffType[staff.type]}
                       </p>
                       <p className="text-[10px] text-muted-foreground">

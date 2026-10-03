@@ -73,27 +73,27 @@ export function PlayerCard({
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs sm:text-sm font-semibold truncate text-foreground leading-tight">
+          <p className="text-xs sm:text-sm font-normal truncate text-foreground leading-tight">
             {player.firstName} {player.lastName}
           </p>
           <div className="flex items-center gap-1.5 mt-1 min-w-0">
-            <span className={`text-[10px] sm:text-xs font-semibold px-1.5 py-0.5 rounded-md bg-muted tabular-nums shrink-0 ${getRatingColor(ratingValue)}`}>
+            <span className={`text-[10px] sm:text-xs font-normal px-1.5 py-0.5 rounded-md bg-muted tabular-nums shrink-0 ${getRatingColor(ratingValue)}`}>
               {ratingValue.toFixed(1)}
             </span>
             {player.specialty !== 'none' && (
-              <span className={`text-[9px] uppercase font-semibold px-1 py-0.5 rounded-xs border truncate max-w-16 ${SPECIALTY_COLORS[player.specialty]}`}>
+              <span className={`text-[9px] uppercase font-normal px-1 py-0.5 rounded-xs border truncate max-w-16 ${SPECIALTY_COLORS[player.specialty]}`}>
                 {player.specialty.substring(0, 3)}
               </span>
             )}
             <div className="flex items-center gap-1 ml-auto shrink-0">
               {isInjured && (
-                <div className="flex items-center text-[9px] font-semibold text-red-600 bg-red-100 px-1 py-0.5 rounded-xs border border-red-200">
+                <div className="flex items-center text-[9px] font-normal text-red-600 bg-red-100 px-1 py-0.5 rounded-xs border border-red-200">
                   <Plus className="w-2 h-2 mr-0.5" />
                   {player.injuryLevel}
                 </div>
               )}
               {isBruised && (
-                <div className="flex items-center text-[9px] font-semibold text-orange-600 bg-orange-100 px-1 py-0.5 rounded-xs border border-orange-200" title={t.bruisedTitle}>
+                <div className="flex items-center text-[9px] font-normal text-orange-600 bg-orange-100 px-1 py-0.5 rounded-xs border border-orange-200" title={t.bruisedTitle}>
                   <Plus className="w-2 h-2 mr-0.5" />
                   0
                 </div>
@@ -130,28 +130,28 @@ export function PlayerCard({
               <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-gradient-to-br from-gray-100 to-white dark:from-gray-800 dark:to-gray-700 flex items-center justify-center border-2 border-border shadow-xs">
                 <User className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground" />
               </div>
-              <div className="absolute -bottom-1 -right-1 px-1 py-0.5 rounded-md bg-background border border-border text-[10px] font-semibold shadow-xs tabular-nums" title={`${t.ageTitle}: ${player.age} · ${player.ageDays} ${t.daysShort}`}>
+              <div className="absolute -bottom-1 -right-1 px-1 py-0.5 rounded-md bg-background border border-border text-[10px] font-normal shadow-xs tabular-nums" title={`${t.ageTitle}: ${player.age} · ${player.ageDays} ${t.daysShort}`}>
                 {player.age}{t.ageSuffix}
               </div>
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-sm sm:text-base leading-tight group-hover:text-primary transition-colors truncate" title={`${player.firstName} ${player.lastName}`}>
+              <h3 className="font-normal text-sm sm:text-base leading-tight group-hover:text-primary transition-colors truncate" title={`${player.firstName} ${player.lastName}`}>
                 {player.firstName} {player.lastName}
               </h3>
               <div className="flex flex-col gap-0.5 mt-1">
                 <p className="text-[10px] sm:text-xs text-muted-foreground flex items-center gap-1">
-                  <span className="font-mono font-medium text-foreground tabular-nums">{player.tsi.toLocaleString()}</span> TSI
+                  <span className="font-mono font-normal text-foreground tabular-nums">{player.tsi.toLocaleString()}</span> TSI
                 </p>
                 {/* Personality Traits */}
                 {(player.agreeability || player.aggressiveness || player.honesty) && (
                   <div className="flex flex-wrap items-center gap-1 text-[9px] text-muted-foreground/90 mt-0.5">
                     {player.agreeability && (
-                      <span className="px-1.5 py-0.5 rounded-xs bg-muted/70 text-foreground/80 font-medium truncate max-w-20" title={`${t.agreeability}: ${player.agreeability}`}>
+                      <span className="px-1.5 py-0.5 rounded-xs bg-muted/70 text-foreground/80 font-normal truncate max-w-20" title={`${t.agreeability}: ${player.agreeability}`}>
                         {player.agreeability}
                       </span>
                     )}
                     {player.aggressiveness && (
-                      <span className="px-1.5 py-0.5 rounded-xs bg-muted/70 text-foreground/80 font-medium truncate max-w-20" title={`${t.aggressiveness}: ${player.aggressiveness}`}>
+                      <span className="px-1.5 py-0.5 rounded-xs bg-muted/70 text-foreground/80 font-normal truncate max-w-20" title={`${t.aggressiveness}: ${player.aggressiveness}`}>
                         {player.aggressiveness}
                       </span>
                     )}
@@ -163,20 +163,20 @@ export function PlayerCard({
           
           <div className="flex flex-col items-end gap-1 shrink-0">
             {player.specialty !== 'none' && (
-              <Badge variant="outline" className={`text-[9px] sm:text-[10px] uppercase font-semibold tracking-wider border px-1.5 py-0.5 ${SPECIALTY_COLORS[player.specialty]}`}>
+              <Badge variant="outline" className={`text-[9px] sm:text-[10px] uppercase font-normal tracking-wider border px-1.5 py-0.5 ${SPECIALTY_COLORS[player.specialty]}`}>
                 <Star className="w-2.5 h-2.5 mr-1 shrink-0" />
                 <span className="truncate max-w-16 sm:max-w-none">{player.specialty}</span>
               </Badge>
             )}
             <div className="flex items-center gap-1">
               {isInjured && (
-                <Badge variant="destructive" className="h-5 px-1.5 text-[9px] font-semibold bg-red-600 hover:bg-red-700">
+                <Badge variant="destructive" className="h-5 px-1.5 text-[9px] font-normal bg-red-600 hover:bg-red-700">
                   <Plus className="w-2.5 h-2.5 mr-0.5" aria-hidden="true" />
                   {player.injuryLevel}{t.injuryDaysShort}
                 </Badge>
               )}
               {isBruised && (
-                <Badge variant="outline" className="h-5 px-1.5 text-[9px] font-semibold text-orange-600 border-orange-200 bg-orange-50 hover:bg-orange-100" title={t.bruisedTitle}>
+                <Badge variant="outline" className="h-5 px-1.5 text-[9px] font-normal text-orange-600 border-orange-200 bg-orange-50 hover:bg-orange-100" title={t.bruisedTitle}>
                   <Plus className="w-2.5 h-2.5 mr-0.5" />
                   0
                 </Badge>
@@ -198,12 +198,12 @@ export function PlayerCard({
             <SkillDisplay label={t.staminaShort} value={player.skills.stamina} icon={<Zap className="w-3 h-3 text-amber-500" />} />
             <SkillDisplay label={t.experienceShort} value={player.experience} icon={<Star className="w-3 h-3 text-blue-500" />} />
             <div className="flex flex-col items-center justify-center relative min-w-0">
-              <span className="text-[9px] uppercase text-muted-foreground font-semibold truncate">{t.ratingLabel}</span>
-              <span className={`text-sm sm:text-base font-semibold tabular-nums ${getRatingColor(ratingValue)}`}>
+              <span className="text-[9px] uppercase text-muted-foreground font-normal truncate">{t.ratingLabel}</span>
+              <span className={`text-sm sm:text-base font-normal tabular-nums ${getRatingColor(ratingValue)}`}>
                 {ratingValue.toFixed(1)}
               </span>
               {player.positionRatings && (
-                <div className="absolute -top-1 -right-1 text-[8px] text-blue-500 font-bold" title={t.importedRating}>
+                <div className="absolute -top-1 -right-1 text-[8px] text-blue-500 font-normal" title={t.importedRating}>
                   ★
                 </div>
               )}
@@ -244,11 +244,11 @@ function SkillDisplay({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-0.5 min-w-0">
-      <div className="flex items-center gap-0.5 text-[9px] sm:text-[10px] uppercase text-muted-foreground font-semibold truncate">
+      <div className="flex items-center gap-0.5 text-[9px] sm:text-[10px] uppercase text-muted-foreground font-normal truncate">
         {icon}
         <span>{label}</span>
       </div>
-      <span className="text-sm sm:text-base font-semibold text-foreground tabular-nums">
+      <span className="text-sm sm:text-base font-normal text-foreground tabular-nums">
         {value}
       </span>
     </div>
@@ -279,17 +279,17 @@ function SkillRow({
               style={{ width: `${percentage}%` }}
             />
             <span className={`text-[10px] sm:text-xs truncate min-w-0 flex-1 mr-1 relative z-10 ${
-              highlight ? 'font-semibold text-primary' : 'text-muted-foreground font-normal'
+              highlight ? 'font-normal text-primary' : 'text-muted-foreground font-normal'
             }`}>
               {label}
             </span>
-            <span className={`text-[10px] sm:text-xs font-semibold tabular-nums shrink-0 relative z-10 ${getRatingColor(value)}`}>
+            <span className={`text-[10px] sm:text-xs font-normal tabular-nums shrink-0 relative z-10 ${getRatingColor(value)}`}>
               {value.toFixed(1)}
             </span>
           </div>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs">
-          <span>{label}: <span className="font-semibold">{value.toFixed(1)}</span> / 20</span>
+          <span>{label}: <span className="font-normal">{value.toFixed(1)}</span> / 20</span>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

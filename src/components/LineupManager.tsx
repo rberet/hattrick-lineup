@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAppStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 import { FORMATIONS } from '@/lib/formations';
 import { LineupBuilder } from '@/components/LineupBuilder';
 import { TeamRatingsCard } from '@/components/TeamRatingsCard';
@@ -40,7 +41,17 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useI18n } from '@/lib/i18n';
 
 export function LineupManager() {
-  const { lineups, currentLineupId, setCurrentLineup, createLineup, deleteLineup, updateLineup } = useAppStore();
+  const { lineups, currentLineupId, setCurrentLineup, createLineup, deleteLineup, updateLineup } =
+    useAppStore(
+      useShallow((s) => ({
+        lineups: s.lineups,
+        currentLineupId: s.currentLineupId,
+        setCurrentLineup: s.setCurrentLineup,
+        createLineup: s.createLineup,
+        deleteLineup: s.deleteLineup,
+        updateLineup: s.updateLineup,
+      }))
+    );
   const t = useI18n();
   const [newLineupOpen, setNewLineupOpen] = useState(false);
   const [newLineupName, setNewLineupName] = useState('');
@@ -86,7 +97,7 @@ export function LineupManager() {
       {/* Lineup Tabs */}
       <div className="flex flex-col space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
+          <h2 className="text-lg font-normal flex items-center gap-2">
             <Layout className="w-5 h-5 text-primary" />
             {t.yourLineups}
           </h2>
@@ -176,7 +187,7 @@ export function LineupManager() {
                         onClick={() => setCurrentLineup(lineup.id)}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <span className="font-semibold truncate max-w-25">{lineup.name}</span>
+                          <span className="font-normal truncate max-w-25">{lineup.name}</span>
                           {currentLineupId === lineup.id && <ChevronRight className="w-3 h-3 opacity-80" aria-hidden="true" />}
                         </div>
                         <div className="flex items-center gap-2 text-xs opacity-80 w-full">
@@ -271,7 +282,7 @@ export function LineupManager() {
                 <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-linear-to-br from-primary/20 to-primary/5 flex items-center justify-center">
                   <Layout className="w-10 h-10 text-primary" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2">{t.noLineupSelected}</h3>
+                <h3 className="text-xl font-normal mb-2">{t.noLineupSelected}</h3>
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   {t.noLineupSelectedDesc}
                 </p>

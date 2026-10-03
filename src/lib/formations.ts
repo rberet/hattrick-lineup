@@ -1,4 +1,4 @@
-import { Formation, Position } from '@/types/hattrick';
+import { Formation, Position, PlayerOrder } from '@/types/hattrick';
 
 // Common Hattrick formations with field positions
 export const FORMATIONS: Formation[] = [
@@ -144,50 +144,8 @@ export const getFormationById = (id: string): Formation | undefined => {
   return FORMATIONS.find((f) => f.id === id);
 };
 
-export const POSITION_LABELS: Record<Position, string> = {
-  keeper: 'Goalkeeper',
-  rightBack: 'Right Wing Back',
-  rightCentralDefender: 'Right Central Defender',
-  centralDefender: 'Central Defender',
-  leftCentralDefender: 'Left Central Defender',
-  leftBack: 'Left Wing Back',
-  rightWinger: 'Right Winger',
-  rightInnerMidfield: 'Right Inner Midfielder',
-  innerMidfield: 'Inner Midfielder',
-  leftInnerMidfield: 'Left Inner Midfielder',
-  leftWinger: 'Left Winger',
-  rightForward: 'Right Forward',
-  centralForward: 'Central Forward',
-  leftForward: 'Left Forward',
-};
-
-export const POSITION_SHORT_LABELS: Record<Position, string> = {
-  keeper: 'GK',
-  rightBack: 'RWB',
-  rightCentralDefender: 'RCD',
-  centralDefender: 'CD',
-  leftCentralDefender: 'LCD',
-  leftBack: 'LWB',
-  rightWinger: 'RW',
-  rightInnerMidfield: 'RIM',
-  innerMidfield: 'IM',
-  leftInnerMidfield: 'LIM',
-  leftWinger: 'LW',
-  rightForward: 'RF',
-  centralForward: 'CF',
-  leftForward: 'LF',
-};
-
-export const ORDER_LABELS: Record<string, string> = {
-  normal: 'Normal',
-  offensive: 'Offensive',
-  defensive: 'Defensive',
-  towardsMiddle: 'Towards Middle',
-  towardsWing: 'Towards Wing',
-};
-
 // Valid orders per position type in Hattrick
-export function getValidOrdersForPosition(position: Position): string[] {
+export function getValidOrdersForPosition(position: Position): PlayerOrder[] {
   if (position === 'keeper') return ['normal'];
   if (position === 'rightBack' || position === 'leftBack') {
     return ['normal', 'offensive', 'defensive', 'towardsMiddle'];

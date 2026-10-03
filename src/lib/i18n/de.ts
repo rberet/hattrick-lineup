@@ -251,6 +251,7 @@ export const de: TranslationDict = {
   },
 
   suspended: 'Gesperrt',
+  injured: 'Verletzt',
   ageTitle: 'Alter',
   ageSuffix: 'J',
   daysShort: 'Tage',
@@ -292,6 +293,22 @@ export const de: TranslationDict = {
   averageFit: 'Durchschnittliche Passform',
   selectLineupToStart: 'Wählen oder erstellen Sie eine Aufstellung zum Starten',
   possessionAndControl: 'Ballbesitz & Kontrolle',
+  compareFormations: 'Formationen vergleichen',
+  compareFormationsTitle: 'Formationsmatrix & Vergleich',
+  compareFormationsDesc: 'Echtzeit-Simulation aller Standardformationen mit Ihrem optimalen Kader.',
+  applyFormation: 'Formation anwenden',
+  specialtiesSynergy: 'Spezialitäten & Ereignis-Synergie',
+  headSpecialists: 'Kopfball',
+  headWarning: '0 Kopfballspieler in der Startelf: hohes Risiko bei Eckbällen und Flanken!',
+  headAdvantage: 'Kopfball-Vorteil aktiv für Standardsituationen',
+  tacticsAndCoach: 'Taktik & Trainer',
+  captainShort: 'Kapitän (C)',
+  setPiecesShort: 'Standards (SP)',
+  tacticalRatingImpact: 'Taktischer Bewertungseinfluss',
+  baseRatings: 'Grundbewertungen',
+  effectiveRatings: 'Taktische Bewertungen',
+  noPlayersForComparison: 'Nicht genügend gesunde Spieler für einen Formationsvergleich',
+  formationOverall: 'Gesamt',
 
   // LineupManager & TeamRatingsCard extras
   noLineupSelected: 'Keine Aufstellung ausgewählt',
@@ -510,7 +527,7 @@ export const de: TranslationDict = {
     'Alles läuft in Ihrem Browser und wird lokal gespeichert – kein Konto, kein Server, kein Tracking. Benutzeroberfläche verfügbar auf Deutsch, Englisch, Bosnisch, Französisch und Spanisch, mit Hell- und Dunkelmodus.',
   howToTitle: 'So erstellen Sie Ihre optimale Hattrick-Aufstellung',
   step1:
-    'Spieler importieren – laden Sie einen CHPP XML- oder CSV-Export aus Hattrick hoch, fügen Sie JSON ein oder laden Sie das Beispielteam zum Ausprobieren.',
+    'Spieler importieren – laden-Sie einen CHPP XML- oder CSV-Export aus Hattrick hoch, fügen Sie JSON ein oder laden Sie das Beispielteam zum Ausprobieren.',
   step2: 'Aufstellung erstellen – wählen Sie Name und Formation (4-4-2, 3-5-2, 4-3-3 und mehr).',
   step3:
     'Startelf zusammenstellen – ziehen Sie Spieler auf das Feld oder klicken Sie auf eine Position für eine Liste geeigneter Kandidaten mit empfohlenen Anweisungen.',
@@ -559,6 +576,23 @@ export const de: TranslationDict = {
   faqQ8: 'Ist das Tool kostenlos und Open Source?',
   faqA8:
     'Der Assistent ist komplett kostenlos und der Quellcode steht auf GitHub unter der MIT-Lizenz bereit. Wenn Ihnen das Tool gefällt, können Sie die Weiterentwicklung über den "Spendier mir einen Kaffee"-Button unterstützen.',
+  // GEO & AI Search Knowledge Base
+  geoOverviewTitle: 'KI-Wissensdatenbank & Hattrick-Mechanik',
+  geoOverviewSubtitle: 'Autoritatives Nachschlagewerk zu Engine-Berechnungen, Sektorstärken und Taktik-Modellen.',
+  geoMidfieldTerm: 'Mittelfeld- & Ballbesitz-Formel',
+  geoMidfieldDesc: 'Der Ballbesitz wird durch das Verhältnis von (Mittelfeld)^3 zum gegnerischen (Mittelfeld)^3 bestimmt. Etwa 10 reguläre Torchancen pro Spiel werden basierend darauf verteilt, zuzüglich Heimvorteil.',
+  geoTacticsTerm: 'Taktische Modifikatoren & Trainer-Stile',
+  geoTacticsDesc: 'Defensive Trainer stärken die Abwehr um +14% und schwächen den Angriff um -14%. Offensive Trainer stärken den Angriff um +8% und schwächen die Abwehr um -8%. Konterspiel reduziert das Mittelfeld um -7%, um verloren gegangenen Ballbesitz in direkte Konterchancen umzuwandeln.',
+  geoSpecialtiesTerm: 'Spezialitäten-Synergien & Anfälligkeiten',
+  geoSpecialtiesDesc: 'Kopfballspieler (Head) sind entscheidend für die Verwertung und Abwehr von Ecken. Schnelle Spieler (Quick) erzeugen Alleingänge. Technische Spieler profitieren von Sonnenschein, während Durchsetzungsstarke (Powerful) bei Regen dominieren.',
+  geoPredictionTerm: 'Poisson-Modell für Expected Goals (xG)',
+  geoPredictionDesc: 'Sektor-Angriffswerte werden gegen gegnerische Abwehrwerte getestet, um xG-Werte zu generieren. Eine bivariate Poisson-Verteilung berechnet daraus exakte Wahrscheinlichkeiten für Sieg, Unentschieden und Niederlage.',
+  formationGuideTitle: 'Taktische Formationsmatrix',
+  colFormation: 'Formation',
+  colFocus: 'Strategischer Fokus',
+  colMidfieldControl: 'Mittelfeldstärke',
+  colRecommendedTactic: 'Empfohlene Taktik',
+
   seoDisclaimer:
     'Hattrick Lineup Assistant ist ein inoffizielles Fan-Tool und steht in keiner Verbindung zu Hattrick Ltd. Funktioniert hervorragend zusammen mit Hattrick Organizer, Hattrick Youthclub und weiteren CHPP-Anwendungen. Verfügbar auf Deutsch, Englisch, Bosnisch, Französisch und Spanisch.',
 

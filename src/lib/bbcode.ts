@@ -1,32 +1,14 @@
 import { Player, Lineup, LineupPlayer, Position, PlayerOrder, MatchInfo } from '@/types/hattrick';
 import { getFormationById } from './formations';
 
-// Hattrick-style position codes (based on the example BBCode format)
-export const HATTRICK_POSITION_CODES: Record<Position, string> = {
-  keeper: 'GK',
-  rightBack: 'WB',
-  rightCentralDefender: 'CD',
-  centralDefender: 'CD',
-  leftCentralDefender: 'CD',
-  leftBack: 'WB',
-  rightWinger: 'W',
-  rightInnerMidfield: 'IM',
-  innerMidfield: 'IM',
-  leftInnerMidfield: 'IM',
-  leftWinger: 'W',
-  rightForward: 'FW',
-  centralForward: 'FW',
-  leftForward: 'FW',
-};
-
 // Position codes with side prefix for BBCode display
-export const HATTRICK_POSITION_CODES_WITH_SIDE: Record<Position, string> = {
+const HATTRICK_POSITION_CODES_WITH_SIDE: Record<Position, string> = {
   keeper: 'GK',
-  rightBack: 'RB',
+  rightBack: 'RWB',
   rightCentralDefender: 'RCD',
   centralDefender: 'CD',
   leftCentralDefender: 'LCD',
-  leftBack: 'LB',
+  leftBack: 'LWB',
   rightWinger: 'RW',
   rightInnerMidfield: 'RIM',
   innerMidfield: 'IM',
@@ -37,26 +19,8 @@ export const HATTRICK_POSITION_CODES_WITH_SIDE: Record<Position, string> = {
   leftForward: 'LF',
 };
 
-// Full position names for tooltips/hover
-export const HATTRICK_POSITION_NAMES: Record<Position, string> = {
-  keeper: 'Goalkeeper',
-  rightBack: 'Right Wing Back',
-  rightCentralDefender: 'Right Central Defender',
-  centralDefender: 'Central Defender',
-  leftCentralDefender: 'Left Central Defender',
-  leftBack: 'Left Wing Back',
-  rightWinger: 'Right Winger',
-  rightInnerMidfield: 'Right Inner Midfielder',
-  innerMidfield: 'Inner Midfielder',
-  leftInnerMidfield: 'Left Inner Midfielder',
-  leftWinger: 'Left Winger',
-  rightForward: 'Right Forward',
-  centralForward: 'Central Forward',
-  leftForward: 'Left Forward',
-};
-
 // Order suffixes for position codes
-export const ORDER_SUFFIXES: Record<PlayerOrder, string> = {
+const ORDER_SUFFIXES: Record<PlayerOrder, string> = {
   normal: '',
   offensive: 'O',
   defensive: 'D',
@@ -65,7 +29,7 @@ export const ORDER_SUFFIXES: Record<PlayerOrder, string> = {
 };
 
 // Order symbols for display
-export const ORDER_SYMBOLS: Record<PlayerOrder, string> = {
+const ORDER_SYMBOLS: Record<PlayerOrder, string> = {
   normal: '',
   offensive: ' ▲',
   defensive: ' ▼',
@@ -74,7 +38,7 @@ export const ORDER_SYMBOLS: Record<PlayerOrder, string> = {
 };
 
 // Specialty translations (can be customized)
-export const SPECIALTY_NAMES: Record<string, string> = {
+const SPECIALTY_NAMES: Record<string, string> = {
   none: '',
   technical: 'Technical',
   quick: 'Quick',
@@ -84,18 +48,6 @@ export const SPECIALTY_NAMES: Record<string, string> = {
   regainer: 'Regainer',
   support: 'Support',
 };
-
-// Reserve position categories
-export const RESERVE_CATEGORIES = [
-  { key: 'goalkeeper', label: 'Goalkeeper', positions: ['keeper'] },
-  { key: 'defender', label: 'Defender', positions: ['rightCentralDefender', 'centralDefender', 'leftCentralDefender'] },
-  { key: 'wingback', label: 'Wing Back', positions: ['rightBack', 'leftBack'] },
-  { key: 'midfielder', label: 'Midfielder', positions: ['rightInnerMidfield', 'innerMidfield', 'leftInnerMidfield'] },
-  { key: 'forward', label: 'Forward', positions: ['rightForward', 'centralForward', 'leftForward'] },
-  { key: 'winger', label: 'Winger', positions: ['rightWinger', 'leftWinger'] },
-  { key: 'extra', label: 'Extra', positions: [] },
-];
-
 
 export interface CopyLineupOptions {
   includeMatchHeader: boolean;

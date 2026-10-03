@@ -6,9 +6,18 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter-sans), system-ui, sans-serif;
-  --font-heading: var(--font-geist-heading), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), monospace;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-heading: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-weight-thin: 100;
+  --font-weight-extralight: 200;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 400;
+  --font-weight-bold: 400;
+  --font-weight-extrabold: 400;
+  --font-weight-black: 400;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -172,22 +181,43 @@
 }
 
 @layer base {
-  * {
+  *, *::before, *::after {
     @apply border-border outline-ring/50;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
   body {
     @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     background-image: 
       radial-gradient(at 100% 0%, color-mix(in oklch, var(--primary) 5%, transparent) 0px, transparent 50%),
       radial-gradient(at 0% 100%, color-mix(in oklch, var(--primary) 5%, transparent) 0px, transparent 50%);
     background-attachment: fixed;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-geist-heading), system-ui, sans-serif;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  b, strong, th, dt, optgroup {
+    font-weight: 400 !important;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--font-mono), monospace !important;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
+}
+
+/* Strict requirement: maximum font-weight is 400 across all tags and classes */
+b, strong, h1, h2, h3, h4, h5, h6, th, dt, optgroup,
+.font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black,
+[class*="font-semibold"], [class*="font-bold"], [class*="font-medium"], [class*="font-black"], [class*="font-extrabold"],
+[style*="font-weight: 500"], [style*="font-weight: 600"], [style*="font-weight: 700"], [style*="font-weight: 800"], [style*="font-weight: 900"], [style*="font-weight: bold"], [style*="font-weight: bolder"] {
+  font-weight: 400 !important;
 }
 
 /* Custom UI Utility Classes */

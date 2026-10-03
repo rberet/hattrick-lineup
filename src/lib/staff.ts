@@ -4,7 +4,7 @@ import type { Player } from '@/types/hattrick';
  * Hattrick staff advisory model.
  *
  * Effects are taken from the official Hattrick wiki (wiki.hattrick.org):
- *  - Specialist level scale is 1–5.
+ *  - Specialist level scale is 1-5.
  *  - A club may hire up to 4 specialists in total, and only one of each type,
  *    except assistant coaches which may be hired twice.
  *  - All six specialist types share one wage table (1-week contract):
@@ -12,7 +12,7 @@ import type { Player } from '@/types/hattrick';
  *
  * Sources (per-staff numbers are quoted from the official Staff wiki page,
  * revision 474251, https://wiki.hattrick.org/wiki/Staff):
- *  - Medic: +20% recovery speed / –7.5% injury risk per level (base risk 40%).
+ *  - Medic: +20% recovery speed / -7.5% injury risk per level (base risk 40%).
  *  - Assistant coach: +3.5% training speed per level (up to 2 coaches),
  *    side effect +2.5% injury risk per level.
  *  - Form coach: +0.2 background form per level.
@@ -46,7 +46,7 @@ export const STAFF_MAX_HIRE: Record<StaffType, number> = {
 /** Total specialist slots per club */
 export const STAFF_TOTAL_LIMIT = 4;
 
-/** Weekly wage (1-week contract) per level — shared across all specialist types */
+/** Weekly wage (1-week contract) per level - shared across all specialist types */
 export const STAFF_WAGE: Record<StaffLevel, number> = {
   1: 2115,
   2: 4230,
@@ -91,15 +91,6 @@ export const ASSISTANT_COACH_INJURY_RISK: Record<StaffLevel, number> = {
   5: 0.125,
 };
 
-/** Form coach: background-form bonus (levels) per level */
-export const FORM_COACH_BONUS: Record<StaffLevel, number> = {
-  1: 0.2,
-  2: 0.4,
-  3: 0.6,
-  4: 0.8,
-  5: 1.0,
-};
-
 /** Sports psychologist bonus per level: confidence / team spirit (levels) */
 export const PSYCHOLOGIST_CONFIDENCE_BONUS: Record<StaffLevel, number> = {
   1: 0.2,
@@ -115,18 +106,6 @@ export const PSYCHOLOGIST_TEAM_SPIRIT_BONUS: Record<StaffLevel, number> = {
   4: 0.4,
   5: 0.5,
 };
-
-/** Financial director: max cash before board intervention / weekly return, per level */
-export const FINANCIAL_DIRECTOR: Record<StaffLevel, { cashCap: number; weeklyReturn: number }> = {
-  1: { cashCap: 17_000_000, weeklyReturn: 100_000 },
-  2: { cashCap: 19_000_000, weeklyReturn: 200_000 },
-  3: { cashCap: 21_000_000, weeklyReturn: 300_000 },
-  4: { cashCap: 23_000_000, weeklyReturn: 400_000 },
-  5: { cashCap: 25_000_000, weeklyReturn: 500_000 },
-};
-
-/** Without a financial director the cap is 15M and the return 50k/week */
-export const FINANCIAL_DIRECTOR_BASE = { cashCap: 15_000_000, weeklyReturn: 50_000 };
 
 /** An already-hired specialist on the roster */
 export interface HiredStaff {
@@ -214,7 +193,7 @@ export function assistantCoachRecommendation(players: Player[]): StaffRecommenda
   const effect = `${ASSISTANT_COACH_TRAINING_BONUS[level] * 100}% faster training`;
 
   const reason = training
-    ? `${young} young player(s) (≤21) in the squad — assistant coaches multiply training efficiency while they develop.`
+    ? `${young} young player(s) (≤21) in the squad - assistant coaches multiply training efficiency while they develop.`
     : 'Few young players; a modest assistant-coach level still speeds up routine training.';
 
   return {
@@ -254,7 +233,7 @@ export function formCoachRecommendation(players: Player[]): StaffRecommendation 
   const reason =
     players.length === 0
       ? 'No players imported yet; form coach helps keep form stable.'
-      : `Average form is ${avg.toFixed(1)} — ${avg < 5.5 ? 'well below peak' : avg < 6.5 ? 'middling' : 'healthy'}; a form coach lifts background form.`;
+      : `Average form is ${avg.toFixed(1)} - ${avg < 5.5 ? 'well below peak' : avg < 6.5 ? 'middling' : 'healthy'}; a form coach lifts background form.`;
 
   return {
     type: 'formCoach',
@@ -321,7 +300,7 @@ export function financialDirectorRecommendation(cash: number | undefined): Staff
     level = 5;
     priority = 'high';
     effect = 'Cash cap €25M, +€500k/week';
-    reason = `Cash reserves at €${cash.toLocaleString()} exceed the €15M default cap — the board would otherwise siphon the surplus.`;
+    reason = `Cash reserves at €${cash.toLocaleString()} exceed the €15M default cap - the board would otherwise siphon the surplus.`;
   } else if (cash >= 14_000_000) {
     level = 4;
     priority = 'medium';

@@ -13,8 +13,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Upload, FileText, Download, AlertCircle, CheckCircle, Code, Database } from 'lucide-react';
-import { parseHattrickData, generateSamplePlayers } from '@/lib/parser';
+import { parseHattrickData } from '@/lib/parser';
+import { generateSamplePlayers } from '@/lib/sample-squad';
 import { useAppStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 import { useI18n } from '@/lib/i18n';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -43,11 +45,8 @@ function parseApplicationBackup(text: string): { lineups: Lineup[]; teamName?: s
       )
       .map((lineup) => ({
         ...lineup,
-        createdAt: new Date(
-          typeof lineup.createdAt === 'string' || typeof lineup.createdAt === 'number'
-            ? lineup.createdAt
-            : Date.now()
-        ),
+        createdAt:
+          typeof lineup.createdAt === 'string' ? lineup.createdAt : new Date().toISOString(),
       })) as unknown as Lineup[];
 
     return {
@@ -67,7 +66,14 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
   const [textData, setTextData] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const isMounted = useIsMounted();
-  const { setPlayers, importData, players: storePlayers } = useAppStore();
+  const { setPlayers, importData, players: storePlayers } =
+    useAppStore(
+      useShallow((s) => ({
+        setPlayers: s.setPlayers,
+        importData: s.importData,
+        players: s.players,
+      }))
+    );
   const players = isMounted ? storePlayers : [];
 
   const importText = (text: string): string => {
@@ -225,7 +231,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
                   htmlFor="file-upload"
                   className="cursor-pointer flex flex-col items-center gap-1"
                 >
-                  <span className="text-lg font-medium">
+                  <span className="text-lg font-normal">
                     {isDragging ? t.dropToImport : t.dropOrBrowse}
                   </span>
                   <span className="text-sm text-muted-foreground">
@@ -235,7 +241,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
               </div>
 
               <div className="text-xs text-muted-foreground bg-muted/30 p-3 rounded-lg border border-border/50">
-                <p className="font-semibold mb-1">{t.supportedFormatsTitle}</p>
+                <p className="font-normal mb-1">{t.supportedFormatsTitle}</p>
                 <ul className="list-disc list-inside space-y-0.5 opacity-80">
                   <li>{t.fmtCsv}</li>
                   <li>{t.fmtXml}</li>
@@ -247,7 +253,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
 
             <TabsContent value="paste" className="space-y-4 m-0 h-full flex flex-col">
               <div className="flex-1 flex flex-col gap-2">
-                <Label htmlFor="data-input" className="text-xs font-medium uppercase text-muted-foreground">{t.pasteXmlJson}</Label>
+                <Label htmlFor="data-input" className="text-xs font-normal uppercase text-muted-foreground">{t.pasteXmlJson}</Label>
                 <textarea
                   id="data-input"
                   className="flex-1 w-full p-4 rounded-xl border bg-muted/30 font-mono text-xs resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
@@ -274,7 +280,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
                   <Download className="w-10 h-10 text-primary" />
                 </div>
                 <div className="space-y-2 max-w-sm mx-auto">
-                  <h3 className="text-xl font-semibold">{t.loadSampleTitle}</h3>
+                  <h3 className="text-xl font-normal">{t.loadSampleTitle}</h3>
                   <p className="text-muted-foreground text-sm">
                     {t.loadSampleDesc}
                   </p>
@@ -296,7 +302,7 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
               className="flex items-center gap-2 p-3 mt-4 rounded-lg bg-destructive/10 text-destructive border border-destructive/20"
             >
               <AlertCircle className="w-5 h-5 shrink-0" />
-              <span className="text-sm font-medium">{error}</span>
+              <span className="text-sm font-normal">{error}</span>
             </motion.div>
           )}
 
@@ -308,15 +314,15 @@ export function ImportDialog({ trigger }: ImportDialogProps) {
               className="flex items-center gap-2 p-3 mt-4 rounded-lg bg-green-500/10 text-green-600 border border-green-500/20"
             >
               <CheckCircle className="w-5 h-5 shrink-0" />
-              <span className="text-sm font-medium">{success}</span>
+              <span className="text-sm font-normal">{success}</span>
             </motion.div>
           )}
         </AnimatePresence>
 
         {players.length > 0 && (
           <div className="flex justify-between items-center pt-4 border-t mt-4">
-            <span className="text-sm text-muted-foreground font-medium">
-              {t.currentlyManaging} <span className="text-foreground font-semibold">{players.length}</span> {t.players}
+            <span className="text-sm text-muted-foreground font-normal">
+              {t.currentlyManaging} <span className="text-foreground font-normal">{players.length}</span> {t.players}
             </span>
             <Button variant="ghost" size="sm" onClick={handleExport} className="text-xs h-8" aria-label={t.exportData}>
               <Download className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />

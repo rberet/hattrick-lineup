@@ -10,8 +10,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useAppStore } from '@/lib/store';
-import { calculateTeamRatings, getSkillLevelName, getRatingColor, type SkillLevelDict } from '@/lib/ratings';
-import { Shield, Swords, Target, TrendingUp, Users } from 'lucide-react';
+import { calculateTeamRatings, calculateEffectiveTeamRatings, getSkillLevelName, getRatingColor, type SkillLevelDict } from '@/lib/ratings';
+import { Shield, Swords, Target, TrendingUp, Users, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { useI18n } from '@/lib/i18n';
@@ -26,17 +26,22 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
   
   const lineup = lineupId ? lineups.find((l) => l.id === lineupId) : null;
   
-  const ratings = useMemo(() => {
+  const baseRatings = useMemo(() => {
     if (!lineup) return null;
     return calculateTeamRatings(players, lineup.players);
   }, [players, lineup]);
 
+  const { ratings, modifiers } = useMemo(() => {
+    if (!baseRatings || !lineup) return { ratings: baseRatings, modifiers: null };
+    return calculateEffectiveTeamRatings(baseRatings, lineup.tacticType, lineup.playStyle);
+  }, [baseRatings, lineup]);
+
   if (!lineup || !ratings) {
     return (
       <Card className="border-dashed h-full flex flex-col justify-center">
-        <CardContent className="py-8 text-center text-muted-foreground">
+        <CardContent className="py-8 text-center text-muted-foreground font-normal">
           <Users className="w-8 h-8 mx-auto mb-2 opacity-50" />
-          <p className="text-sm">{t.selectLineupRatings}</p>
+          <p className="text-sm font-normal">{t.selectLineupRatings}</p>
         </CardContent>
       </Card>
     );
@@ -47,52 +52,61 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
   const overallRating = (totalDefense + ratings.midfield * 3 + totalAttack) / 7;
 
   return (
-    <Card className="overflow-hidden border-border/60 shadow-sm hover:shadow-md transition-shadow">
-      <CardHeader className="bg-muted/30 pb-4">
+    <Card className="overflow-hidden border-border/60 shadow-xs hover:shadow-sm transition-shadow">
+      <CardHeader className="bg-muted/30 pb-3 pt-3.5 px-4 sm:px-6">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base sm:text-lg flex items-center gap-2">
-            <div className="p-2 bg-primary/10 rounded-lg shrink-0">
+          <CardTitle className="text-base sm:text-lg flex items-center gap-2 font-normal">
+            <div className="p-1.5 bg-primary/10 rounded-lg shrink-0 text-primary">
               <Target className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
             </div>
             <span>{t.teamRatings}</span>
           </CardTitle>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider hidden sm:inline">{t.overall}</span>
-            <Badge variant="outline" className={`text-base sm:text-lg font-semibold border-primary/20 px-2.5 py-0.5 ${getRatingColor(overallRating)}`}>
+            <span className="text-[10px] uppercase text-muted-foreground font-normal tracking-wider hidden sm:inline">{t.overall}</span>
+            <Badge variant="outline" className={`text-base sm:text-lg font-normal border-primary/20 px-2.5 py-0.5 ${getRatingColor(overallRating)} font-mono`}>
               {overallRating.toFixed(1)}
             </Badge>
           </div>
         </div>
+        {modifiers && modifiers.notes.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-1.5">
+            {modifiers.notes.map((note) => (
+              <span key={note} className="text-[10px] text-muted-foreground font-normal px-2 py-0.5 rounded-md bg-muted/60 border border-border/40">
+                {note}
+              </span>
+            ))}
+          </div>
+        )}
       </CardHeader>
-      <CardContent className="space-y-5 pt-5 px-3.5 sm:px-6">
+      <CardContent className="space-y-4 pt-4 px-3.5 sm:px-6">
         {/* Midfield */}
         <motion.div 
-          className="text-center p-3.5 sm:p-4 rounded-xl bg-linear-to-br from-emerald-500/10 via-primary/5 to-transparent border border-primary/20 relative overflow-hidden"
+          className="text-center p-3 sm:p-3.5 rounded-xl bg-gradient-to-br from-emerald-500/10 via-primary/5 to-transparent border border-primary/20 relative overflow-hidden"
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.1 }}
         >
-          <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-primary/50 to-transparent" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
           <div className="flex items-center justify-center gap-1.5 mb-1 text-primary">
-            <TrendingUp className="w-4 h-4" />
-            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider">{t.midfield}</span>
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span className="text-xs sm:text-sm font-normal uppercase tracking-wider">{t.midfield}</span>
           </div>
-          <p className="text-2xl sm:text-3xl font-semibold text-primary tabular-nums">
+          <p className="text-2xl sm:text-3xl font-normal text-primary tabular-nums">
             {ratings.midfield.toFixed(1)}
           </p>
-          <p className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider mt-1 truncate">
+          <p className="text-[10px] sm:text-xs font-normal text-muted-foreground uppercase tracking-wider mt-0.5 truncate">
             {getSkillLevelName(ratings.midfield, t)}
           </p>
         </motion.div>
 
         {/* Defense */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs font-normal text-muted-foreground uppercase tracking-wider">
             <span className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
               <Shield className="w-3.5 h-3.5" />
               {t.defense}
             </span>
-            <span className="text-blue-600 dark:text-blue-400 font-semibold tabular-nums">
+            <span className="text-blue-600 dark:text-blue-400 font-normal tabular-nums font-mono">
               {totalDefense.toFixed(1)}
             </span>
           </div>
@@ -104,13 +118,13 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
         </div>
 
         {/* Attack */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs font-normal text-muted-foreground uppercase tracking-wider">
             <span className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
               <Swords className="w-3.5 h-3.5" />
               {t.attack}
             </span>
-            <span className="text-rose-600 dark:text-rose-400 font-semibold tabular-nums">
+            <span className="text-rose-600 dark:text-rose-400 font-normal tabular-nums font-mono">
               {totalAttack.toFixed(1)}
             </span>
           </div>
@@ -122,16 +136,16 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
         </div>
 
         {/* Summary */}
-        <div className="pt-3 border-t border-dashed grid grid-cols-2 gap-3 text-center">
+        <div className="pt-2.5 border-t border-dashed grid grid-cols-2 gap-2.5 text-center">
           <div className="p-2 rounded-lg bg-blue-500/5 border border-blue-500/10">
-            <p className="text-[9px] sm:text-[10px] uppercase font-semibold text-muted-foreground">{t.totalDefense}</p>
-            <p className="text-lg sm:text-xl font-semibold text-blue-600 dark:text-blue-400 tabular-nums">
+            <p className="text-[9px] sm:text-[10px] uppercase font-normal text-muted-foreground">{t.totalDefense}</p>
+            <p className="text-base sm:text-lg font-normal text-blue-600 dark:text-blue-400 tabular-nums font-mono">
               {totalDefense.toFixed(1)}
             </p>
           </div>
           <div className="p-2 rounded-lg bg-rose-500/5 border border-rose-500/10">
-            <p className="text-[9px] sm:text-[10px] uppercase font-semibold text-muted-foreground">{t.totalAttack}</p>
-            <p className="text-lg sm:text-xl font-semibold text-rose-600 dark:text-rose-400 tabular-nums">
+            <p className="text-[9px] sm:text-[10px] uppercase font-normal text-muted-foreground">{t.totalAttack}</p>
+            <p className="text-base sm:text-lg font-normal text-rose-600 dark:text-rose-400 tabular-nums font-mono">
               {totalAttack.toFixed(1)}
             </p>
           </div>
@@ -165,30 +179,29 @@ function RatingBox({
       <Tooltip delayDuration={150}>
         <TooltipTrigger asChild>
           <motion.div 
-            className={`${styles.bg} ${styles.border} border rounded-xl p-2 sm:p-2.5 text-center relative overflow-hidden group shadow-xs cursor-default min-w-0`}
+            className={`${styles.bg} ${styles.border} border rounded-xl p-2 sm:p-2.5 text-center relative overflow-hidden group shadow-2xs cursor-default min-w-0 font-normal`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay }}
             whileHover={{ scale: 1.02, y: -1 }}
           >
-            <p className="text-[9px] sm:text-[10px] uppercase font-semibold text-muted-foreground mb-0.5 tracking-wider truncate">{label}</p>
-            <p className={`text-base sm:text-lg font-semibold ${styles.text} tracking-tight tabular-nums`}>{value.toFixed(1)}</p>
-            <p className="text-[8px] sm:text-[9px] font-medium text-muted-foreground/90 truncate mt-0.5">
+            <p className="text-[9px] sm:text-[10px] uppercase font-normal text-muted-foreground mb-0.5 tracking-wider truncate">{label}</p>
+            <p className={`text-base sm:text-lg font-normal ${styles.text} tracking-tight tabular-nums font-mono`}>{value.toFixed(1)}</p>
+            <p className="text-[8px] sm:text-[9px] font-normal text-muted-foreground/90 truncate mt-0.5">
               {levelName}
             </p>
             
             {/* Background Level Progress Bar */}
             <div 
-              className={`absolute bottom-0 left-0 h-1 ${styles.bar} opacity-50 rounded-full transition-all duration-500`}
+              className={`absolute bottom-0 left-0 h-1 ${styles.bar} opacity-40 rounded-full transition-all duration-500`}
               style={{ width: `${Math.min(100, (value / 20) * 100)}%` }} 
             />
           </motion.div>
         </TooltipTrigger>
-        <TooltipContent side="top" className="text-xs font-medium">
-          <span>{label}: <span className="font-semibold">{value.toFixed(1)}</span> ({levelName})</span>
+        <TooltipContent side="top" className="text-xs font-normal">
+          <span>{label}: <span className="font-normal font-mono">{value.toFixed(1)}</span> ({levelName})</span>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );
 }
-
