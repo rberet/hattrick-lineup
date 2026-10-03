@@ -63,9 +63,12 @@ export const metadata: Metadata = {
     "hattrick composition",
     "hattrick alineación",
   ],
-  authors: [{ name: "rberet", url: "https://github.com/rberet" }],
-  creator: "rberet",
-  publisher: "rberet",
+  authors: [
+    { name: "Adi Glibanović - Redberet", url: "https://rberet.com" },
+    { name: "Ariona RB", url: "https://ariona.tech" },
+  ],
+  creator: "Adi Glibanović - Redberet",
+  publisher: "Ariona RB",
   applicationName: SITE_NAME,
   category: "sports",
   openGraph: {

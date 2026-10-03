@@ -280,9 +280,36 @@ export function SeoContent() {
         </div>
 
         {/* Closing note */}
-        <div className="text-center pt-4 border-t border-border/40">
-          <p className="text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+        <div className="text-center pt-4 border-t border-border/40 space-y-2">
+          <p className="text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed font-normal">
             {t.seoDisclaimer}
+          </p>
+          <p className="text-xs text-muted-foreground/80 font-normal">
+            {t.footerCreatedBy}{' '}
+            <a
+              href="https://rberet.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground hover:text-primary transition-colors underline decoration-border/60 underline-offset-2 font-normal"
+            >
+              Adi Glibanović - Redberet
+            </a>{' '}
+            ·{' '}
+            <a
+              href="https://ariona.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground hover:text-primary transition-colors underline decoration-border/60 underline-offset-2 font-normal"
+            >
+              Ariona RB
+            </a>{' '}
+            · <span className="font-normal">2026 - Lukavac, Bosnia and Herzegovina</span> ·{' '}
+            <a
+              href="mailto:rberet@rberet.com"
+              className="text-primary hover:underline transition-colors font-mono font-normal"
+            >
+              rberet@rberet.com
+            </a>
           </p>
         </div>
       </div>

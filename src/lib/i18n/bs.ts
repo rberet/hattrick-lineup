@@ -26,6 +26,7 @@ export const bs: TranslationDict = {
   footerTitle: 'Hattrick Lineup & Rating Assistant',
   footerSubtitle:
     'Izračun ocjena meča u stvarnom vremenu, taktičke optimizacije i analiza ekipe za Hattrick Online.',
+  footerCreatedBy: 'Autor aplikacije:',
 
   noPlayersTitle: 'Nema pronađenih igrača',
   noPlayersBody: 'Roster je prazan. Uvezi podatke svoje Hattrick ekipe kako bi započeo sa slaganjem postave.',

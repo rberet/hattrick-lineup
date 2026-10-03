@@ -308,15 +308,48 @@ function HomeContent() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border/40 py-6 mt-auto bg-card/60 backdrop-blur-md w-full">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 text-center text-xs text-muted-foreground max-w-7xl">
-          <div className="flex items-center justify-center gap-2 font-normal text-foreground mb-1">
+      <footer className="border-t border-border/40 py-8 mt-auto bg-card/60 backdrop-blur-md w-full">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 text-center text-xs text-muted-foreground max-w-7xl space-y-2.5">
+          <div className="flex items-center justify-center gap-2 font-normal text-foreground">
             <Trophy className="w-4 h-4 text-primary" aria-hidden="true" />
             <span>{t.footerTitle}</span>
           </div>
           <p className="text-muted-foreground font-normal">
             {t.footerSubtitle}
           </p>
+          <div className="pt-2.5 border-t border-border/30 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-xs font-normal text-muted-foreground">
+            <span>
+              {t.footerCreatedBy}{' '}
+              <a
+                href="https://rberet.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground hover:text-primary transition-colors underline decoration-border/60 underline-offset-4 font-normal"
+              >
+                Adi Glibanović - Redberet
+              </a>
+            </span>
+            <span className="text-muted-foreground/40">·</span>
+            <span>
+              <a
+                href="https://ariona.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground hover:text-primary transition-colors underline decoration-border/60 underline-offset-4 font-normal"
+              >
+                Ariona RB
+              </a>
+            </span>
+            <span className="text-muted-foreground/40">·</span>
+            <span className="font-normal">2026 - Lukavac, Bosnia and Herzegovina</span>
+            <span className="text-muted-foreground/40">·</span>
+            <a
+              href="mailto:rberet@rberet.com"
+              className="text-primary hover:underline transition-colors font-mono font-normal"
+            >
+              rberet@rberet.com
+            </a>
+          </div>
         </div>
       </footer>
     </div>

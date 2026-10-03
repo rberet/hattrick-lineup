@@ -47,8 +47,25 @@ function StructuredData() {
     codeRepository: 'https://github.com/rberet/hattrick-lineup',
     author: {
       '@type': 'Person',
-      name: 'rberet',
-      url: 'https://github.com/rberet',
+      name: 'Adi Glibanović - Redberet',
+      url: 'https://rberet.com',
+      email: 'rberet@rberet.com',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Lukavac',
+        addressCountry: 'Bosnia and Herzegovina',
+      },
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Ariona RB',
+      url: 'https://ariona.tech',
+      email: 'rberet@rberet.com',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Lukavac',
+        addressCountry: 'Bosnia and Herzegovina',
+      },
     },
     image: `${SITE_URL}/og-image.png`,
     screenshot: `${SITE_URL}/og-image.png`,

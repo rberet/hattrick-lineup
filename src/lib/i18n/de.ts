@@ -26,6 +26,7 @@ export const de: TranslationDict = {
   footerTitle: 'Hattrick Lineup & Rating Assistant',
   footerSubtitle:
     'Echtzeit-Berechnung der Spielbewertung, taktische Optimierungen und Kaderanalyse für Hattrick Online.',
+  footerCreatedBy: 'Erstellt von:',
 
   noPlayersTitle: 'Keine Spieler gefunden',
   noPlayersBody: 'Kader ist leer. Importieren Sie Ihre Hattrick-Teamdaten, um Aufstellungen zu erstellen.',

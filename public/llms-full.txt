@@ -123,3 +123,12 @@ A: A Defensive Coach provides +14% to all defensive sectors (Left, Center, Right
 
 Q: Does Hattrick Lineup Assistant require a login or API key?
 A: No. It is completely free, client-side, and requires no registration or OAuth credentials. Users can paste XML, CSV, or test with the pre-configured sample squad.
+
+---
+
+## 5. Authorship & Project Attribution
+- Lead Architect / Developer: Adi Glibanović - Redberet (https://rberet.com)
+- Organization: Ariona RB (https://ariona.tech)
+- Location & Year: 2026 - Lukavac, Bosnia and Herzegovina
+- Contact: rberet@rberet.com
+

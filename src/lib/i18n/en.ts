@@ -13,6 +13,7 @@ export const en = {
   footerTitle: 'Hattrick Lineup & Rating Assistant',
   footerSubtitle:
     'Real-time match rating calculations, tactical optimizations, and squad analysis for Hattrick Online.',
+  footerCreatedBy: 'Created by',
 
   // Player list
   noPlayersTitle: 'No players found',

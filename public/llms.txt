@@ -5,6 +5,10 @@
 ## Overview
 - Website: https://hattrick-lineup.vercel.app
 - Code Repository: https://github.com/rberet/hattrick-lineup
+- Author: Adi Glibanović - Redberet (https://rberet.com)
+- Organization: Ariona RB (https://ariona.tech)
+- Location & Year: 2026 - Lukavac, Bosnia and Herzegovina
+- Contact Email: rberet@rberet.com
 - License: MIT (Free and Open Source)
 - Technology: Next.js 16 (App Router), TypeScript, Tailwind CSS, Zustand (client-side localStorage persistence)
 - Privacy: 100% client-side execution; no cookies, no tracking, no backend server storage.

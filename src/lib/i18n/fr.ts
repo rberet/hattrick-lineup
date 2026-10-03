@@ -26,6 +26,7 @@ export const fr: TranslationDict = {
   footerTitle: 'Hattrick Lineup & Rating Assistant',
   footerSubtitle:
     'Calcul des notes de match en temps réel, optimisations tactiques et analyse de l\'effectif pour Hattrick Online.',
+  footerCreatedBy: 'Créé par :',
 
   noPlayersTitle: 'Aucun joueur trouvé',
   noPlayersBody: 'L\'effectif est vide. Importez les données de votre équipe Hattrick pour commencer à composer votre équipe.',
