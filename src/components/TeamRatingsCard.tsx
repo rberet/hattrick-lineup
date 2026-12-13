@@ -227,9 +227,9 @@ function RatingBox({
             transition={{ delay }}
             whileHover={{ scale: 1.02, y: -1 }}
           >
-            <p className="text-[9px] sm:text-[10px] uppercase font-normal text-muted-foreground mb-0.5 tracking-wider truncate">{label}</p>
+            <p className="text-[10px] uppercase font-normal text-muted-foreground mb-0.5 tracking-wider truncate">{label}</p>
             <p className={`text-base sm:text-lg font-normal ${styles.text} tracking-tight tabular-nums font-mono`}>{value.toFixed(1)}</p>
-            <p className="text-[8px] sm:text-[9px] font-normal text-muted-foreground/90 truncate mt-0.5">
+            <p className="text-[10px] font-normal text-muted-foreground truncate mt-0.5">
               {levelName}
             </p>
             

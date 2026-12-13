@@ -121,6 +121,7 @@ export function YouthAcademy() {
               ref={fileInputRef}
               type="file"
               accept=".csv,text/csv"
+              aria-label={t.youthImportCsv}
               onChange={handleFileUpload}
               className="hidden"
             />
@@ -148,7 +149,7 @@ export function YouthAcademy() {
         </CardHeader>
         {importError && (
           <CardContent className="pt-0">
-            <p className="text-xs text-destructive">{importError}</p>
+            <p role="alert" className="text-xs text-destructive">{importError}</p>
           </CardContent>
         )}
       </Card>
@@ -203,7 +204,7 @@ export function YouthAcademy() {
                         variant="outline"
                         className="text-[11px] font-normal bg-card"
                       >
-                        {p.name} ({p.age}y {p.ageDays}d)
+                        {p.name} ({p.age}{t.ageSuffix} {p.ageDays} {t.daysShort})
                       </Badge>
                     ))}
                   </div>
@@ -237,7 +238,7 @@ export function YouthAcademy() {
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2 flex-wrap">
                         <span>
-                          {ev.player.age}y {ev.player.ageDays}d
+                          {ev.player.age}{t.ageSuffix} {ev.player.ageDays} {t.daysShort}
                         </span>
                         {ev.player.lastMatchRating !== undefined && (
                           <span className="inline-flex items-center gap-0.5">
@@ -253,7 +254,7 @@ export function YouthAcademy() {
                         ) : (
                           <span className="inline-flex items-center gap-1">
                             <Calendar className="w-3 h-3" aria-hidden="true" />
-                            {ev.player.daysToPromotion}d ({ev.promotionDate})
+                            {ev.player.daysToPromotion} {t.daysShort} ({ev.promotionDate})
                           </span>
                         )}
                       </p>

@@ -48,6 +48,21 @@ export function PlayerCard({
   const hasYellowCard = player.cards === 1;
   const isUnavailable = isInjured || isSuspended;
 
+  const interactiveProps = onClick
+    ? {
+        role: 'button' as const,
+        tabIndex: 0,
+        'aria-pressed': selected,
+        'aria-label': `${player.firstName} ${player.lastName}`,
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick();
+          }
+        },
+      }
+    : {};
+
   if (compact) {
     return (
       <motion.div
@@ -55,20 +70,21 @@ export function PlayerCard({
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         whileHover={{ scale: 1.02 }}
-        className={`flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl cursor-pointer transition-all border shadow-xs min-w-0 ${
+        className={`flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl cursor-pointer transition-all border shadow-xs min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
           selected 
             ? 'bg-primary/10 border-primary ring-1 ring-primary' 
             : 'bg-card hover:bg-accent hover:border-accent-foreground/20 border-border'
-        } ${isUnavailable ? 'opacity-60 grayscale' : ''}`}
+        } ${isUnavailable ? 'opacity-70 grayscale' : ''}`}
         onClick={onClick}
         draggable={draggable}
         onDragStart={onDragStart as any} // eslint-disable-line @typescript-eslint/no-explicit-any
+        {...interactiveProps}
       >
         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center border border-border shadow-inner relative shrink-0">
-          <User className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+          <User className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" aria-hidden="true" />
           {player.positionRatings && (
-            <div className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-blue-500 border border-white flex items-center justify-center" title={t.importedRatingsAvailable}>
-              <Star className="w-2 h-2 text-white fill-current" />
+            <div className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-blue-600 border border-white flex items-center justify-center" title={t.importedRatingsAvailable}>
+              <Star className="w-2 h-2 text-white fill-current" aria-hidden="true" />
             </div>
           )}
         </div>
@@ -81,25 +97,25 @@ export function PlayerCard({
               {ratingValue.toFixed(1)}
             </span>
             {player.specialty !== 'none' && (
-              <span className={`text-[9px] uppercase font-normal px-1 py-0.5 rounded-xs border truncate max-w-16 ${SPECIALTY_COLORS[player.specialty]}`}>
+              <span className={`text-[10px] uppercase font-normal px-1 py-0.5 rounded-xs border truncate max-w-16 ${SPECIALTY_COLORS[player.specialty]}`}>
                 {player.specialty.substring(0, 3)}
               </span>
             )}
             <div className="flex items-center gap-1 ml-auto shrink-0">
               {isInjured && (
-                <div className="flex items-center text-[9px] font-normal text-red-600 bg-red-100 px-1 py-0.5 rounded-xs border border-red-200">
-                  <Plus className="w-2 h-2 mr-0.5" />
+                <div className="flex items-center text-[10px] font-normal text-red-700 dark:text-red-200 bg-red-100 dark:bg-red-950/70 px-1 py-0.5 rounded-xs border border-red-300 dark:border-red-800">
+                  <Plus className="w-2.5 h-2.5 mr-0.5" aria-hidden="true" />
                   {player.injuryLevel}
                 </div>
               )}
               {isBruised && (
-                <div className="flex items-center text-[9px] font-normal text-orange-600 bg-orange-100 px-1 py-0.5 rounded-xs border border-orange-200" title={t.bruisedTitle}>
-                  <Plus className="w-2 h-2 mr-0.5" />
+                <div className="flex items-center text-[10px] font-normal text-orange-800 dark:text-orange-200 bg-orange-100 dark:bg-orange-950/70 px-1 py-0.5 rounded-xs border border-orange-300 dark:border-orange-800" title={t.bruisedTitle}>
+                  <Plus className="w-2.5 h-2.5 mr-0.5" aria-hidden="true" />
                   0
                 </div>
               )}
-              {hasYellowCard && <div className="w-2.5 h-3.5 bg-yellow-400 rounded-xs border border-yellow-600" title={t.yellowCard} />}
-              {isSuspended && <div className="w-2.5 h-3.5 bg-red-500 rounded-xs border border-red-700" title={t.suspended} />}
+              {hasYellowCard && <div className="w-2.5 h-3.5 bg-yellow-400 rounded-xs border border-yellow-600" title={t.yellowCard} aria-label={t.yellowCard} />}
+              {isSuspended && <div className="w-2.5 h-3.5 bg-red-600 rounded-xs border border-red-800" title={t.suspended} aria-label={t.suspended} />}
             </div>
           </div>
         </div>
@@ -113,12 +129,13 @@ export function PlayerCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -3, transition: { duration: 0.2 } }}
-      className={`relative group overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs transition-all min-w-0 ${
+      className={`relative group overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs transition-all min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
         selected ? 'ring-2 ring-primary border-primary shadow-md' : 'hover:shadow-md hover:border-primary/50'
       } ${isUnavailable ? 'opacity-70' : ''}`}
       onClick={onClick}
       draggable={draggable}
       onDragStart={onDragStart as any} // eslint-disable-line @typescript-eslint/no-explicit-any
+      {...interactiveProps}
     >
       {/* Card Header Background Pattern */}
       <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent pointer-events-none" />

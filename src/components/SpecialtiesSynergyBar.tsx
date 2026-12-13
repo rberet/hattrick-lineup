@@ -87,6 +87,7 @@ export function SpecialtiesSynergyBar({ players, lineup }: SpecialtiesSynergyBar
                 type="button"
                 size="sm"
                 variant={active ? 'default' : 'ghost'}
+                aria-pressed={active}
                 onClick={() => setWeather(value)}
                 title={t.weather[value]}
                 className={`h-6 px-2 text-[10px] font-normal ${
@@ -160,15 +161,15 @@ export function SpecialtiesSynergyBar({ players, lineup }: SpecialtiesSynergyBar
       )}
 
       {hasNoHead && startingPlayers.length >= 8 && (
-        <div className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5 font-normal">
-          <ShieldAlert className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div role="status" className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5 font-normal">
+          <ShieldAlert className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           <span>{t.headWarning}</span>
         </div>
       )}
 
       {hasNoQuick && startingPlayers.length >= 8 && (
-        <div className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-sky-300 bg-sky-500/10 border border-sky-500/20 rounded-lg px-2.5 py-1.5 font-normal">
-          <Zap className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
+        <div role="status" className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-sky-300 bg-sky-500/10 border border-sky-500/20 rounded-lg px-2.5 py-1.5 font-normal">
+          <Zap className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
           <span>{t.quickWarning}</span>
         </div>
       )}

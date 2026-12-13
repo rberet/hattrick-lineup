@@ -662,12 +662,18 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
             const isSuspended = player && player.cards >= 2;
 
             return (
-              <TooltipProvider key={slot.position}>
+              <div
+                key={slot.position}
+                className="absolute transform -translate-x-1/2 -translate-y-1/2"
+                style={{ left: `${slot.x}%`, top: `${slot.y}%`, zIndex: isSelected ? 30 : 10 }}
+              >
+              <TooltipProvider>
                 <Tooltip delayDuration={200}>
                   <TooltipTrigger asChild>
                     <motion.div
                       role="button"
                       tabIndex={0}
+                      aria-pressed={isSelected}
                       aria-label={`${t.position[slot.position]}: ${player ? `${player.firstName} ${player.lastName}` : t.selectForPosition}`}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
@@ -675,14 +681,12 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                           handlePositionClick(slot.position);
                         }
                       }}
-                      className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10 focus-visible:outline-2 focus-visible:outline-amber-300 focus-visible:outline-offset-4 rounded-2xl"
-                      style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
+                      className="cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300 focus-visible:outline-offset-4 rounded-2xl"
                       onClick={() => handlePositionClick(slot.position)}
                       onDragOver={handleDragOver}
                       onDrop={() => handleDrop(slot.position)}
                       animate={{ 
                         scale: isSelected ? 1.18 : 1,
-                        zIndex: isSelected ? 30 : 10
                       }}
                       whileHover={{ scale: 1.12 }}
                       transition={{ type: 'spring', stiffness: 320, damping: 22 }}
@@ -772,22 +776,6 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                           />
                         )}
                       </div>
-                      
-                      {player && (
-                        <motion.button
-                          aria-label={`${t.remove} ${player.firstName} ${player.lastName}`}
-                          initial={{ opacity: 0, scale: 0 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          whileHover={{ scale: 1.25 }}
-                          className="absolute -bottom-2.5 -right-2.5 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center text-white shadow-xl border-2 border-white z-30 cursor-pointer hover:bg-red-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            removeLineupPlayer(lineupId, slot.position);
-                          }}
-                        >
-                          <X className="w-3.5 h-3.5" aria-hidden="true" />
-                        </motion.button>
-                      )}
                     </motion.div>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="bg-slate-900/95 text-slate-100 border border-slate-700/80 backdrop-blur-md shadow-2xl p-3 font-normal">
@@ -828,6 +816,23 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
+              {player && (
+                <motion.button
+                  type="button"
+                  aria-label={`${t.remove} ${player.firstName} ${player.lastName}`}
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  whileHover={{ scale: 1.25 }}
+                  className="absolute -bottom-2.5 -right-2.5 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center text-white shadow-xl border-2 border-white z-30 cursor-pointer hover:bg-red-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeLineupPlayer(lineupId, slot.position);
+                  }}
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </motion.button>
+              )}
+              </div>
             );
           })}
         </div>
@@ -1112,10 +1117,19 @@ function PlayerSelectItem({
   const { order, score } = recommendation;
 
   return (
-    <motion.div 
+    <motion.div
+      role="button"
+      tabIndex={0}
+      aria-label={`${player.firstName} ${player.lastName}, ${score.toFixed(1)}, ${t.order[order]}`}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(player, order);
+        }
+      }}
       initial={{ opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:bg-accent hover:border-primary/30 transition-all cursor-pointer group font-normal"
+      className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:bg-accent hover:border-primary/30 transition-all cursor-pointer group font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       onClick={() => onSelect(player, order)}
     >
       <div className="relative w-10 h-10 shrink-0 rounded-full bg-muted flex items-center justify-center border group-hover:border-primary group-hover:bg-primary/10 transition-colors">

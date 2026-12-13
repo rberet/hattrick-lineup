@@ -475,7 +475,7 @@ export const en = {
     low: 'Low priority',
   },
   staffNote:
-    'Effects follow the official Hattrick Staff rules: specialist level 1–5, max 4 specialists total (2 assistant coaches, 1 of every other type), wages double per level. Numbers are guidance, not a promise.',
+    'Effects follow the official Hattrick Staff rules: specialist level 1-5, max 4 specialists total (2 assistant coaches, 1 of every other type), wages double per level. Numbers are guidance, not a promise.',
 
   // Theme
   themeLabel: 'Theme',
@@ -633,7 +633,7 @@ export const en = {
     rain: 'Rain',
   },
   cornerThreat: 'Corner Threat',
-  quickWarning: 'No Quick specialist in starting XI — higher risk against opponent Quick SE.',
+  quickWarning: 'No Quick specialist in starting XI - higher risk against opponent Quick SE.',
 
   // Objective-Based Auto-Optimize
   optimizeObjectiveLabel: 'Optimization Goal',
@@ -655,6 +655,7 @@ export const en = {
   healingTsiBefore: 'TSI before',
   healingTsiAfter: 'TSI after',
 
+  skipToMainContent: 'Skip to main content',
   close: 'Close',
   save: 'Save',
 } as const;

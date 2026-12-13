@@ -85,6 +85,14 @@ function HomeContent({ children }: { children?: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-transparent flex flex-col font-sans">
+      {/* WCAG 2.4.1 Skip to main content link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-ring text-sm"
+      >
+        {t.skipToMainContent}
+      </a>
+
       {/* Header */}
       <header className="border-b border-border/50 bg-card/85 backdrop-blur-xl sticky top-0 z-50 shadow-xs">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-2.5 sm:py-3 max-w-7xl">
@@ -259,7 +267,7 @@ function HomeContent({ children }: { children?: ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 max-w-7xl w-full">
+      <main id="main-content" tabIndex={-1} className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 max-w-7xl w-full focus:outline-none">
         <Tabs defaultValue="lineup" className="w-full">
           <div className="flex justify-center w-full overflow-x-auto pb-1 mb-6 sm:mb-8 no-scrollbar">
             <TabsList className="flex w-full min-w-[500px] max-w-5xl grid-cols-5 p-1.5 bg-muted/60 backdrop-blur-md rounded-2xl border border-border/50 shadow-inner">

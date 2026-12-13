@@ -157,7 +157,7 @@
   --accent: oklch(0.24 0.045 152.00);
   --accent-foreground: oklch(0.98 0.005 160.00);
   
-  --destructive: oklch(0.62 0.22 25.00);
+  --destructive: oklch(0.54 0.22 25.00);
   --destructive-foreground: oklch(0.99 0 0);
   
   --border: oklch(0.28 0.025 160.00);
@@ -209,6 +209,16 @@
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* WCAG 2.3.3: Respect OS-level reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

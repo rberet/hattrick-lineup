@@ -7,7 +7,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hattrick-a
 
 export const SITE_NAME = 'Hattrick Lineup Assistant';
 
-export const SITE_TITLE = 'Hattrick Lineup Assistant – Lineup Builder & Match Predictor';
+export const SITE_TITLE = 'Hattrick Lineup Assistant - Lineup Builder & Match Predictor';
 
 export const SITE_DESCRIPTION =
   'Free Hattrick lineup builder: auto-optimize your XI, see real-time team ratings, predict matches with xG and audit your squad. Import CHPP XML, CSV or JSON.';

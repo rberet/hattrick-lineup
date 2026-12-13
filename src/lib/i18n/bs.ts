@@ -9,7 +9,7 @@ export const bsReasons: ReasonStrings = {
   lowTsi: 'TSI među najnižima u rosteru',
   poorWageEfficiency: 'Slab odnos plate i učinka',
   injuredWeeks: (weeks) => `Povrijeđen još ${weeks} sedmica`,
-  suspended: 'Suspendiran',
+  suspended: 'Suspendovan',
   lowerOverallValue: 'Relativno niža ukupna vrijednost u rosteru',
 };
 
@@ -65,8 +65,8 @@ export const bs: TranslationDict = {
     powerful: 'Snažan',
     unpredictable: 'Nepredvidiv',
     head: 'Glavonja',
-    regainer: 'Regainer',
-    support: 'Support',
+    regainer: 'Otporan',
+    support: 'Podrška',
   },
 
   bruisedTitle: 'Lakše povrijeđen (može igrati)',
@@ -238,15 +238,15 @@ export const bs: TranslationDict = {
   playStyleLabel: 'Stil igre',
   tacticName: {
     normal: 'Normalno',
-    pressing: 'Pressing',
+    pressing: 'Presing',
     counterAttacks: 'Kontranapadi',
     attackOnWings: 'Napadi po krilu',
     attackInTheMiddle: 'Napadi po sredini',
     playCreatively: 'Kreativno',
-    longShots: 'Udari iz daljine',
+    longShots: 'Udarci iz daljine',
   },
   playStyleName: {
-    defensive: 'Obrambeno',
+    defensive: 'Odbrambeno',
     neutral: 'Neutralno',
     offensive: 'Napadački',
   },
@@ -284,7 +284,7 @@ export const bs: TranslationDict = {
   copyToClipboard: 'Kopiraj u međuspremnik',
   selectForPosition: 'Odaberi za',
   noPlayersForPosition: 'Nema dostupnih igrača koji odgovaraju ovoj poziciji',
-  benchReserves: 'Klupe / Rezerve',
+  benchReserves: 'Klupa / Rezerve',
   dragPlayersHint: 'Prevuci igrače na teren ili klikni na poziciju',
   instructions: 'Instrukcije',
   clear: 'Očisti',
@@ -300,7 +300,7 @@ export const bs: TranslationDict = {
   applyFormation: 'Primijeni formaciju',
   specialtiesSynergy: 'Specijalnosti & Sinergija događaja',
   headSpecialists: 'Glava',
-  headWarning: '0 igrača sa specijalnošću Glava u 11: Visok rizik kod kornera i prekida!',
+  headWarning: '0 igrača sa specijalnošću Glavonja u 11: visok rizik kod kornera i prekida!',
   headAdvantage: 'Prednost u skoku aktivna za prekide i kornere',
   tacticsAndCoach: 'Taktika & Trener',
   captainShort: 'Kapiten (C)',
@@ -474,7 +474,7 @@ export const bs: TranslationDict = {
     low: 'Niski prioritet',
   },
   staffNote:
-    'Efekti prate zvanična Hattrick pravila o osoblju: nivo 1–5, maksimalno 4 specijalista (2 pomoćna trenera, po 1 od ostalih), plata se udvostručuje svakim nivoom. Brojke su smjernica, ne garancija.',
+    'Efekti prate zvanična Hattrick pravila o osoblju: nivo 1-5, maksimalno 4 specijalista (2 pomoćna trenera, po 1 od ostalih), plata se udvostručuje svakim nivoom. Brojke su smjernica, ne garancija.',
 
   // Theme
   themeLabel: 'Tema',
@@ -585,7 +585,7 @@ export const bs: TranslationDict = {
   geoTacticsTerm: 'Taktički modifikatori i stil trenera',
   geoTacticsDesc: 'Defanzivni trener daje +14% odbrani i -8% napadu. Ofanzivni trener daje +8% napadu i -11% odbrani. Kontranapadi smanjuju vezni red za -7% u zamjenu za pretvaranje izgubljenog posjeda u brze šanse.',
   geoSpecialtiesTerm: 'Sinergija specijalnosti i ranjivosti',
-  geoSpecialtiesDesc: 'Igrači sa specijalnošću "Head" ključni su za realizaciju i odbranu kornera. "Quick" kreiraju brze kontranapade. "Technical" koriste prednost po suncu, dok "Powerful" dominiraju po kiši.',
+  geoSpecialtiesDesc: 'Igrači sa specijalnošću Glavonja ključni su za realizaciju i odbranu kornera. Brzi igrači kreiraju brze kontranapade. Tehničari koriste prednost po suncu, dok Snažni dominiraju po kiši.',
   geoPredictionTerm: 'Poisson model očekivanih golova (xG)',
   geoPredictionDesc: 'Ocjene napada upoređuju se sa ocjenama protivničke odbrane po sektorima stvarajući xG vrijednosti. Dvodimenzionalna Poissonova distribucija zatim izračunava tačne vjerovatnoće ishoda i rezultata.',
   formationGuideTitle: 'Taktička matrica formacija',
@@ -631,7 +631,7 @@ export const bs: TranslationDict = {
     rain: 'Kiša',
   },
   cornerThreat: 'Opasnost kornera',
-  quickWarning: 'Nemaš Quick igrača u prvih 11 — veći rizik od protivničkog brzog SE-a.',
+  quickWarning: 'Nemaš Brzog igrača u prvih 11 - veći rizik od protivničkog brzog specijalnog događaja.',
 
   // Optimizacija po cilju
   optimizeObjectiveLabel: 'Cilj optimizacije',
@@ -653,6 +653,7 @@ export const bs: TranslationDict = {
   healingTsiBefore: 'TSI prije',
   healingTsiAfter: 'TSI poslije',
 
+  skipToMainContent: 'Preskoči na glavni sadržaj',
   close: 'Zatvori',
   save: 'Sačuvaj',
 };

@@ -265,7 +265,7 @@ export function estimatePromotionDate(
 }
 
 /**
- * Evaluate a single youth player's prospect value (0–100) based on:
+ * Evaluate a single youth player's prospect value (0-100) based on:
  * - Top known skill ceilings (max or current if max unknown)
  * - Specialty bonus (Quick, Technical, Head, Powerful, Unpredictable)
  * - Age at promotion (17.000 is gold standard; >17.50 loses market value rapidly)
@@ -381,10 +381,10 @@ export function recommendYouthTraining(
         // Known open trainable gap
         demand = (range.max - range.current) * (range.max >= 6 ? 1.5 : 1.0);
       } else if (range.max !== null && range.current === null && range.max >= 5) {
-        // Known high ceiling, current level unrevealed — high priority to train & reveal
+        // Known high ceiling, current level unrevealed - high priority to train & reveal
         demand = (range.max - 3) * 1.3;
       } else if (range.current !== null && range.max === null && range.current >= 4) {
-        // Known decent current, ceiling unrevealed — good secondary target to reveal max
+        // Known decent current, ceiling unrevealed - good secondary target to reveal max
         demand = 1.6;
       }
 

@@ -474,7 +474,7 @@ export const fr: TranslationDict = {
     low: 'Priorité faible',
   },
   staffNote:
-    'Les effets suivent les règles officielles du personnel Hattrick : niveau 1–5, max 4 spécialistes (2 adjoints, 1 de chaque autre), salaires doublés par niveau. Ces chiffres sont indicatifs.',
+    'Les effets suivent les règles officielles du personnel Hattrick : niveau 1-5, max 4 spécialistes (2 adjoints, 1 de chaque autre), salaires doublés par niveau. Ces chiffres sont indicatifs.',
 
   // Theme
   themeLabel: 'Thème',
@@ -500,14 +500,14 @@ export const fr: TranslationDict = {
   // SEO & Educational Content
   seoTitle: 'Le créateur de composition, calculateur de notes et prédicteur de match complet pour Hattrick',
   seoDescription:
-    'Hattrick Lineup Assistant est un outil en ligne gratuit pour les managers de Hattrick, le légendaire jeu de gestion de football en ligne. Importez votre effectif, composez le onze de départ optimal sur un terrain interactif, comparez les formations, obtenez les notes de milieu, défense et attaque en temps réel et prédisez les résultats avant le jour du match – tout cela dans votre navigateur, vos données restant sur votre appareil.',
+    'Hattrick Lineup Assistant est un outil en ligne gratuit pour les managers de Hattrick, le légendaire jeu de gestion de football en ligne. Importez votre effectif, composez le onze de départ optimal sur un terrain interactif, comparez les formations, obtenez les notes de milieu, défense et attaque en temps réel et prédisez les résultats avant le jour du match - tout cela dans votre navigateur, vos données restant sur votre appareil.',
   featuresTitle: 'Tout ce dont un manager Hattrick a besoin',
   featureLineupBuilderTitle: 'Créateur interactif de composition',
   featureLineupBuilderDesc:
     'Glissez-déposez les joueurs sur un terrain visuel. Choisissez parmi 8 formations Hattrick, appliquez des consignes individuelles (offensif, défensif, vers l\'aile ou le centre) et observez la note d\'adéquation en direct à chaque poste.',
   featureAutoOptimizeTitle: 'Auto-optimisation tactique',
   featureAutoOptimizeDesc:
-    'En un clic, assignez votre meilleur onze de départ globalement – l\'optimiseur résout le problème d\'assignation complet pour la tactique et le style de jeu choisis, afin qu\'aucun poste ne bloque un joueur essentiel à la note globale.',
+    'En un clic, assignez votre meilleur onze de départ globalement - l\'optimiseur résout le problème d\'assignation complet pour la tactique et le style de jeu choisis, afin qu\'aucun poste ne bloque un joueur essentiel à la note globale.',
   featureTeamRatingsTitle: 'Notes d\'équipe en temps réel',
   featureTeamRatingsDesc:
     'Les notes du milieu, de la défense (gauche/centre/droite) et de l\'attaque (gauche/centre/droite) se mettent à jour instantanément lorsque vous modifiez la composition, les consignes, la tactique ou le style de jeu. Forme, endurance, loyauté et bonus club formateur sont inclus.',
@@ -516,29 +516,29 @@ export const fr: TranslationDict = {
     'Comparez vos notes à celles de n\'importe quel adversaire, ajustez l\'avantage du terrain et obtenez la possession, les Expected Goals ainsi que les probabilités de victoire, nul et défaite calculées via un modèle de Poisson.',
   featureSquadAuditTitle: 'Audit de l\'effectif & candidats au départ',
   featureSquadAuditDesc:
-    'Un score de conservation classe chaque joueur selon sa qualité au poste, sa polyvalence, son potentiel d\'âge, son TSI, sa forme, son efficacité salariale et sa disponibilité – facilitant ainsi les décisions de transfert et de libération.',
+    'Un score de conservation classe chaque joueur selon sa qualité au poste, sa polyvalence, son potentiel d\'âge, son TSI, sa forme, son efficacité salariale et sa disponibilité - facilitant ainsi les décisions de transfert et de libération.',
   featureDataImportTitle: 'Importation de données flexible',
   featureDataImportDesc:
-    'Importez votre effectif depuis un fichier CHPP XML, des exports CSV localisés (Hattrick Organizer, Hattrick Youthclub, etc.) ou du JSON – avec détection automatique du format et de la langue.',
+    'Importez votre effectif depuis un fichier CHPP XML, des exports CSV localisés (Hattrick Organizer, Hattrick Youthclub, etc.) ou du JSON - avec détection automatique du format et de la langue.',
   featureBbcodeExportTitle: 'Exportation de composition en BBCode',
   featureBbcodeExportDesc:
     'Copiez votre composition sous forme de tableau BBCode prêt à coller pour les forums Hattrick, incluant l\'en-tête du match, les remplaçants par rôle, le capitaine et le tireur de coup franc.',
   featurePrivacyTitle: 'Privé, local & multilingue',
   featurePrivacyDesc:
-    'Les données de votre effectif sont traitées dans votre navigateur et enregistrées localement – aucun compte, aucun stockage sur serveur. Interface disponible en français, anglais, bosnien, allemand et espagnol, avec modes clair et sombre.',
+    'Les données de votre effectif sont traitées dans votre navigateur et enregistrées localement - aucun compte, aucun stockage sur serveur. Interface disponible en français, anglais, bosnien, allemand et espagnol, avec modes clair et sombre.',
   howToTitle: 'Comment bâtir votre composition optimale sur Hattrick',
   step1:
-    'Importez vos joueurs – télé-ersez un export CHPP XML ou CSV depuis Hattrick, collez du JSON ou chargez l\'équipe d\'exemple intégrée pour tester l\'application.',
-  step2: 'Créez une composition – choisissez un nom et une formation (4-4-2, 3-5-2, 4-3-3 et plus).',
+    'Importez vos joueurs - télé-ersez un export CHPP XML ou CSV depuis Hattrick, collez du JSON ou chargez l\'équipe d\'exemple intégrée pour tester l\'application.',
+  step2: 'Créez une composition - choisissez un nom et une formation (4-4-2, 3-5-2, 4-3-3 et plus).',
   step3:
-    'Composez votre onze – glissez des joueurs sur le terrain ou cliquez sur un poste pour voir la liste classée des candidats avec leurs consignes recommandées.',
+    'Composez votre onze - glissez des joueurs sur le terrain ou cliquez sur un poste pour voir la liste classée des candidats avec leurs consignes recommandées.',
   step4:
-    'Optimisez – utilisez l\'Auto-optimisation ou la Meilleure formation pour laisser le moteur déterminer l\'équipe la plus compétitive pour votre tactique et style.',
+    'Optimisez - utilisez l\'Auto-optimisation ou la Meilleure formation pour laisser le moteur déterminer l\'équipe la plus compétitive pour votre tactique et style.',
   step5:
-    'Analysez et partagez – vérifiez les notes d\'équipe, simulez le match contre votre adversaire et copiez la composition en BBCode pour le forum Hattrick.',
+    'Analysez et partagez - vérifiez les notes d\'équipe, simulez le match contre votre adversaire et copiez la composition en BBCode pour le forum Hattrick.',
   formationsSectionTitle: 'Formations Hattrick supportées',
   formationsSectionSubtitle:
-    'Changez de formation à tout moment – les joueurs compatibles sont conservés et l\'outil Meilleure formation classe les huit systèmes pour votre effectif actuel.',
+    'Changez de formation à tout moment - les joueurs compatibles sont conservés et l\'outil Meilleure formation classe les huit systèmes pour votre effectif actuel.',
   formation442Note: 'classique équilibré avec un jeu d\'ailes solide',
   formation352Note: 'contrôle du milieu de terrain et projections d\'ailiers',
   formation433Note: 'largeur offensive et solide trio au milieu',
@@ -551,7 +551,7 @@ export const fr: TranslationDict = {
   engineSectionP1:
     'La puissance d\'une équipe dans Hattrick est déterminée par sept secteurs : le milieu de terrain, trois secteurs défensifs et trois secteurs offensifs. Cet assistant modélise le moteur de match officiel : la compétence effective de chaque joueur combine ses compétences de base avec sa forme, son endurance, sa loyauté et le bonus du club formateur, puis des coefficients spécifiques les répartissent sur chaque secteur. Les consignes individuelles, la tactique d\'équipe, le style de jeu, les spécialités et les notes importées déterminent le score affiché sur chaque poste.',
   engineSectionP2:
-    'Le simulateur de match va encore plus loin : la comparaison attaque contre défense adverse produit des Expected Goals, et une distribution de Poisson les convertit en probabilités de victoire, nul et défaite avec estimation de la possession – vous permettant de comparer vos options objectivement avant de valider vos ordres dans le jeu.',
+    'Le simulateur de match va encore plus loin : la comparaison attaque contre défense adverse produit des Expected Goals, et une distribution de Poisson les convertit en probabilités de victoire, nul et défaite avec estimation de la possession - vous permettant de comparer vos options objectivement avant de valider vos ordres dans le jeu.',
   faqSectionTitle: 'Foire aux questions (FAQ)',
   faqQ1: 'Qu\'est-ce que Hattrick Lineup Assistant ?',
   faqA1:
@@ -561,7 +561,7 @@ export const fr: TranslationDict = {
     'Cliquez sur le bouton "Importer des joueurs" : téléversez un fichier CHPP XML, un export CSV (ex: Hattrick Organizer, Hattrick Youthclub) ou collez directement du JSON. L\'application détecte automatiquement le format, et vous pouvez aussi tester avec une équipe d\'exemple.',
   faqQ3: 'Mes données d\'équipe sont-elles sécurisées et privées ?',
   faqA3:
-    'Oui. L\'assistant fonctionne entièrement dans votre navigateur – les données, compositions et paramètres sont enregistrés exclusivement dans le stockage local de votre navigateur. Rien n\'est envoyé sur un serveur, aucun compte n\'est requis et rien n\'est partagé.',
+    'Oui. L\'assistant fonctionne entièrement dans votre navigateur - les données, compositions et paramètres sont enregistrés exclusivement dans le stockage local de votre navigateur. Rien n\'est envoyé sur un serveur, aucun compte n\'est requis et rien n\'est partagé.',
   faqQ4: 'Comment sont calculées les notes de l\'équipe ?',
   faqA4:
     'La compétence effective de chaque joueur dépend de ses compétences de base modulées par la forme, l\'endurance, la loyauté et le bonus du club d\'origine. Des pondérations de positionnement répartissent ensuite cette contribution sur le milieu, la défense et l\'attaque. La tactique choisie, le style de jeu, les consignes et l\'expérience ajustent ces scores.',
@@ -573,7 +573,7 @@ export const fr: TranslationDict = {
     'Huit formations sont disponibles : 3-5-2, 3-4-3, 4-4-2, 4-3-3, 4-5-1, 5-4-1, 5-3-2 et 2-5-3. Les tactiques comprennent Normal, Pressing, Contre-attaques, Attaque sur les ailes, Attaque au centre, Jeu créatif et Tirs de loin, associées à un style défensif, neutre ou offensif.',
   faqQ7: 'Puis-je partager ma composition sur le forum Hattrick ?',
   faqA7:
-    'Oui – la fonction "Copier BBCode" génère un tableau prêt à être publié sur le forum Hattrick avec votre onze de départ, un en-tête de match optionnel, les remplaçants par rôle, le capitaine et le tireur de coup franc.',
+    'Oui - la fonction "Copier BBCode" génère un tableau prêt à être publié sur le forum Hattrick avec votre onze de départ, un en-tête de match optionnel, les remplaçants par rôle, le capitaine et le tireur de coup franc.',
   faqQ8: 'L\'outil est-il gratuit et open source ?',
   faqA8:
     'L\'assistant est entièrement gratuit et son code source est disponible sur GitHub sous licence MIT. Si l\'outil vous est utile, vous pouvez soutenir son développement via le bouton "Offrez-moi un café".',
@@ -626,7 +626,7 @@ export const fr: TranslationDict = {
     rain: 'Pluie',
   },
   cornerThreat: 'Menace sur corner',
-  quickWarning: 'Aucun joueur Rapide titulaire — risque accru face aux événements Rapides adverses.',
+  quickWarning: 'Aucun joueur Rapide titulaire - risque accru face aux événements Rapides adverses.',
   optimizeObjectiveLabel: 'Objectif d\'optimisation',
   optimizeObjective: {
     balanced: 'Équilibré',
@@ -644,6 +644,7 @@ export const fr: TranslationDict = {
   healingTsiBefore: 'TSI avant',
   healingTsiAfter: 'TSI après',
 
+  skipToMainContent: 'Aller au contenu principal',
   close: 'Fermer',
   save: 'Enregistrer',
 };

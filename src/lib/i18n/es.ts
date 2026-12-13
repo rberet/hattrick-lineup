@@ -474,7 +474,7 @@ export const es: TranslationDict = {
     low: 'Prioridad baja',
   },
   staffNote:
-    'Los efectos siguen las reglas oficiales de personal de Hattrick: nivel 1–5, máx. 4 especialistas (2 asistentes, 1 de cada otro), sueldos duplicados por nivel. Son cifras orientativas, no una garantía.',
+    'Los efectos siguen las reglas oficiales de personal de Hattrick: nivel 1-5, máx. 4 especialistas (2 asistentes, 1 de cada otro), sueldos duplicados por nivel. Son cifras orientativas, no una garantía.',
 
   // Theme
   themeLabel: 'Tema',
@@ -626,7 +626,7 @@ export const es: TranslationDict = {
     rain: 'Lluvia',
   },
   cornerThreat: 'Peligro en córners',
-  quickWarning: 'Sin especialistas Rápidos en el once — mayor riesgo ante eventos Rápidos del rival.',
+  quickWarning: 'Sin especialistas Rápidos en el once - mayor riesgo ante eventos Rápidos del rival.',
   optimizeObjectiveLabel: 'Objetivo de optimización',
   optimizeObjective: {
     balanced: 'Equilibrado',
@@ -644,6 +644,7 @@ export const es: TranslationDict = {
   healingTsiBefore: 'TSI antes',
   healingTsiAfter: 'TSI después',
 
+  skipToMainContent: 'Saltar al contenido principal',
   close: 'Cerrar',
   save: 'Guardar',
 };

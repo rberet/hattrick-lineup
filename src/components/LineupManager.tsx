@@ -179,6 +179,7 @@ export function LineupManager() {
                     <div className="relative">
                       <Button
                         variant={currentLineupId === lineup.id ? 'default' : 'outline'}
+                        aria-pressed={currentLineupId === lineup.id}
                         className={`h-auto py-2 px-3 flex flex-col items-start gap-1 min-w-35 transition-all ${
                           currentLineupId === lineup.id 
                             ? 'shadow-md ring-2 ring-primary/20 border-primary' 
@@ -198,7 +199,7 @@ export function LineupManager() {
                         </div>
                       </Button>
                       
-                      <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100 transition-opacity">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button

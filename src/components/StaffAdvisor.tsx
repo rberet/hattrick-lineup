@@ -389,7 +389,7 @@ function HealingEstimatorCard({
                     {current.player.firstName} {current.player.lastName}
                   </span>{' '}
                   <span className="text-muted-foreground">
-                    ({current.player.age}y · {current.player.injuryLevel === 0 ? t.healingBruised : `+${current.player.injuryLevel}`})
+                    ({current.player.age}{t.ageSuffix} · {current.player.injuryLevel === 0 ? t.healingBruised : `+${current.player.injuryLevel}`})
                   </span>
                 </div>
                 {current.permanent ? (
@@ -399,14 +399,14 @@ function HealingEstimatorCard({
                 ) : (
                   <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                     <span>
-                      {t.healingBruised}: <strong>{current.daysToBruised}d</strong>
+                      {t.healingBruised}: <strong>{current.daysToBruised} {t.daysShort}</strong>
                     </span>
                     <span>
-                      {t.healingHealthy}: <strong>{current.daysToHealthy}d</strong>
+                      {t.healingHealthy}: <strong>{current.daysToHealthy} {t.daysShort}</strong>
                     </span>
                     {medicLevel < 5 && withMaxMedic.daysToHealthy < current.daysToHealthy && (
                       <Badge variant="outline" className="text-[10px] text-emerald-600 dark:text-emerald-400 border-emerald-500/30 font-normal">
-                        L5: {withMaxMedic.daysToHealthy}d (−{current.daysToHealthy - withMaxMedic.daysToHealthy}d)
+                        {t.staffLevelShort}5: {withMaxMedic.daysToHealthy} {t.daysShort} (-{current.daysToHealthy - withMaxMedic.daysToHealthy})
                       </Badge>
                     )}
                   </div>
@@ -423,6 +423,7 @@ function HealingEstimatorCard({
             <Input
               type="number"
               min={0}
+              aria-label={t.healingTsiBefore}
               placeholder={t.healingTsiBefore}
               value={tsiBefore}
               onChange={(e) => setTsiBefore(e.target.value)}
@@ -431,6 +432,7 @@ function HealingEstimatorCard({
             <Input
               type="number"
               min={0}
+              aria-label={t.healingTsiAfter}
               placeholder={t.healingTsiAfter}
               value={tsiAfter}
               onChange={(e) => setTsiAfter(e.target.value)}

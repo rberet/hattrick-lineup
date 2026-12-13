@@ -214,7 +214,7 @@ export function PlayerList({ onPlayerSelect, selectedPlayerId, filterPosition }:
               size="sm"
               className={`h-9 sm:h-10 px-3 shrink-0 text-xs sm:text-sm ${!showUnavailable ? 'text-muted-foreground' : ''}`}
               onClick={() => setShowUnavailable(!showUnavailable)}
-              aria-pressed={!showUnavailable}
+              aria-pressed={showUnavailable}
             >
               <AlertTriangle className={`w-3.5 h-3.5 mr-1.5 ${showUnavailable ? 'text-amber-500' : ''}`} aria-hidden="true" />
               <span>{t.unavailable}</span>
