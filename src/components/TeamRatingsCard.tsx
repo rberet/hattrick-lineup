@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useAppStore } from '@/lib/store';
 import { calculateTeamRatings, calculateEffectiveTeamRatings, getSkillLevelName, getRatingColor, type SkillLevelDict } from '@/lib/ratings';
+import { calculateIndirectSetPieces, calculateTeamExperience } from '@/lib/set-pieces';
 import { Shield, Swords, Target, TrendingUp, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -36,6 +37,19 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
     return calculateEffectiveTeamRatings(baseRatings, lineup.tacticType, lineup.playStyle);
   }, [baseRatings, lineup]);
 
+  const isp = useMemo(() => {
+    if (!lineup) return { attack: 0, defense: 0 };
+    return calculateIndirectSetPieces(players, lineup.players, lineup.setPiecesTaker);
+  }, [players, lineup]);
+
+  const teamExperience = useMemo(() => {
+    if (!lineup) return 0;
+    const onFieldIds = new Set(lineup.players.map((lp) => lp.playerId));
+    const onField = players.filter((p) => onFieldIds.has(p.id) && p.injuryLevel <= 0 && p.cards < 2);
+    const captain = lineup.captain ? onField.find((p) => p.id === lineup.captain) : undefined;
+    return calculateTeamExperience(onField, captain);
+  }, [players, lineup]);
+
   if (!lineup || !ratings) {
     return (
       <Card className="border-dashed h-full flex flex-col justify-center">
@@ -49,7 +63,9 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
 
   const totalDefense = ratings.rightDefense + ratings.centralDefense + ratings.leftDefense;
   const totalAttack = ratings.rightAttack + ratings.centralAttack + ratings.leftAttack;
-  const overallRating = (totalDefense + ratings.midfield * 3 + totalAttack) / 7;
+  // Weighted average across 9 effective units (3 defense + 3x midfield + 3 attack)
+  const overallRating = (totalDefense + ratings.midfield * 3 + totalAttack) / 9;
+  const hatStats = Math.round((totalDefense + ratings.midfield * 3 + totalAttack) * 4);
 
   return (
     <Card className="overflow-hidden border-border/60 shadow-xs hover:shadow-sm transition-shadow">
@@ -150,6 +166,32 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
             </p>
           </div>
         </div>
+
+        {/* HatStats, Team Experience & Indirect Set Pieces */}
+        <div className="pt-2 border-t border-dashed grid grid-cols-3 gap-2 text-center">
+          <div className="p-2 rounded-lg bg-muted/40 border border-border/50">
+            <p className="text-[9px] uppercase font-normal text-muted-foreground">HatStats</p>
+            <p className="text-sm font-normal text-foreground tabular-nums font-mono">{hatStats}</p>
+          </div>
+          <div className="p-2 rounded-lg bg-muted/40 border border-border/50">
+            <p className="text-[9px] uppercase font-normal text-muted-foreground">{t.ispAttack}</p>
+            <p className="text-sm font-normal text-rose-600 dark:text-rose-400 tabular-nums font-mono">
+              {isp.attack.toFixed(1)}
+            </p>
+          </div>
+          <div className="p-2 rounded-lg bg-muted/40 border border-border/50">
+            <p className="text-[9px] uppercase font-normal text-muted-foreground">{t.ispDefense}</p>
+            <p className="text-sm font-normal text-blue-600 dark:text-blue-400 tabular-nums font-mono">
+              {isp.defense.toFixed(1)}
+            </p>
+          </div>
+        </div>
+        {teamExperience > 0 && (
+          <div className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-muted/30 border border-border/40 text-muted-foreground">
+            <span>{t.teamExperience}</span>
+            <span className="font-mono text-foreground">{teamExperience.toFixed(2)}</span>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

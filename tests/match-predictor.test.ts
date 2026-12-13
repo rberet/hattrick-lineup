@@ -74,11 +74,14 @@ test('equal ratings with no home advantage are perfectly symmetric', () => {
   assert.ok(Math.abs(home.homeWinProbability - home.awayWinProbability) < 1e-12);
 });
 
-test('home advantage tilts possession and win probability', () => {
+test('home advantage tilts midfield and win probability without inflating defense or attack', () => {
   const neutral = calculateMatchPrediction(RATINGS, RATINGS, 1);
-  const boosted = calculateMatchPrediction(RATINGS, RATINGS, 1.5);
+  const boosted = calculateMatchPrediction(RATINGS, RATINGS, 1.2);
   assert.ok(boosted.homePossession > neutral.homePossession);
   assert.ok(boosted.homeWinProbability > neutral.homeWinProbability);
+  assert.equal(boosted.homeRatings.midfield, RATINGS.midfield * 1.2);
+  assert.equal(boosted.homeRatings.centralDefense, RATINGS.centralDefense);
+  assert.equal(boosted.homeRatings.centralAttack, RATINGS.centralAttack);
 });
 
 test('Poisson model constants are sane', () => {

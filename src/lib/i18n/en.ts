@@ -584,7 +584,7 @@ export const en = {
   geoMidfieldTerm: 'Midfield & Possession Formula',
   geoMidfieldDesc: 'Possession percentage is determined by the ratio of (Midfield)^3 against opponent (Midfield)^3. Approximately 10 regular match chances are distributed based on this ratio, plus home advantage adjustments.',
   geoTacticsTerm: 'Tactical Modifiers & Coach Styles',
-  geoTacticsDesc: 'Defensive coaches boost defense by +14% while lowering attack by -14%. Offensive coaches boost attack by +8% while lowering defense by -8%. Counter-Attacks penalizes midfield by -7% in exchange for converting lost possession into lethal counter opportunities.',
+  geoTacticsDesc: 'Defensive coaches boost defense by +14% while lowering attack by -8%. Offensive coaches boost attack by +8% while lowering defense by -11%. Counter-Attacks penalizes midfield by -7% in exchange for converting lost possession into lethal counter opportunities.',
   geoSpecialtiesTerm: 'Specialty Synergies & Vulnerabilities',
   geoSpecialtiesDesc: 'Head players are critical for converting and defending corner kicks. Quick players create fast-break scoring events. Technical players exploit weather advantages in the sun, while Powerful players dominate in the rain.',
   geoPredictionTerm: 'Poisson Expected Goals (xG)',
@@ -599,6 +599,62 @@ export const en = {
     'Hattrick Lineup Assistant is an unofficial fan tool and is not affiliated with Hattrick Ltd. Works great alongside Hattrick Organizer, Hattrick Youthclub and other CHPP applications. Available in English, Bosanski, Deutsch, Français and Español.',
 
   // Misc
+  // Youth Academy
+  youthTab: 'Youth',
+  youthTitle: 'Youth Academy Analyzer',
+  youthSubtitle: 'Import your Hattrick Youth CSV to rank prospects, track 17.000 promotion dates, and plan Primary + Secondary training.',
+  youthImportCsv: 'Import Youth CSV',
+  youthImportError: 'Could not parse youth players from this CSV file.',
+  youthEmptyTitle: 'No youth players imported yet',
+  youthEmptyBody: 'Export your Youth Academy squad CSV from Hattrick and import it here to get optimal Primary + Secondary training recommendations.',
+  youthTrainingPlan: 'Recommended Youth Training',
+  youthPrimaryTraining: 'Primary Training',
+  youthSecondaryTraining: 'Secondary Training',
+  youthKeyProspects: 'Key prospects',
+  youthReadyToPromote: 'Ready to promote',
+  youthTier: {
+    star: 'Star',
+    prospect: 'Prospect',
+    support: 'Support',
+    release: 'Low priority',
+  },
+
+  // Captain, ISP & Team Experience
+  ispAttack: 'ISP Att',
+  ispDefense: 'ISP Def',
+  teamExperience: 'Team Experience',
+
+  // Weather & SE Synergy
+  weatherLabel: 'Match Weather',
+  weather: {
+    sunny: 'Sunny',
+    partlyCloudy: 'Partly Cloudy',
+    overcast: 'Overcast',
+    rain: 'Rain',
+  },
+  cornerThreat: 'Corner Threat',
+  quickWarning: 'No Quick specialist in starting XI — higher risk against opponent Quick SE.',
+
+  // Objective-Based Auto-Optimize
+  optimizeObjectiveLabel: 'Optimization Goal',
+  optimizeObjective: {
+    balanced: 'Balanced XI',
+    maxWin: 'Max Win %',
+    maxMidfield: 'Max Midfield',
+    maxDefense: 'Max Defense',
+    maxAttack: 'Max Attack',
+  },
+
+  // Injury Healing Estimator
+  healingTitle: 'Injury Healing Estimator',
+  healingNoInjured: 'No injured or bruised players in your squad right now.',
+  healingBruised: 'Playable',
+  healingHealthy: 'Healthy',
+  healingPermanent: '40+ (no healing)',
+  healingTsiCalcLabel: 'Exact injury sublevel from TSI (10 × (1 − TSI after / TSI before))',
+  healingTsiBefore: 'TSI before',
+  healingTsiAfter: 'TSI after',
+
   close: 'Close',
   save: 'Save',
 } as const;

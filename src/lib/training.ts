@@ -104,22 +104,40 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Age factor: younger players train faster */
-export function getAgeTrainingFactor(age: number): number {
-  if (age <= 17) return 1.5;
-  if (age <= 18) return 1.4;
-  if (age <= 19) return 1.3;
-  if (age <= 20) return 1.2;
-  if (age <= 21) return 1.1;
-  if (age <= 23) return 1.0;
-  if (age <= 25) return 0.9;
-  if (age <= 27) return 0.8;
-  if (age <= 29) return 0.7;
-  if (age <= 31) return 0.55;
-  if (age <= 33) return 0.4;
-  return 0.25;
+/**
+ * Baseline weekly skill gain for a 17-year-old at 100% effective skill training
+ * (before stamina share) with a solid coach and assistant coaches, derived from
+ * the official Hattrick Wiki training speed table:
+ *   - Set Pieces: ~1.5 weeks/level (age-independent)
+ *   - Goalkeeping / Winger: ~3 weeks/level
+ *   - Passing / Scoring / Playmaking: ~4 weeks/level
+ *   - Defending: ~5 weeks/level
+ */
+export const SKILL_BASE_WEEKLY_GAIN: Record<SkillKey, number> = {
+  setPieces: 0.65,
+  keeper: 0.33,
+  winger: 0.33,
+  passing: 0.25,
+  scoring: 0.25,
+  playmaking: 0.25,
+  defending: 0.2,
+  stamina: 0.25,
+};
+
+/**
+ * Age factor: younger players train faster (~8% slower per year above 17,
+ * normalized so age 17 = 1.0). Set Pieces does not depreciate with age.
+ */
+export function getAgeTrainingFactor(age: number, skill?: SkillKey): number {
+  if (skill === 'setPieces') return 1.0;
+  if (age <= 17) return 1.0;
+  return Math.max(0.2, Math.pow(0.92, age - 17));
 }
 
+/**
+ * @deprecated In official Hattrick rules, player form does NOT affect training speed.
+ * Kept exported for backwards compatibility with form-factor lookups.
+ */
 export function getFormTrainingFactor(form: number): number {
   return factorFromTable(FORM_FACTOR_BY_LEVEL, clamp(form, 1, 8));
 }
@@ -130,23 +148,29 @@ export function average(values: number[]): number {
 }
 
 /**
- * Expected skill gain per training week at a given intensity and type.
- * Base: 5 levels over 8 weeks at 100% focused training => 0.625 level/week is
- * the ceiling; we calibrate conservatively to 0.2 level/week for focused
- * outfield training, scaled by intensity, age, form and training-mode factor.
+ * Expected skill gain per training week at a given intensity, stamina share,
+ * age, skill and mode. Follows official Hattrick Wiki mechanics:
+ * - Form does NOT affect training speed.
+ * - Stamina share reduces the effective percentage devoted to the main skill.
+ * - Different skills have different base training speeds (GK/Winger fastest, Defending slowest).
  */
 export function calculateWeeklyGain(opts: {
   intensityPercent: number;
+  staminaSharePercent?: number;
   age: number;
-  form: number;
+  /** Ignored per official Hattrick rules (form does not affect training speed). */
+  form?: number;
   mode: TrainingMode;
+  skill?: SkillKey;
 }): number {
-  const base = 0.2;
+  const base = opts.skill ? SKILL_BASE_WEEKLY_GAIN[opts.skill] : 0.25;
+  const staminaShare = clamp(opts.staminaSharePercent ?? 15, 0, 100);
+  const effectiveSkillShare = (100 - staminaShare) / 100;
   return (
     base *
     (opts.intensityPercent / 100) *
-    getAgeTrainingFactor(opts.age) *
-    getFormTrainingFactor(opts.form) *
+    effectiveSkillShare *
+    getAgeTrainingFactor(opts.age, opts.skill) *
     MODE_FACTOR[opts.mode]
   );
 }
@@ -257,17 +281,13 @@ export function recommendSquadTraining(players: Player[]): SquadTrainingRecommen
         .filter((p) => p.injuryLevel <= 0 && p.cards < 2 && roleTargetFor(p, type.mainSkill) !== undefined)
         .map((p) => p.age)
     );
-    const representativeForm = average(
-      players
-        .filter((p) => p.injuryLevel <= 0 && p.cards < 2 && roleTargetFor(p, type.mainSkill) !== undefined)
-        .map((p) => p.form)
-    );
 
     const weeklyGain = calculateWeeklyGain({
       intensityPercent,
+      staminaSharePercent,
       age: representativeAge || 24,
-      form: representativeForm || 7,
       mode: type.mode,
+      skill: type.mainSkill,
     });
 
     const estimatedWeeks =

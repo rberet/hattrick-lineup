@@ -26,7 +26,7 @@ import { useI18n } from '@/lib/i18n';
 import {
   calculateTeamRatings,
   calculateEffectiveTeamRatings,
-  optimizeLineup,
+  optimizeLineupByObjective,
   calculatePlayerRating,
   getPlayerSuitabilityBreakdown,
   getPlayerSuitabilityScore,
@@ -35,7 +35,9 @@ import {
   rankFormationsForPlayers,
   RatingContext,
   ReserveCategory,
+  type OptimizationObjective,
 } from '@/lib/ratings';
+import { rankCaptainCandidates, rankSetPiecesCandidates } from '@/lib/set-pieces';
 import { User, X, RotateCcw, Shield, Swords, Target, Sparkles, Shirt, Plus, LayoutGrid, List, Trophy, Sliders } from 'lucide-react';
 import { BasicLineupView } from '@/components/BasicLineupView';
 import { CopyBbcodeDialog } from '@/components/CopyBbcodeDialog';
@@ -84,12 +86,25 @@ const CORE_BENCH_CATEGORIES: Exclude<ReserveCategory, 'extra'>[] = [
 ];
 
 export function LineupBuilder({ lineupId }: LineupBuilderProps) {
-  const { players, lineups, teamName, setLineupPlayer, setLineupPlayers, removeLineupPlayer, updateLineup, clearLineupPlayers } =
+  const {
+    players,
+    lineups,
+    teamName,
+    opponentRatings,
+    homeAdvantage,
+    setLineupPlayer,
+    setLineupPlayers,
+    removeLineupPlayer,
+    updateLineup,
+    clearLineupPlayers,
+  } =
     useAppStore(
       useShallow((s) => ({
         players: s.players,
         lineups: s.lineups,
         teamName: s.teamName,
+        opponentRatings: s.opponentRatings,
+        homeAdvantage: s.homeAdvantage,
         setLineupPlayer: s.setLineupPlayer,
         setLineupPlayers: s.setLineupPlayers,
         removeLineupPlayer: s.removeLineupPlayer,
@@ -101,6 +116,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
   const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
   const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'field' | 'basic'>('field');
+  const [optimizeObjective, setOptimizeObjective] = useState<OptimizationObjective>('balanced');
   const [formationRecommendation, setFormationRecommendation] = useState<{
     name: string;
     averageScore: number;
@@ -261,11 +277,27 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
 
   const handleAutoOptimize = () => {
     if (!formation || !lineup) return;
-    const optimized = optimizeLineup(players, formation.slots, {
-      tacticType: lineup.tacticType,
-      playStyle: lineup.playStyle,
+    const optimized = optimizeLineupByObjective(players, formation.slots, {
+      objective: optimizeObjective,
+      context: {
+        tacticType: lineup.tacticType,
+        playStyle: lineup.playStyle,
+      },
+      opponentRatings,
+      homeAdvantage,
     });
+    const onFieldIds = new Set(optimized.map((lp) => lp.playerId));
+    const onFieldPlayers = players.filter((p) => onFieldIds.has(p.id));
+    const bestCaptain = rankCaptainCandidates(onFieldPlayers)[0]?.player.id;
+    const bestSetPieces = rankSetPiecesCandidates(onFieldPlayers)[0]?.player.id;
+
     setLineupPlayers(lineupId, optimized);
+    if (bestCaptain || bestSetPieces) {
+      updateLineup(lineupId, {
+        captain: bestCaptain,
+        setPiecesTaker: bestSetPieces,
+      });
+    }
     setFormationRecommendation(null);
   };
 
@@ -390,6 +422,24 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
               <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
               {t.clear}
             </Button>
+            <Select
+              value={optimizeObjective}
+              onValueChange={(val) => setOptimizeObjective(val as OptimizationObjective)}
+            >
+              <SelectTrigger
+                className="w-32 sm:w-36 bg-background h-9 text-xs sm:text-sm font-normal"
+                aria-label={t.optimizeObjectiveLabel}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="balanced" className="font-normal">{t.optimizeObjective.balanced}</SelectItem>
+                <SelectItem value="maxWin" className="font-normal">{t.optimizeObjective.maxWin}</SelectItem>
+                <SelectItem value="maxMidfield" className="font-normal">{t.optimizeObjective.maxMidfield}</SelectItem>
+                <SelectItem value="maxDefense" className="font-normal">{t.optimizeObjective.maxDefense}</SelectItem>
+                <SelectItem value="maxAttack" className="font-normal">{t.optimizeObjective.maxAttack}</SelectItem>
+              </SelectContent>
+            </Select>
             <Button
               variant="secondary"
               size="sm"

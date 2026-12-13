@@ -8,6 +8,7 @@ import { PlayerList } from '@/components/PlayerList';
 import { WorstPlayers } from '@/components/WorstPlayers';
 import { TrainingAdvisor } from '@/components/TrainingAdvisor';
 import { StaffAdvisor } from '@/components/StaffAdvisor';
+import { YouthAcademy } from '@/components/YouthAcademy';
 import { LineupManager } from '@/components/LineupManager';
 import { useAppStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
@@ -20,7 +21,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import { Users, Layout, Trophy, Download, GitFork, UserMinus, ChevronDown, Coffee, Sun, Moon, Monitor, Dumbbell, UserCog } from 'lucide-react';
+import { Users, Layout, Trophy, Download, GitFork, UserMinus, ChevronDown, Coffee, Sun, Moon, Monitor, Dumbbell, UserCog, GraduationCap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { useEffect, type ReactNode } from 'react';
@@ -298,6 +299,13 @@ function HomeContent({ children }: { children?: ReactNode }) {
                 <UserCog className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{t.staffTab}</span>
               </TabsTrigger>
+              <TabsTrigger 
+                value="youth" 
+                className="flex-1 rounded-xl py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-normal data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+              >
+                <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+                <span>{t.youthTab}</span>
+              </TabsTrigger>
             </TabsList>
           </div>
 
@@ -315,6 +323,9 @@ function HomeContent({ children }: { children?: ReactNode }) {
           </TabsContent>
           <TabsContent value="staff" className="m-0 focus-visible:outline-none w-full">
             <StaffAdvisor />
+          </TabsContent>
+          <TabsContent value="youth" className="m-0 focus-visible:outline-none w-full">
+            <YouthAcademy />
           </TabsContent>
         </Tabs>
       </main>

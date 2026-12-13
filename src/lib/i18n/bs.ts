@@ -583,7 +583,7 @@ export const bs: TranslationDict = {
   geoMidfieldTerm: 'Formula veznog reda i posjeda lopte',
   geoMidfieldDesc: 'Procenat posjeda lopte određuje se odnosom (Vezni red)^3 naprema protivnički (Vezni red)^3. Približno 10 regularnih prilika na meču dijeli se na osnovu ovog omjera, uz korekciju prednosti domaćeg terena.',
   geoTacticsTerm: 'Taktički modifikatori i stil trenera',
-  geoTacticsDesc: 'Defanzivni trener daje +14% odbrani i -14% napadu. Ofanzivni trener daje +8% napadu i -8% odbrani. Kontranapadi smanjuju vezni red za -7% u zamjenu za pretvaranje izgubljenog posjeda u brze šanse.',
+  geoTacticsDesc: 'Defanzivni trener daje +14% odbrani i -8% napadu. Ofanzivni trener daje +8% napadu i -11% odbrani. Kontranapadi smanjuju vezni red za -7% u zamjenu za pretvaranje izgubljenog posjeda u brze šanse.',
   geoSpecialtiesTerm: 'Sinergija specijalnosti i ranjivosti',
   geoSpecialtiesDesc: 'Igrači sa specijalnošću "Head" ključni su za realizaciju i odbranu kornera. "Quick" kreiraju brze kontranapade. "Technical" koriste prednost po suncu, dok "Powerful" dominiraju po kiši.',
   geoPredictionTerm: 'Poisson model očekivanih golova (xG)',
@@ -596,6 +596,62 @@ export const bs: TranslationDict = {
 
   seoDisclaimer:
     'Hattrick Lineup Assistant je neslužbeni navijački alat i nije povezan sa Hattrick Ltd. Odlično funkcioniše uz Hattrick Organizer, Hattrick Youthclub i druge CHPP aplikacije. Dostupan je na bosanskom, engleskom, njemačkom, francuskom i španskom jeziku.',
+
+  // Omladinski pogon
+  youthTab: 'Omladinci',
+  youthTitle: 'Analizator Omladinskog pogona',
+  youthSubtitle: 'Uvezi Hattrick CSV omladinaca za rangiranje talenata, praćenje datuma promocije (17.000) i preporuku Primarnog + Sekundarnog treninga.',
+  youthImportCsv: 'Uvezi CSV omladinaca',
+  youthImportError: 'Nije moguće učitati omladince iz ovog CSV fajla.',
+  youthEmptyTitle: 'Još nema uvezenih omladinaca',
+  youthEmptyBody: 'Izvezi CSV listu igrača iz Hattrick Omladinskog pogona i uvezi je ovdje za optimalan plan Primarnog i Sekundarnog treninga.',
+  youthTrainingPlan: 'Preporučeni trening omladinaca',
+  youthPrimaryTraining: 'Primarni trening',
+  youthSecondaryTraining: 'Sekundarni trening',
+  youthKeyProspects: 'Ključni talenti',
+  youthReadyToPromote: 'Spreman za promociju',
+  youthTier: {
+    star: 'Zvijezda',
+    prospect: 'Talent',
+    support: 'Podrška',
+    release: 'Nizak prioritet',
+  },
+
+  // Kapiten, ISP i timsko iskustvo
+  ispAttack: 'ISP Napad',
+  ispDefense: 'ISP Odbrana',
+  teamExperience: 'Timsko iskustvo',
+
+  // Vrijeme i SE sinergija
+  weatherLabel: 'Vremenska prognoza',
+  weather: {
+    sunny: 'Sunčano',
+    partlyCloudy: 'Djel. oblačno',
+    overcast: 'Oblačno',
+    rain: 'Kiša',
+  },
+  cornerThreat: 'Opasnost kornera',
+  quickWarning: 'Nemaš Quick igrača u prvih 11 — veći rizik od protivničkog brzog SE-a.',
+
+  // Optimizacija po cilju
+  optimizeObjectiveLabel: 'Cilj optimizacije',
+  optimizeObjective: {
+    balanced: 'Balansirano',
+    maxWin: 'Max Pobjeda %',
+    maxMidfield: 'Max Vezni red',
+    maxDefense: 'Max Odbrana',
+    maxAttack: 'Max Napad',
+  },
+
+  // Kalkulator oporavka
+  healingTitle: 'Kalkulator oporavka od povreda',
+  healingNoInjured: 'Trenutno nemaš povrijeđenih ili načetih igrača u ekipi.',
+  healingBruised: 'Spreman (flaster)',
+  healingHealthy: 'Potpuno zdrav',
+  healingPermanent: '40+ (bez oporavka)',
+  healingTsiCalcLabel: 'Tačan podnivo povrede iz TSI-ja (10 × (1 − TSI poslije / TSI prije))',
+  healingTsiBefore: 'TSI prije',
+  healingTsiAfter: 'TSI poslije',
 
   close: 'Zatvori',
   save: 'Sačuvaj',

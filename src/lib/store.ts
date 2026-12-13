@@ -1,24 +1,37 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Player, Lineup, LineupPlayer, TacticType } from '@/types/hattrick';
+import { Player, Lineup, LineupPlayer, TacticType, TeamRatings } from '@/types/hattrick';
 import type { TrainingBlock } from '@/lib/training';
 import type { HiredStaff } from '@/lib/staff';
+import type { YouthPlayer } from '@/lib/youth';
+import { DEFAULT_HOME_ADVANTAGE } from '@/lib/match-prediction';
 import type { Locale } from '@/lib/i18n';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 interface AppState {
   players: Player[];
+  youthPlayers: YouthPlayer[];
   lineups: Lineup[];
   trainingSchedule: TrainingBlock[];
   hiredStaff: HiredStaff[];
   clubCash: number | null;
+  opponentRatings: TeamRatings;
+  homeAdvantage: number;
   currentLineupId: string | null;
   teamName: string;
   locale: Locale;
   theme: ThemeMode;
   setLocale: (locale: Locale) => void;
   setTheme: (theme: ThemeMode) => void;
+
+  // Youth Academy actions
+  setYouthPlayers: (youthPlayers: YouthPlayer[]) => void;
+  clearYouthPlayers: () => void;
+
+  // Match Predictor shared opponent state
+  setOpponentRatings: (ratings: TeamRatings) => void;
+  setHomeAdvantage: (homeAdvantage: number) => void;
   
   // Player actions
   setPlayers: (players: Player[]) => void;
@@ -104,16 +117,31 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       players: [],
+      youthPlayers: [],
       lineups: [],
       trainingSchedule: [],
       hiredStaff: [],
       clubCash: null,
+      opponentRatings: {
+        midfield: 10,
+        rightDefense: 8,
+        centralDefense: 10,
+        leftDefense: 8,
+        rightAttack: 7,
+        centralAttack: 9,
+        leftAttack: 7,
+      },
+      homeAdvantage: DEFAULT_HOME_ADVANTAGE,
       currentLineupId: null,
       teamName: 'My Squad',
       locale: 'en',
       theme: 'system',
       setLocale: (locale) => set({ locale }),
       setTheme: (theme) => set({ theme }),
+      setYouthPlayers: (youthPlayers) => set({ youthPlayers }),
+      clearYouthPlayers: () => set({ youthPlayers: [] }),
+      setOpponentRatings: (opponentRatings) => set({ opponentRatings }),
+      setHomeAdvantage: (homeAdvantage) => set({ homeAdvantage }),
       
       // Player actions
       setPlayers: (players) => set((state) => {
@@ -339,10 +367,13 @@ export const useAppStore = create<AppState>()(
       name: 'hattrick-lineup-storage',
       partialize: (state) => ({
         players: state.players,
+        youthPlayers: state.youthPlayers,
         lineups: state.lineups,
         trainingSchedule: state.trainingSchedule,
         hiredStaff: state.hiredStaff,
         clubCash: state.clubCash,
+        opponentRatings: state.opponentRatings,
+        homeAdvantage: state.homeAdvantage,
         teamName: state.teamName,
         locale: state.locale,
         theme: state.theme,

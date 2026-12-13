@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,7 +11,7 @@ import { useAppStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
 import { useI18n } from '@/lib/i18n';
 import { calculateTeamRatings, calculateEffectiveTeamRatings } from '@/lib/ratings';
-import { calculateMatchPrediction, DEFAULT_HOME_ADVANTAGE } from '@/lib/match-prediction';
+import { calculateMatchPrediction } from '@/lib/match-prediction';
 import { TeamRatings } from '@/types/hattrick';
 import { Swords, Trophy, Target, TrendingUp, Percent, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -21,18 +21,18 @@ interface MatchPredictorProps {
 }
 
 export function MatchPredictor({ lineupId }: MatchPredictorProps) {
-  const { players, lineups } = useAppStore(useShallow((s) => ({ players: s.players, lineups: s.lineups })));
+  const { players, lineups, opponentRatings, setOpponentRatings, homeAdvantage, setHomeAdvantage } =
+    useAppStore(
+      useShallow((s) => ({
+        players: s.players,
+        lineups: s.lineups,
+        opponentRatings: s.opponentRatings,
+        setOpponentRatings: s.setOpponentRatings,
+        homeAdvantage: s.homeAdvantage,
+        setHomeAdvantage: s.setHomeAdvantage,
+      }))
+    );
   const t = useI18n();
-  const [homeAdvantage, setHomeAdvantage] = useState(DEFAULT_HOME_ADVANTAGE);
-  const [opponentRatings, setOpponentRatings] = useState<TeamRatings>({
-    midfield: 10,
-    rightDefense: 8,
-    centralDefense: 10,
-    leftDefense: 8,
-    rightAttack: 7,
-    centralAttack: 9,
-    leftAttack: 7,
-  });
 
   const lineup = lineupId ? lineups.find((l) => l.id === lineupId) : null;
 
@@ -48,7 +48,7 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
   }, [yourRatings, opponentRatings, homeAdvantage]);
 
   const updateOpponentRating = (key: keyof TeamRatings, value: number) => {
-    setOpponentRatings((prev) => ({ ...prev, [key]: Math.max(0, value) }));
+    setOpponentRatings({ ...opponentRatings, [key]: Math.max(0, value) });
   };
 
   if (!lineup || !yourRatings) {

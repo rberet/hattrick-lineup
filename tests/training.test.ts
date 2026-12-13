@@ -75,13 +75,20 @@ test('younger players train faster than veterans', () => {
   assert.ok(getAgeTrainingFactor(17) > getAgeTrainingFactor(30));
 });
 
-test('weekly gain increases with intensity and drops with age and mode', () => {
-  const focused = calculateWeeklyGain({ intensityPercent: 100, age: 20, form: 7, mode: 'focused' });
-  const half = calculateWeeklyGain({ intensityPercent: 50, age: 20, form: 7, mode: 'focused' });
-  const extended = calculateWeeklyGain({ intensityPercent: 100, age: 20, form: 7, mode: 'extended' });
+test('weekly gain increases with intensity, drops with age, stamina share and mode, and ignores form', () => {
+  const focused = calculateWeeklyGain({ intensityPercent: 100, staminaSharePercent: 15, age: 20, form: 7, mode: 'focused', skill: 'playmaking' });
+  const lowForm = calculateWeeklyGain({ intensityPercent: 100, staminaSharePercent: 15, age: 20, form: 2, mode: 'focused', skill: 'playmaking' });
+  const half = calculateWeeklyGain({ intensityPercent: 50, staminaSharePercent: 15, age: 20, mode: 'focused', skill: 'playmaking' });
+  const highStamina = calculateWeeklyGain({ intensityPercent: 100, staminaSharePercent: 25, age: 20, mode: 'focused', skill: 'playmaking' });
+  const extended = calculateWeeklyGain({ intensityPercent: 100, staminaSharePercent: 15, age: 20, mode: 'extended', skill: 'playmaking' });
+  const keeper = calculateWeeklyGain({ intensityPercent: 100, staminaSharePercent: 15, age: 20, mode: 'focused', skill: 'keeper' });
+  const defending = calculateWeeklyGain({ intensityPercent: 100, staminaSharePercent: 15, age: 20, mode: 'focused', skill: 'defending' });
 
+  assert.equal(focused, lowForm, 'form must not affect training speed');
   assert.ok(focused > half, '100% intensity should beat 50%');
+  assert.ok(focused > highStamina, 'higher stamina share reduces main skill gain');
   assert.ok(focused > extended, 'focused training should beat extended');
+  assert.ok(keeper > defending, 'goalkeeping trains faster than defending');
 });
 
 test('estimateWeeksToTarget handles gaps, zero gain and closed gaps', () => {

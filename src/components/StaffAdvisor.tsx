@@ -16,10 +16,15 @@ import {
   type StaffRecommendation,
   type StaffType,
 } from '@/lib/staff';
+import {
+  estimatePlayerHealing,
+  getMedicLevelFromStaff,
+  estimateExactInjuryFromTsi,
+} from '@/lib/healing';
 import { useAppStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
 import { useI18n } from '@/lib/i18n';
-import { UserCog, Wallet, Info, Plus, Trash2 } from 'lucide-react';
+import { UserCog, Wallet, Info, Plus, Trash2, HeartPulse } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const PRIORITY_STYLES: Record<
@@ -319,6 +324,126 @@ export function StaffAdvisor() {
           </CardContent>
         </Card>
       )}
+
+      {/* Injury Healing Estimator */}
+      <HealingEstimatorCard players={players} hiredStaff={hiredStaff} />
     </div>
+  );
+}
+
+function HealingEstimatorCard({
+  players,
+  hiredStaff,
+}: {
+  players: import('@/types/hattrick').Player[];
+  hiredStaff: import('@/lib/staff').HiredStaff[];
+}) {
+  const t = useI18n();
+  const [tsiBefore, setTsiBefore] = useState('');
+  const [tsiAfter, setTsiAfter] = useState('');
+
+  const medicLevel = getMedicLevelFromStaff(hiredStaff);
+  const injuredList = useMemo(
+    () =>
+      players
+        .filter((p) => p.injuryLevel >= 0)
+        .map((p) => ({
+          current: estimatePlayerHealing(p, medicLevel),
+          withMaxMedic: estimatePlayerHealing(p, 5),
+        }))
+        .sort((a, b) => b.current.player.injuryLevel - a.current.player.injuryLevel),
+    [players, medicLevel]
+  );
+
+  const exactWeeks = useMemo(() => {
+    const before = Number.parseFloat(tsiBefore);
+    const after = Number.parseFloat(tsiAfter);
+    if (!Number.isFinite(before) || !Number.isFinite(after)) return null;
+    return estimateExactInjuryFromTsi(before, after);
+  }, [tsiBefore, tsiAfter]);
+
+  return (
+    <Card className="border-border/60">
+      <CardContent className="p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <HeartPulse className="w-4 h-4 text-rose-500" aria-hidden="true" />
+            <h3 className="text-sm sm:text-base font-normal">{t.healingTitle}</h3>
+          </div>
+          <Badge variant="outline" className="text-[11px] font-mono font-normal">
+            {t.staffType.medic}: {t.staffLevelShort}{medicLevel}
+          </Badge>
+        </div>
+
+        {injuredList.length === 0 ? (
+          <p className="text-xs text-muted-foreground">{t.healingNoInjured}</p>
+        ) : (
+          <div className="space-y-2">
+            {injuredList.map(({ current, withMaxMedic }) => (
+              <div
+                key={current.player.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/50 bg-muted/30 px-3 py-2 text-xs"
+              >
+                <div className="min-w-0">
+                  <span className="font-normal text-foreground">
+                    {current.player.firstName} {current.player.lastName}
+                  </span>{' '}
+                  <span className="text-muted-foreground">
+                    ({current.player.age}y · {current.player.injuryLevel === 0 ? t.healingBruised : `+${current.player.injuryLevel}`})
+                  </span>
+                </div>
+                {current.permanent ? (
+                  <Badge variant="destructive" className="text-[10px] font-normal">
+                    {t.healingPermanent}
+                  </Badge>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                    <span>
+                      {t.healingBruised}: <strong>{current.daysToBruised}d</strong>
+                    </span>
+                    <span>
+                      {t.healingHealthy}: <strong>{current.daysToHealthy}d</strong>
+                    </span>
+                    {medicLevel < 5 && withMaxMedic.daysToHealthy < current.daysToHealthy && (
+                      <Badge variant="outline" className="text-[10px] text-emerald-600 dark:text-emerald-400 border-emerald-500/30 font-normal">
+                        L5: {withMaxMedic.daysToHealthy}d (−{current.daysToHealthy - withMaxMedic.daysToHealthy}d)
+                      </Badge>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* TSI exact sublevel calculator */}
+        <div className="pt-3 border-t border-border/40 space-y-2">
+          <p className="text-xs text-muted-foreground">{t.healingTsiCalcLabel}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="number"
+              min={0}
+              placeholder={t.healingTsiBefore}
+              value={tsiBefore}
+              onChange={(e) => setTsiBefore(e.target.value)}
+              className="w-36 h-8 text-xs font-mono"
+            />
+            <Input
+              type="number"
+              min={0}
+              placeholder={t.healingTsiAfter}
+              value={tsiAfter}
+              onChange={(e) => setTsiAfter(e.target.value)}
+              className="w-36 h-8 text-xs font-mono"
+            />
+            {exactWeeks !== null && (
+              <Badge variant="secondary" className="font-mono text-xs font-normal">
+                ≈ +{exactWeeks.toFixed(2)} {t.trainingWeeksShort}
+              </Badge>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

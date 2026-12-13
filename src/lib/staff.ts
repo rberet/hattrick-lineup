@@ -447,7 +447,7 @@ export function combinedAssistantCoachBonus(hired: HiredStaff[]): number {
     .reduce((sum, staff) => sum + ASSISTANT_COACH_TRAINING_BONUS[staff.level], 0);
 }
 
-/** Effective recovery-speed multiplier from a hired medic (1.0 = no medic) */
+/** Effective recovery-speed bonus from a hired medic (0 = no medic, 1.0 = +100% at level 5) */
 export function effectiveRecoverySpeed(hired: HiredStaff[]): number {
   const medics = hired.filter((staff) => staff.type === 'medic');
   return medics.reduce((sum, staff) => sum + MEDIC_RECOVERY_BONUS[staff.level], 0);
