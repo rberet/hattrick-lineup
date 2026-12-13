@@ -29,9 +29,12 @@ import {
   optimizeLineup,
   calculatePlayerRating,
   getPlayerSuitabilityBreakdown,
+  getPlayerSuitabilityScore,
   getBestOrderForPosition,
+  getBestReserves,
   rankFormationsForPlayers,
   RatingContext,
+  ReserveCategory,
 } from '@/lib/ratings';
 import { User, X, RotateCcw, Shield, Swords, Target, Sparkles, Shirt, Plus, LayoutGrid, List, Trophy, Sliders } from 'lucide-react';
 import { BasicLineupView } from '@/components/BasicLineupView';
@@ -43,6 +46,42 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface LineupBuilderProps {
   lineupId: string;
 }
+
+const ORDER_SHORT_LABEL: Record<Exclude<PlayerOrder, 'normal'>, string> = {
+  offensive: 'O',
+  defensive: 'D',
+  towardsMiddle: 'TM',
+  towardsWing: 'TW',
+};
+
+const RESERVE_CATEGORIES: ReserveCategory[] = [
+  'goalkeeper',
+  'defender',
+  'wingback',
+  'midfielder',
+  'forward',
+  'winger',
+  'extra',
+];
+
+const RESERVE_CATEGORY_POSITION: Record<ReserveCategory, Position> = {
+  goalkeeper: 'keeper',
+  defender: 'centralDefender',
+  wingback: 'rightBack',
+  midfielder: 'innerMidfield',
+  forward: 'centralForward',
+  winger: 'rightWinger',
+  extra: 'innerMidfield',
+};
+
+const CORE_BENCH_CATEGORIES: Exclude<ReserveCategory, 'extra'>[] = [
+  'goalkeeper',
+  'defender',
+  'wingback',
+  'midfielder',
+  'forward',
+  'winger',
+];
 
 export function LineupBuilder({ lineupId }: LineupBuilderProps) {
   const { players, lineups, teamName, setLineupPlayer, setLineupPlayers, removeLineupPlayer, updateLineup, clearLineupPlayers } =
@@ -77,6 +116,95 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
     // Allow healthy (-1) and bruised (0) players
     return players.filter((p) => !usedPlayerIds.has(p.id) && p.injuryLevel <= 0 && p.cards < 2);
   }, [players, lineup]);
+
+  const benchEntries = useMemo(() => {
+    if (!lineup) return [];
+
+    const ratingContext: RatingContext = {
+      tacticType: lineup.tacticType,
+      playStyle: lineup.playStyle,
+    };
+    const lineupPlayerIds = new Set(lineup.players.map((p) => p.playerId));
+    const availableById = new Map(availablePlayers.map((p) => [p.id, p]));
+    const reserveOverrides = lineup.reserves ?? {};
+
+    // Exclude starting XI and valid user-picked reserve overrides from auto-assignments
+    const excluded = new Set(lineupPlayerIds);
+    for (const playerId of Object.values(reserveOverrides)) {
+      if (playerId && availableById.has(playerId)) {
+        excluded.add(playerId);
+      }
+    }
+
+    const autoReserves = getBestReserves(players, excluded, 1, ratingContext);
+    const assignedEntries: {
+      player: Player;
+      category: ReserveCategory;
+      rating: number;
+      isAssignedReserve: boolean;
+    }[] = [];
+    const assignedIds = new Set<string>();
+
+    for (const category of RESERVE_CATEGORIES) {
+      const overrideId = reserveOverrides[category];
+      const overridePlayer = overrideId ? availableById.get(overrideId) : undefined;
+      if (overridePlayer && !assignedIds.has(overridePlayer.id)) {
+        assignedEntries.push({
+          player: overridePlayer,
+          category,
+          rating: getPlayerSuitabilityScore(
+            overridePlayer,
+            RESERVE_CATEGORY_POSITION[category],
+            'normal',
+            ratingContext
+          ),
+          isAssignedReserve: true,
+        });
+        assignedIds.add(overridePlayer.id);
+        continue;
+      }
+
+      const autoSlot = autoReserves[category]?.[0];
+      if (autoSlot?.player && !assignedIds.has(autoSlot.player.id)) {
+        assignedEntries.push({
+          player: autoSlot.player,
+          category,
+          rating: autoSlot.rating ?? 0,
+          isAssignedReserve: true,
+        });
+        assignedIds.add(autoSlot.player.id);
+      }
+    }
+
+    // Remaining available players get their best natural reserve role
+    const remainingEntries = availablePlayers
+      .filter((p) => !assignedIds.has(p.id))
+      .map((player) => {
+        let bestCategory: ReserveCategory = 'midfielder';
+        let bestRating = -1;
+        for (const category of CORE_BENCH_CATEGORIES) {
+          const score = getPlayerSuitabilityScore(
+            player,
+            RESERVE_CATEGORY_POSITION[category],
+            'normal',
+            ratingContext
+          );
+          if (score > bestRating) {
+            bestRating = score;
+            bestCategory = category;
+          }
+        }
+        return {
+          player,
+          category: bestCategory,
+          rating: Math.max(0, bestRating),
+          isAssignedReserve: false,
+        };
+      })
+      .sort((a, b) => b.rating - a.rating || b.player.tsi - a.player.tsi);
+
+    return [...assignedEntries, ...remainingEntries];
+  }, [availablePlayers, lineup, players]);
 
   const teamRatingsData = useMemo(() => {
     if (!lineup) return null;
@@ -565,13 +693,16 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                             </span>
                             
                             {order !== 'normal' && (
-                              <div className="absolute -bottom-2 right-0 bg-amber-500 text-slate-950 text-[9px] font-normal px-1.5 py-0.5 rounded-full border border-white shadow-md">
-                                {order.charAt(0).toUpperCase()}
+                              <div
+                                className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-950 text-[9px] font-medium px-1.5 py-0.5 min-w-5 text-center leading-none rounded-full border border-white shadow-md z-20"
+                                title={t.order[order]}
+                              >
+                                {ORDER_SHORT_LABEL[order]}
                               </div>
                             )}
 
                             {isBruised && !isInjured && (
-                              <div className="absolute -bottom-2 -left-1 bg-amber-500 text-slate-950 text-[8px] font-normal px-1 py-0.5 rounded-full border border-white" title={t.bruisedTitle}>
+                              <div className="absolute -bottom-2.5 -left-2.5 bg-amber-500 text-slate-950 text-[8px] font-normal px-1 py-0.5 rounded-full border border-white z-20" title={t.bruisedTitle}>
                                 +0
                               </div>
                             )}
@@ -855,30 +986,50 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                 <CardContent className="p-0 flex-1 min-h-0">
                   <ScrollArea className="h-150 lg:h-[calc(100vh-300px)]">
                     <div className="p-4 space-y-2">
-                      {availablePlayers.map((player) => (
-                        <motion.div
-                          layout
-                          key={player.id}
-                          className="flex items-center gap-3 p-3 rounded-lg bg-card border hover:border-primary/50 hover:shadow-md cursor-grab active:cursor-grabbing transition-all group font-normal"
-                          draggable
-                          onDragStart={() => handleDragStart(player.id)}
-                          whileHover={{ scale: 1.02, x: 4 }}
-                        >
-                          <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center group-hover:bg-primary/10 group-hover:text-primary transition-colors font-normal">
-                            <User className="w-4 h-4" />
-                          </div>
-                          <div className="flex-1 min-w-0 font-normal">
-                            <p className="text-sm font-normal truncate">
-                              {player.firstName} {player.lastName}
-                            </p>
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground font-normal">
-                              <span className="flex items-center gap-1"><Target className="w-3 h-3" /> {player.form}</span>
-                              <span className="w-px h-3 bg-border" />
-                              <span>TSI: {player.tsi.toLocaleString()}</span>
+                      {benchEntries.map(({ player, category, rating, isAssignedReserve }) => {
+                        const categoryLabel = t[category === 'winger' ? 'wingerPos' : category];
+                        return (
+                          <motion.div
+                            layout
+                            key={player.id}
+                            className="flex items-center gap-3 p-3 rounded-lg bg-card border hover:border-primary/50 hover:shadow-md cursor-grab active:cursor-grabbing transition-all group font-normal"
+                            draggable
+                            onDragStart={() => handleDragStart(player.id)}
+                            whileHover={{ scale: 1.02, x: 4 }}
+                          >
+                            <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center group-hover:bg-primary/10 group-hover:text-primary transition-colors font-normal shrink-0">
+                              <User className="w-4 h-4" />
                             </div>
-                          </div>
-                        </motion.div>
-                      ))}
+                            <div className="flex-1 min-w-0 font-normal space-y-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="text-sm font-normal truncate">
+                                  {player.firstName} {player.lastName}
+                                </p>
+                                <span className="text-xs font-mono text-primary shrink-0">
+                                  {rating.toFixed(1)}
+                                </span>
+                              </div>
+                              <div>
+                                <Badge
+                                  variant={isAssignedReserve ? 'default' : 'secondary'}
+                                  className={`text-[10px] px-1.5 py-0 font-normal ${
+                                    isAssignedReserve
+                                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20'
+                                      : 'text-muted-foreground'
+                                  }`}
+                                >
+                                  {isAssignedReserve ? `${t.reserveLabel}: ${categoryLabel}` : categoryLabel}
+                                </Badge>
+                              </div>
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground font-normal">
+                                <span className="flex items-center gap-1"><Target className="w-3 h-3" /> {player.form}</span>
+                                <span className="w-px h-3 bg-border" />
+                                <span>TSI: {player.tsi.toLocaleString()}</span>
+                              </div>
+                            </div>
+                          </motion.div>
+                        );
+                      })}
                     </div>
                   </ScrollArea>
                   <div className="p-3 bg-muted/20 border-t text-center">
