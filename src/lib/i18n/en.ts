@@ -526,7 +526,7 @@ export const en = {
     'Copy your lineup as a ready-to-paste Hattrick BBCode table including match header, reserves, captain and set-piece taker - perfect for team and forum posts.',
   featurePrivacyTitle: 'Private, local & multilingual',
   featurePrivacyDesc:
-    'Everything runs in your browser and is saved locally - no account, no server, no tracking. Interface available in English, Bosnian, German, French and Spanish, with light and dark mode.',
+    'Squad data runs in your browser and is saved locally - no account, no server-side storage. Interface available in English, Bosnian, German, French and Spanish, with light and dark mode.',
   howToTitle: 'How to build your optimal Hattrick lineup',
   step1:
     'Import your players - upload a CHPP XML or CSV export from Hattrick, paste JSON, or load the built-in sample squad to explore the app.',

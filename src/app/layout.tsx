@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import {
   AUTHOR,
@@ -19,6 +20,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION;
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-PGT33VVP";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -156,6 +158,27 @@ export default function RootLayout({
       <body
         className={`${jetbrainsMono.variable} font-sans antialiased font-normal h-full bg-background text-foreground bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)]`}
       >
+        <Script id="google-consent-default" strategy="beforeInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('consent', 'default', {
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
+              analytics_storage: 'denied',
+              functionality_storage: 'denied',
+              personalization_storage: 'denied',
+              security_storage: 'granted'
+            });
+            gtag('set', 'ads_data_redaction', true);
+            gtag('js', new Date());
+          `}
+        </Script>
+        <Script
+          src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+          strategy="afterInteractive"
+        />
         {children}
       </body>
     </html>

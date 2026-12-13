@@ -525,7 +525,7 @@ export const de: TranslationDict = {
     'Kopieren Sie Ihre Aufstellung als fertige Hattrick-BBCode-Tabelle inklusive Spiel-Kopfzeile, Reservisten geordnet nach Positionen, Kapitän und Standardschütze – perfekt für Team- und Forumsbeiträge.',
   featurePrivacyTitle: 'Privat, lokal & mehrsprachig',
   featurePrivacyDesc:
-    'Alles läuft in Ihrem Browser und wird lokal gespeichert – kein Konto, kein Server, kein Tracking. Benutzeroberfläche verfügbar auf Deutsch, Englisch, Bosnisch, Französisch und Spanisch, mit Hell- und Dunkelmodus.',
+    'Kaderdaten werden direkt in Ihrem Browser verarbeitet und lokal gespeichert – kein Konto, keine Speicherung auf Servern. Benutzeroberfläche verfügbar auf Deutsch, Englisch, Bosnisch, Französisch und Spanisch, mit Hell- und Dunkelmodus.',
   howToTitle: 'So erstellen Sie Ihre optimale Hattrick-Aufstellung',
   step1:
     'Spieler importieren – laden-Sie einen CHPP XML- oder CSV-Export aus Hattrick hoch, fügen Sie JSON ein oder laden Sie das Beispielteam zum Ausprobieren.',

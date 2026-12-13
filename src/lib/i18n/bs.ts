@@ -525,7 +525,7 @@ export const bs: TranslationDict = {
     'Kopiraj postavu u formatu spremnom za Hattrick forum, uključujući zaglavlje meča, rezerve grupisane po ulogama, kapitena i izvođača prekida.',
   featurePrivacyTitle: 'Privatno, lokalno i višejezično',
   featurePrivacyDesc:
-    'Sve se izvršava lokalno u tvom pretraživaču - bez registracije, bez servera i bez praćenja. Interfejs je dostupan na bosanskom, engleskom, njemačkom, francuskom i španskom jeziku, uz svijetli i tamni način rada.',
+    'Podaci o ekipi se obrađuju u tvom pretraživaču i čuvaju lokalno - bez registracije i bez spremanja na server. Interfejs je dostupan na bosanskom, engleskom, njemačkom, francuskom i španskom jeziku, uz svijetli i tamni način rada.',
   howToTitle: 'Kako složiti optimalnu Hattrick postavu',
   step1:
     'Uvezi igrače - učitaj CHPP XML ili CSV izvoz iz Hattricka, zalijepi JSON ili učitaj probnu ekipu za istraživanje mogućnosti.',

@@ -525,7 +525,7 @@ export const fr: TranslationDict = {
     'Copiez votre composition sous forme de tableau BBCode prêt à coller pour les forums Hattrick, incluant l\'en-tête du match, les remplaçants par rôle, le capitaine et le tireur de coup franc.',
   featurePrivacyTitle: 'Privé, local & multilingue',
   featurePrivacyDesc:
-    'Tout s\'exécute dans votre navigateur et est enregistré localement – aucun compte, aucun serveur, aucun pistage. Interface disponible en français, anglais, bosnien, allemand et espagnol, avec modes clair et sombre.',
+    'Les données de votre effectif sont traitées dans votre navigateur et enregistrées localement – aucun compte, aucun stockage sur serveur. Interface disponible en français, anglais, bosnien, allemand et espagnol, avec modes clair et sombre.',
   howToTitle: 'Comment bâtir votre composition optimale sur Hattrick',
   step1:
     'Importez vos joueurs – télé-ersez un export CHPP XML ou CSV depuis Hattrick, collez du JSON ou chargez l\'équipe d\'exemple intégrée pour tester l\'application.',

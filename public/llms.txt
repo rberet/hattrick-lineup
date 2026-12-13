@@ -8,7 +8,7 @@ Hattrick Lineup Assistant is an unofficial fan tool and is not affiliated with o
 - Website: https://hattrick-lineup.vercel.app
 - Source code: https://github.com/rberet/hattrick-lineup (MIT license)
 - Price: free, no account, no login, no API key
-- Privacy: 100% client-side; data is stored only in the browser's localStorage; no backend, no tracking
+- Privacy: squad data runs 100% client-side and is stored only in the browser's localStorage; no account, no cookies, no server-side squad storage (cookieless Google Tag analytics with Consent Mode v2 denied by default)
 - Languages: English, Bosnian, German, French, Spanish (light and dark mode)
 - Author: Adi Glibanović - Redberet (https://rberet.com), Ariona RB (https://ariona.tech), Lukavac, Bosnia and Herzegovina
 - Contact: rberet@rberet.com

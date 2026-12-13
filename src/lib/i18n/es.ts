@@ -525,7 +525,7 @@ export const es: TranslationDict = {
     'Copia tu alineación como una tabla BBCode lista para pegar en el foro de Hattrick, incluyendo cabecera del partido, reservas agrupadas por rol, capitán y lanzador de faltas.',
   featurePrivacyTitle: 'Privado, local y multilingüe',
   featurePrivacyDesc:
-    'Todo se ejecuta en tu navegador y se guarda localmente: sin cuenta, sin servidor, sin rastreo. Interfaz disponible en español, inglés, bosnio, alemán y francés, con modo claro y oscuro.',
+    'Los datos de tu plantilla se procesan en tu navegador y se guardan localmente: sin cuenta y sin almacenamiento en servidores. Interfaz disponible en español, inglés, bosnio, alemán y francés, con modo claro y oscuro.',
   howToTitle: 'Cómo crear tu alineación óptima de Hattrick',
   step1:
     'Importa tus jugadores: sube un archivo CHPP XML o CSV de Hattrick, pega JSON o carga el equipo de muestra integrado para explorar la aplicación.',

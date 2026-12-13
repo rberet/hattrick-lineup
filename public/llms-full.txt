@@ -15,7 +15,7 @@ Hattrick Lineup Assistant is a free, open-source, browser-based companion tool f
 
 It is an unofficial fan tool, not affiliated with or endorsed by Hattrick. All numbers are approximations of the Hattrick match engine based on public community knowledge (Hattrick wiki), not official values.
 
-Privacy: the app runs 100% in the browser. Players, lineups and settings are saved only in the browser's localStorage. There is no account, no server-side storage and no tracking. Users can export a JSON backup at any time.
+Privacy: squad calculations run 100% in the browser. Players, lineups and settings are saved only in the browser's localStorage — there is no account, no cookies and no server-side squad storage (cookieless Google Tag analytics with Consent Mode v2 storage denied by default). Users can export a JSON backup at any time.
 
 ## 2. Data import and export
 - CHPP XML: the official Hattrick players XML format.
