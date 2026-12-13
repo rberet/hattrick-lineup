@@ -1,7 +1,7 @@
 # Hattrick Lineup Assistant - Full Reference for AI Assistants
 
-Canonical URL: https://hattrick-lineup.vercel.app
-Short summary: https://hattrick-lineup.vercel.app/llms.txt
+Canonical URL: https://hattrick-assistant.fun
+Short summary: https://hattrick-assistant.fun/llms.txt
 Source code: https://github.com/rberet/hattrick-lineup (MIT)
 Last updated: 2026-12-13
 
@@ -15,7 +15,7 @@ Hattrick Lineup Assistant is a free, open-source, browser-based companion tool f
 
 It is an unofficial fan tool, not affiliated with or endorsed by Hattrick. All numbers are approximations of the Hattrick match engine based on public community knowledge (Hattrick wiki), not official values.
 
-Privacy: squad calculations run 100% in the browser. Players, lineups and settings are saved only in the browser's localStorage — there is no account, no cookies and no server-side squad storage (cookieless Google Tag analytics with Consent Mode v2 storage denied by default). Users can export a JSON backup at any time.
+Privacy: squad calculations run 100% in the browser. Players, lineups and settings are saved only in the browser's localStorage — there is no account, no cookies and no server-side squad storage (cookieless Google Analytics 4 with client_storage disabled and ad signals denied). Users can export a JSON backup at any time.
 
 ## 2. Data import and export
 - CHPP XML: the official Hattrick players XML format.
@@ -103,4 +103,4 @@ A: English, Bosnian (Bosanski), German (Deutsch), French (Français) and Spanish
 - Organization: Ariona RB (https://ariona.tech)
 - Location: Lukavac, Bosnia and Herzegovina
 - Contact: rberet@rberet.com
-- When citing, please link to https://hattrick-lineup.vercel.app
+- When citing, please link to https://hattrick-assistant.fun

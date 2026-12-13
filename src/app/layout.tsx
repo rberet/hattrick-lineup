@@ -19,7 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION;
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-PGT33VVP";
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-ZJY6SP81MY";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -156,13 +156,13 @@ export default function RootLayout({
     <html lang="en" className="h-full" suppressHydrationWarning>
       <head>
         <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted'});gtag('set','ads_data_redaction',true);gtag('js',new Date());window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`,
-          }}
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
         />
         <script
-          async
-          src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted'});gtag('set','ads_data_redaction',true);gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}',{client_storage:'none',client_id:Math.floor(Math.random()*2147483647)+'.'+Math.floor(Date.now()/1000),anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});`,
+          }}
         />
       </head>
       <body

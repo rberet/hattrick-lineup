@@ -3,7 +3,7 @@ import { FORMATIONS as FORMATION_DEFS } from './formations';
 // Single source of truth for site-wide SEO constants (metadata, JSON-LD,
 // robots, sitemap, manifest). Override the URL per deployment with
 // NEXT_PUBLIC_SITE_URL (e.g. a custom domain) without touching the code.
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hattrick-lineup.vercel.app').replace(/\/+$/, '');
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hattrick-assistant.fun').replace(/\/+$/, '');
 
 export const SITE_NAME = 'Hattrick Lineup Assistant';
 

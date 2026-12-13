@@ -5,10 +5,10 @@
 Hattrick Lineup Assistant is an unofficial fan tool and is not affiliated with or endorsed by Hattrick. Ratings are an approximation of the Hattrick match engine, not official values.
 
 ## Key facts
-- Website: https://hattrick-lineup.vercel.app
+- Website: https://hattrick-assistant.fun
 - Source code: https://github.com/rberet/hattrick-lineup (MIT license)
 - Price: free, no account, no login, no API key
-- Privacy: squad data runs 100% client-side and is stored only in the browser's localStorage; no account, no cookies, no server-side squad storage (cookieless Google Tag analytics with Consent Mode v2 denied by default)
+- Privacy: squad data runs 100% client-side and is stored only in the browser's localStorage; no account, no cookies, no server-side squad storage (cookieless Google Analytics 4 with client_storage disabled and ad tracking denied)
 - Languages: English, Bosnian, German, French, Spanish (light and dark mode)
 - Author: Adi Glibanović - Redberet (https://rberet.com), Ariona RB (https://ariona.tech), Lukavac, Bosnia and Herzegovina
 - Contact: rberet@rberet.com
@@ -29,12 +29,12 @@ Hattrick Lineup Assistant is an unofficial fan tool and is not affiliated with o
 - Import: CHPP XML, CSV (Hattrick Organizer, Hattrick Youthclub, localized Hattrick exports incl. Bosnian/Croatian/Serbian) and JSON backups. Export: JSON backup and BBCode lineup table for Hattrick forums.
 
 ## How to use
-1. Open https://hattrick-lineup.vercel.app and click Import Players (or load the sample squad).
+1. Open https://hattrick-assistant.fun and click Import Players (or load the sample squad).
 2. Create a lineup and choose a formation, tactic and play style.
 3. Click Auto-Optimize or Best Formation, then fine-tune positions and orders.
 4. Review the 7 sector ratings and specialties.
 5. Enter the opponent's ratings in the Match Predictor, then copy the lineup as BBCode.
 
 ## Docs
-- [Full reference (rating model, predictor, formulas, FAQ)](https://hattrick-lineup.vercel.app/llms-full.txt)
+- [Full reference (rating model, predictor, formulas, FAQ)](https://hattrick-assistant.fun/llms-full.txt)
 - [README on GitHub](https://github.com/rberet/hattrick-lineup#readme)
