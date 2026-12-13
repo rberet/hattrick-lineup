@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useAppStore } from '@/lib/store';
 import { calculateTeamRatings, calculateEffectiveTeamRatings, getSkillLevelName, getRatingColor, type SkillLevelDict } from '@/lib/ratings';
-import { Shield, Swords, Target, TrendingUp, Users, Sparkles } from 'lucide-react';
+import { Shield, Swords, Target, TrendingUp, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { useI18n } from '@/lib/i18n';

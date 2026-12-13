@@ -98,6 +98,16 @@ Auto-Optimize uses the same score shown on each field position. The score combin
 - **Rating color scale**: `0-20` Hattrick skill scale (red < 3, orange < 5, yellow < 7, green < 9, blue < 12, indigo < 15, purple >= 15)
 - **Match prediction**: Poisson distribution over expected goals derived from sector attack/defense ratios and possession
 
+## SEO, AI search (AIO/GEO) & deployment
+
+- All site-wide SEO constants live in `src/lib/site.ts` (URL, title, description, author, formation list derived from the engine).
+- Optional environment variables:
+  - `NEXT_PUBLIC_SITE_URL` - canonical origin (defaults to `https://hattrick-lineup.vercel.app`); used by metadata, JSON-LD, `robots.txt` and `sitemap.xml`.
+  - `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION` - Search Console / Bing Webmaster verification tokens.
+- `src/app/page.tsx` emits one connected JSON-LD `@graph` (WebSite, WebPage, WebApplication, SoftwareSourceCode, Person, Organization, FAQPage, HowTo). The FAQ markup is generated from the English dictionary so it always matches the visible FAQ.
+- `public/llms.txt` and `public/llms-full.txt` give AI assistants an accurate, citable summary; keep them in sync with features and bump `CONTENT_LAST_MODIFIED` when content changes.
+- The UI language switches client-side on a single URL, so no `hreflang` alternates are emitted.
+
 ## License
 
 MIT

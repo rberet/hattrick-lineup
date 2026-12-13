@@ -2,10 +2,6 @@
 
 import { useI18n } from '@/lib/i18n';
 import { Sparkles, Layout, Trophy, Cpu, HelpCircle, ArrowRight, BookOpen, Layers } from 'lucide-react';
-import { FAQ } from '@/lib/faq-data';
-
-export { FAQ };
-
 export function SeoContent() {
   const t = useI18n();
 
@@ -63,7 +59,7 @@ export function SeoContent() {
           <h2 id="seo-heading" className="text-2xl sm:text-3xl lg:text-4xl font-normal tracking-tight text-foreground">
             {t.seoTitle}
           </h2>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+          <p id="seo-summary" className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             {t.seoDescription}
           </p>
         </div>
@@ -249,10 +245,10 @@ export function SeoContent() {
         </div>
 
         {/* FAQ */}
-        <div className="space-y-6 w-full">
+        <div id="faq" className="space-y-6 w-full scroll-mt-24">
           <div className="flex items-center justify-center gap-2 text-center">
             <HelpCircle className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-            <h3 className="text-xl sm:text-2xl font-normal tracking-tight text-foreground">
+            <h3 id="faq-heading" className="text-xl sm:text-2xl font-normal tracking-tight text-foreground">
               {t.faqSectionTitle}
             </h3>
           </div>
@@ -279,37 +275,10 @@ export function SeoContent() {
           </div>
         </div>
 
-        {/* Closing note */}
-        <div className="text-center pt-4 border-t border-border/40 space-y-2">
+        {/* Closing note (author credits live in the footer right below) */}
+        <div className="text-center pt-4 border-t border-border/40">
           <p className="text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed font-normal">
             {t.seoDisclaimer}
-          </p>
-          <p className="text-xs text-muted-foreground/80 font-normal">
-            {t.footerCreatedBy}{' '}
-            <a
-              href="https://rberet.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground hover:text-primary transition-colors underline decoration-border/60 underline-offset-2 font-normal"
-            >
-              Adi Glibanović - Redberet
-            </a>{' '}
-            ·{' '}
-            <a
-              href="https://ariona.tech"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground hover:text-primary transition-colors underline decoration-border/60 underline-offset-2 font-normal"
-            >
-              Ariona RB
-            </a>{' '}
-            · <span className="font-normal">2026 - Lukavac, Bosnia and Herzegovina</span> ·{' '}
-            <a
-              href="mailto:rberet@rberet.com"
-              className="text-primary hover:underline transition-colors font-mono font-normal"
-            >
-              rberet@rberet.com
-            </a>
           </p>
         </div>
       </div>

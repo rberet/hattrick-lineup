@@ -1,68 +1,40 @@
 # Hattrick Lineup Assistant
 
-> Free, privacy-first web application for Hattrick football managers featuring an interactive pitch lineup builder, real-time 7-sector team ratings engine, Poisson-based match predictor, formation comparator, specialty synergy analyzer, squad audit, and staff/training advisors.
+> Free, open-source (MIT), privacy-first web app for managers of the online football manager game Hattrick (https://www.hattrick.org). It imports your squad (CHPP XML, CSV or JSON), builds and auto-optimizes lineups on an interactive pitch, calculates real-time 7-sector team ratings, predicts match results with a Poisson expected-goals model, compares formations, audits the squad and gives training and staff advice. Everything runs locally in the browser.
 
-## Overview
+Hattrick Lineup Assistant is an unofficial fan tool and is not affiliated with or endorsed by Hattrick. Ratings are an approximation of the Hattrick match engine, not official values.
+
+## Key facts
 - Website: https://hattrick-lineup.vercel.app
-- Code Repository: https://github.com/rberet/hattrick-lineup
-- Author: Adi Glibanović - Redberet (https://rberet.com)
-- Organization: Ariona RB (https://ariona.tech)
-- Location & Year: 2026 - Lukavac, Bosnia and Herzegovina
-- Contact Email: rberet@rberet.com
-- License: MIT (Free and Open Source)
-- Technology: Next.js 16 (App Router), TypeScript, Tailwind CSS, Zustand (client-side localStorage persistence)
-- Privacy: 100% client-side execution; no cookies, no tracking, no backend server storage.
+- Source code: https://github.com/rberet/hattrick-lineup (MIT license)
+- Price: free, no account, no login, no API key
+- Privacy: 100% client-side; data is stored only in the browser's localStorage; no backend, no tracking
+- Languages: English, Bosnian, German, French, Spanish (light and dark mode)
+- Author: Adi Glibanović - Redberet (https://rberet.com), Ariona RB (https://ariona.tech), Lukavac, Bosnia and Herzegovina
+- Contact: rberet@rberet.com
+- Technology: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Zustand
 
-## Key Capabilities
+## Features
+- Lineup builder: drag-and-drop or click-to-assign pitch with individual orders (normal, offensive, defensive, towards middle, towards wing), captain, set-piece taker and reserves.
+- 8 formations: 3-5-2, 3-4-3, 4-4-2, 4-3-3, 4-5-1, 5-4-1, 5-3-2, 2-5-3.
+- Auto-Optimize: solves the global player-to-position assignment for the selected tactic and play style (injured and suspended players excluded).
+- Best Formation / formation comparator: ranks all 8 formations for the current squad and applies the best one in one click.
+- Team ratings: Midfield, Left/Central/Right Defense, Left/Central/Right Attack on Hattrick's 0-20 scale, updated live.
+- Tactics: Normal, Pressing, Counter-Attacks, Attack in the Middle, Attack on Wings, Play Creatively, Long Shots; play style defensive / neutral / offensive.
+- Match predictor: possession, expected goals (xG) and win/draw/loss probabilities from a Poisson scoreline model.
+- Specialties synergy bar: Technical, Quick, Powerful, Unpredictable, Head, Regainer, Support.
+- Squad audit: retention score (0-100) with release / review / keep recommendations.
+- Training advisor: 11 Hattrick training types, weekly gain and weeks-to-target estimates by age and form.
+- Staff advisor: hiring plan for the 4 specialist slots (assistant coach, medic, form coach, sports psychologist, financial director, tactical assistant).
+- Import: CHPP XML, CSV (Hattrick Organizer, Hattrick Youthclub, localized Hattrick exports incl. Bosnian/Croatian/Serbian) and JSON backups. Export: JSON backup and BBCode lineup table for Hattrick forums.
 
-### 1. Interactive Pitch Lineup Builder
-- Visual football pitch with drag-and-drop or click-to-assign player slots.
-- Supports 10 standard Hattrick formations: 3-5-2, 2-5-3, 3-4-3, 4-4-2, 4-3-3, 4-5-1, 5-4-1, 5-3-2, 5-2-3, 5-5-0.
-- Individual player orders: Normal, Defensive, Offensive, Towards Middle, Towards Wing.
-- Auto-Optimize button solves the global bipartite matching problem to maximize team suitability.
-- Best Formation finder evaluates all 10 formations and selects the optimal squad arrangement.
-- Captaincy, Set-Pieces Taker, and Penalty Takers assignment.
-- Reserve bench tracking grouped by goalkeeper, defender, winger, inner midfielder, and forward.
+## How to use
+1. Open https://hattrick-lineup.vercel.app and click Import Players (or load the sample squad).
+2. Create a lineup and choose a formation, tactic and play style.
+3. Click Auto-Optimize or Best Formation, then fine-tune positions and orders.
+4. Review the 7 sector ratings and specialties.
+5. Enter the opponent's ratings in the Match Predictor, then copy the lineup as BBCode.
 
-### 2. Real-Time 7-Sector Team Ratings
-- Midfield (possession control)
-- Right Defense, Central Defense, Left Defense
-- Right Attack, Central Attack, Left Attack
-- Full integration of Hattrick engine mechanics:
-  - Form (1–8 scale) & Stamina (1–9+ scale) non-linear curve factor adjustments.
-  - Loyalty bonus (+0.5 skill) and Mother-club bonus (+0.5 skill).
-  - Overcrowding midfield penalty (when playing 3 inner midfielders).
-  - Coach Play Style: Defensive (+14% defense, -14% attack), Offensive (+8% attack, -8% defense), Neutral.
-  - Tactical Modifiers: Counter-Attacks (-7% midfield), Attack on Wings (reallocates center attack to wings), Attack in the Middle (reallocates wing attack to center), Pressing, Long Shots, Play Creatively.
-  - Injured and red-card suspended players automatically contribute 0.0 to ratings.
-
-### 3. Poisson-based Match Predictor
-- Converts sector rating differentials into Expected Goals (xG) using a bivariate Poisson distribution model.
-- Calculates win, draw, and loss probabilities.
-- Displays most likely scorelines with goal heatmaps.
-- Accounts for home advantage (+0.5 midfield rating / +10-15% possession shift).
-
-### 4. Formation Matrix Comparator
-- Side-by-side simulation comparing all 10 formations simultaneously for the current squad.
-- Breaks down Midfield, Defense, Attack, and Overall score per formation.
-- One-click application to immediately adopt the highest-rated formation.
-
-### 5. Specialties Synergy Analyzer
-- Real-time tracking of on-field player specialties: Head (corner kick conversions and defenses), Quick (special event counter-attacks), Technical, Powerful, and Unpredictable.
-- Flags tactical vulnerabilities (e.g., zero Head specialists exposing team to corner kick goals).
-
-### 6. Squad Audit & Retention Analyzer
-- Multi-factor retention score (0–100) evaluating age, wage-to-rating ratio, versatility, and current lineup usage.
-- Categorizes players into: Release Candidates, Under Review, and Core Squad.
-
-### 7. Staff & Training Advisors
-- Staff Advisor: Concrete hiring plan maximizing the 4-slot staff limit within budget constraints (Assistant Coaches, Medics, Sports Psychologists, Form Coaches, Financial Directors, Tactical Assistants).
-- Training Advisor: Evaluates squad age and skill gaps to recommend optimal weekly training routines (Playmaking, Defending, Scoring, Crossing/Winger, Goalkeeping) with estimated weeks to level up.
-
-## Data Import & Export
-- Formats supported: CHPP XML (official Hattrick API download), CSV (from Hattrick Organizer, Hattrick Youthclub, including localized exports), custom JSON backups.
-- Lineup Export: Generates BBCode tables formatted specifically for Hattrick community forums and match press releases.
-- Instant Sample Squad: Pre-loaded 18-player sample team for immediate evaluation.
-
-## Additional Documentation
-- Full Reference Documentation: https://hattrick-lineup.vercel.app/llms-full.txt
+## Docs
+- [Full reference (rating model, predictor, formulas, FAQ)](https://hattrick-lineup.vercel.app/llms-full.txt)
+- [README on GitHub](https://github.com/rberet/hattrick-lineup#readme)

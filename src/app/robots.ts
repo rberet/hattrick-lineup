@@ -1,4 +1,29 @@
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
+
+// Search engines plus AI answer-engine / LLM crawlers are explicitly welcome:
+// the whole site is public, static and contains no personal data.
+const AI_CRAWLERS = [
+  'GPTBot',
+  'ChatGPT-User',
+  'OAI-SearchBot',
+  'ClaudeBot',
+  'Claude-User',
+  'Claude-SearchBot',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot',
+  'Applebot-Extended',
+  'Bingbot',
+  'DuckAssistBot',
+  'Amazonbot',
+  'meta-externalagent',
+  'MistralAI-User',
+  'cohere-ai',
+  'YouBot',
+  'CCBot',
+];
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,25 +32,11 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: '/',
       },
-      // Explicit AI Search & LLM Crawlers
       {
-        userAgent: [
-          'GPTBot',
-          'ChatGPT-User',
-          'OAI-SearchBot',
-          'ClaudeBot',
-          'anthropic-ai',
-          'PerplexityBot',
-          'Google-Extended',
-          'Applebot-Extended',
-          'cohere-ai',
-          'DuckAssistBot',
-          'CCBot',
-        ],
+        userAgent: AI_CRAWLERS,
         allow: ['/', '/llms.txt', '/llms-full.txt'],
       },
     ],
-    sitemap: 'https://hattrick-lineup.vercel.app/sitemap.xml',
-    host: 'https://hattrick-lineup.vercel.app',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

@@ -1,25 +1,16 @@
 import type { MetadataRoute } from 'next';
+import { CONTENT_LAST_MODIFIED, OG_IMAGE, SITE_URL } from '@/lib/site';
 
+// Single-page app: one canonical URL. The language is switched client-side,
+// so no hreflang alternates are listed (they would point at duplicate HTML).
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://hattrick-lineup.vercel.app';
-  const now = new Date();
-
   return [
     {
-      url: baseUrl,
-      lastModified: now,
-      changeFrequency: 'daily',
+      url: SITE_URL,
+      lastModified: new Date(CONTENT_LAST_MODIFIED),
+      changeFrequency: 'monthly',
       priority: 1.0,
-      alternates: {
-        languages: {
-          en: `${baseUrl}/?lang=en`,
-          bs: `${baseUrl}/?lang=bs`,
-          de: `${baseUrl}/?lang=de`,
-          es: `${baseUrl}/?lang=es`,
-          fr: `${baseUrl}/?lang=fr`,
-          'x-default': baseUrl,
-        },
-      },
+      images: [`${SITE_URL}${OG_IMAGE}`],
     },
   ];
 }

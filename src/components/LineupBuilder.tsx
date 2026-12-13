@@ -33,7 +33,7 @@ import {
   rankFormationsForPlayers,
   RatingContext,
 } from '@/lib/ratings';
-import { User, X, RotateCcw, Shield, Swords, Target, Sparkles, Shirt, Plus, LayoutGrid, List, Trophy, Sliders, ShieldAlert } from 'lucide-react';
+import { User, X, RotateCcw, Shield, Swords, Target, Sparkles, Shirt, Plus, LayoutGrid, List, Trophy, Sliders } from 'lucide-react';
 import { BasicLineupView } from '@/components/BasicLineupView';
 import { CopyBbcodeDialog } from '@/components/CopyBbcodeDialog';
 import { FormationComparatorDialog } from '@/components/FormationComparatorDialog';

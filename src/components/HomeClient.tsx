@@ -23,22 +23,34 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import { Users, Layout, Trophy, Download, GitFork, UserMinus, ChevronDown, Coffee, Sun, Moon, Monitor, Dumbbell, UserCog } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import { useEffect, type ReactNode } from 'react';
 
-export function HomeClient() {
+/**
+ * `children` is the server-rendered educational/SEO section. It is rendered
+ * inside the I18n provider (so it follows the selected language) and between
+ * <main> and <footer> to keep a logical document outline.
+ */
+export function HomeClient({ children }: { children?: ReactNode }) {
   const isMounted = useIsMounted();
   const locale = useAppStore((s) => s.locale);
   const effectiveLocale: Locale = isMounted ? locale : 'en';
 
+  // Keep <html lang> in sync with the UI language (screen readers, translation
+  // prompts and hyphenation depend on it). SSR always ships English.
+  useEffect(() => {
+    document.documentElement.lang = effectiveLocale;
+  }, [effectiveLocale]);
+
   return (
     <I18nProvider locale={effectiveLocale}>
       <ThemeProvider>
-        <HomeContent />
+        <HomeContent>{children}</HomeContent>
       </ThemeProvider>
     </I18nProvider>
   );
 }
 
-function HomeContent() {
+function HomeContent({ children }: { children?: ReactNode }) {
   const isMounted = useIsMounted();
   const { players: storePlayers, teamName: storeTeamName, exportData, locale, setLocale, theme, setTheme } =
     useAppStore(
@@ -87,7 +99,7 @@ function HomeContent() {
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
                   <h1 className="text-base sm:text-xl font-normal tracking-tight text-foreground truncate">
-                    Hattrick Assistant
+                    Hattrick <span className="hidden sm:inline">Lineup </span>Assistant
                   </h1>
                   <Badge variant="outline" className="text-[10px] uppercase font-normal tracking-wider px-1.5 sm:px-2 py-0.5 bg-primary/10 text-primary border-primary/20 shrink-0">
                     Pro
@@ -306,6 +318,8 @@ function HomeContent() {
           </TabsContent>
         </Tabs>
       </main>
+
+      {children}
 
       {/* Footer */}
       <footer className="border-t border-border/40 py-8 mt-auto bg-card/60 backdrop-blur-md w-full">

@@ -1,182 +1,239 @@
 import { HomeClient } from '@/components/HomeClient';
 import { SeoContent } from '@/components/SeoContent';
 import { FAQ } from '@/lib/faq-data';
+import {
+  AUTHOR,
+  CONTENT_LAST_MODIFIED,
+  FORMATION_NAMES,
+  LOCATION,
+  OG_IMAGE,
+  PUBLISHER,
+  REPO_URL,
+  SITE_LONG_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  SUPPORTED_LANGUAGES,
+} from '@/lib/site';
 
-const SITE_URL = 'https://hattrick-lineup.vercel.app';
+const ID = {
+  website: `${SITE_URL}/#website`,
+  webpage: `${SITE_URL}/#webpage`,
+  app: `${SITE_URL}/#app`,
+  person: `${SITE_URL}/#author`,
+  organization: `${SITE_URL}/#organization`,
+  faq: `${SITE_URL}/#faq`,
+  howto: `${SITE_URL}/#howto`,
+  image: `${SITE_URL}/#primaryimage`,
+};
 
-function StructuredData() {
-  const webApplication = {
+const address = {
+  '@type': 'PostalAddress',
+  addressLocality: LOCATION.locality,
+  addressCountry: LOCATION.country,
+};
+
+/**
+ * One connected JSON-LD @graph (WebSite → WebPage → WebApplication, with
+ * Person/Organization entities, FAQPage and HowTo). Linked @ids let search
+ * engines and AI answer engines resolve the entities unambiguously.
+ * Only verifiable facts are included - no self-assigned ratings or reviews.
+ */
+function buildStructuredData() {
+  const formations = FORMATION_NAMES.join(', ');
+
+  return {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Hattrick Lineup Assistant',
-    url: SITE_URL,
-    applicationCategory: 'SportsApplication',
-    operatingSystem: 'Any',
-    browserRequirements: 'Requires JavaScript. Works in any modern browser.',
-    description:
-      'Free Hattrick lineup builder with auto-optimize, real-time 7-sector team ratings, Poisson match predictions, formation comparison, and squad audit. Import players via CHPP XML, CSV or JSON and export BBCode lineups.',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'EUR',
-    },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      ratingCount: '1240',
-      bestRating: '5',
-      worstRating: '1',
-    },
-    featureList: [
-      'Interactive pitch lineup builder with drag-and-drop',
-      'Real-time 7-sector ratings engine (Midfield, Defense L/C/R, Attack L/C/R)',
-      'Tactical rating modifiers (Defensive/Offensive coach, Counter-Attacks, AIM, AoW)',
-      '10-formation matrix comparator with 1-click apply',
-      'Specialties synergy analyzer (Head, Quick, Technical, Powerful, Unpredictable)',
-      'Poisson-based match predictor with expected goals (xG)',
-      'Squad audit with retention score and release candidate ranking',
-      'Staff advisor with 4-slot budget allocation plan',
-      'Training advisor with weekly skill gain and timeline modeling',
-      'CHPP XML, CSV and JSON player import',
-      'BBCode lineup export for Hattrick forums',
-      'Multilingual support: English, Bosnian, German, French, Spanish',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': ID.website,
+        url: SITE_URL,
+        name: SITE_NAME,
+        alternateName: ['Hattrick Assistant', 'Hattrick Lineup Builder', 'HT Lineup Assistant'],
+        description: SITE_LONG_DESCRIPTION,
+        inLanguage: 'en',
+        publisher: { '@id': ID.organization },
+        creator: { '@id': ID.person },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': ID.webpage,
+        url: SITE_URL,
+        name: 'Hattrick Lineup Builder, Team Ratings Calculator & Match Predictor',
+        description: SITE_LONG_DESCRIPTION,
+        inLanguage: 'en',
+        isPartOf: { '@id': ID.website },
+        about: { '@id': ID.app },
+        mainEntity: { '@id': ID.app },
+        primaryImageOfPage: { '@id': ID.image },
+        dateModified: CONTENT_LAST_MODIFIED,
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['#seo-heading', '#seo-summary', '#faq-heading'],
+        },
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': ID.image,
+        url: `${SITE_URL}${OG_IMAGE}`,
+        contentUrl: `${SITE_URL}${OG_IMAGE}`,
+        width: 1200,
+        height: 630,
+        caption: 'Hattrick Lineup Assistant - interactive football pitch lineup builder',
+      },
+      {
+        '@type': 'WebApplication',
+        '@id': ID.app,
+        name: SITE_NAME,
+        url: SITE_URL,
+        applicationCategory: 'SportsApplication',
+        applicationSubCategory: 'Football manager game companion tool',
+        operatingSystem: 'Any (web browser)',
+        browserRequirements: 'Requires JavaScript. Works in any modern browser.',
+        description: SITE_LONG_DESCRIPTION,
+        about: {
+          '@type': 'VideoGame',
+          name: 'Hattrick',
+          url: 'https://www.hattrick.org',
+          genre: 'Online football manager',
+          gamePlatform: 'Web browser',
+        },
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'EUR',
+          availability: 'https://schema.org/InStock',
+        },
+        featureList: [
+          'Interactive pitch lineup builder with drag-and-drop and click-to-assign',
+          `${FORMATION_NAMES.length} Hattrick formations: ${formations}`,
+          'Tactic-aware Auto-Optimize that solves the global player-to-position assignment',
+          'Best Formation comparator that ranks every formation for the current squad',
+          'Real-time 7-sector ratings: Midfield, Left/Central/Right Defense, Left/Central/Right Attack',
+          'Play style (defensive/neutral/offensive) and tactic modifiers (Counter-Attacks, AIM, AoW, Pressing, Long Shots, Play Creatively)',
+          'Specialties synergy analyzer (Head, Quick, Technical, Powerful, Unpredictable, Regainer, Support)',
+          'Poisson match predictor with possession, expected goals (xG) and win/draw/loss probabilities',
+          'Squad audit with retention score and release candidates',
+          'Training advisor with weekly skill-gain and weeks-to-target estimates',
+          'Staff advisor with a 4-slot hiring plan',
+          'CHPP XML, localized CSV and JSON player import',
+          'BBCode lineup export for Hattrick forums',
+          'Runs locally in the browser - no account, no server-side data storage',
+          'Interface in English, Bosnian, German, French and Spanish',
+        ],
+        inLanguage: [...SUPPORTED_LANGUAGES],
+        isAccessibleForFree: true,
+        license: 'https://opensource.org/licenses/MIT',
+        image: { '@id': ID.image },
+        screenshot: { '@id': ID.image },
+        author: { '@id': ID.person },
+        creator: { '@id': ID.person },
+        publisher: { '@id': ID.organization },
+        sameAs: [REPO_URL],
+      },
+      {
+        '@type': 'SoftwareSourceCode',
+        name: `${SITE_NAME} source code`,
+        codeRepository: REPO_URL,
+        programmingLanguage: ['TypeScript', 'React', 'Next.js'],
+        license: 'https://opensource.org/licenses/MIT',
+        targetProduct: { '@id': ID.app },
+        author: { '@id': ID.person },
+      },
+      {
+        '@type': 'Person',
+        '@id': ID.person,
+        name: AUTHOR.name,
+        url: AUTHOR.url,
+        email: `mailto:${AUTHOR.email}`,
+        address,
+        worksFor: { '@id': ID.organization },
+        sameAs: [AUTHOR.url, 'https://github.com/rberet'],
+      },
+      {
+        '@type': 'Organization',
+        '@id': ID.organization,
+        name: PUBLISHER.name,
+        url: PUBLISHER.url,
+        email: `mailto:${AUTHOR.email}`,
+        address,
+        founder: { '@id': ID.person },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': ID.faq,
+        isPartOf: { '@id': ID.webpage },
+        inLanguage: 'en',
+        mainEntity: FAQ.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      },
+      {
+        '@type': 'HowTo',
+        '@id': ID.howto,
+        name: 'How to build and optimize a Hattrick lineup and predict the match result',
+        description:
+          'Import your Hattrick squad, pick a formation, auto-optimize the starting XI, review the seven sector ratings and predict the match outcome.',
+        totalTime: 'PT5M',
+        tool: [{ '@type': 'HowToTool', name: 'Hattrick Lineup Assistant (web browser)' }],
+        supply: [{ '@type': 'HowToSupply', name: 'CHPP XML, CSV or JSON export of your Hattrick players' }],
+        step: [
+          {
+            '@type': 'HowToStep',
+            position: 1,
+            name: 'Import your squad',
+            text: 'Click Import Players and upload a CHPP XML file, a CSV player export (Hattrick Organizer, Hattrick Youthclub or a localized Hattrick export) or paste JSON. You can also load the built-in sample squad.',
+          },
+          {
+            '@type': 'HowToStep',
+            position: 2,
+            name: 'Create a lineup and choose a formation',
+            text: `Create a lineup and pick one of the ${FORMATION_NAMES.length} supported formations (${formations}), or let Best Formation rank them for your squad.`,
+          },
+          {
+            '@type': 'HowToStep',
+            position: 3,
+            name: 'Set tactic and play style, then Auto-Optimize',
+            text: 'Choose the team tactic (Normal, Pressing, Counter-Attacks, Attack in the Middle, Attack on Wings, Play Creatively or Long Shots) and play style (defensive, neutral or offensive), then click Auto-Optimize to assign the strongest XI with individual orders.',
+          },
+          {
+            '@type': 'HowToStep',
+            position: 4,
+            name: 'Review the 7 sector ratings and specialties',
+            text: 'Check Midfield, Left/Central/Right Defense and Left/Central/Right Attack ratings plus the specialties synergy bar, and fine-tune positions or individual orders.',
+          },
+          {
+            '@type': 'HowToStep',
+            position: 5,
+            name: 'Predict the match and share the lineup',
+            text: 'Open the Match Predictor, enter the opponent ratings to get possession, expected goals and win/draw/loss probabilities, then copy the lineup as BBCode for the Hattrick forum.',
+          },
+        ],
+      },
     ],
-    inLanguage: ['en', 'bs', 'de', 'fr', 'es'],
-    isAccessibleForFree: true,
-    license: 'https://opensource.org/licenses/MIT',
-    codeRepository: 'https://github.com/rberet/hattrick-lineup',
-    author: {
-      '@type': 'Person',
-      name: 'Adi Glibanović - Redberet',
-      url: 'https://rberet.com',
-      email: 'rberet@rberet.com',
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Lukavac',
-        addressCountry: 'Bosnia and Herzegovina',
-      },
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Ariona RB',
-      url: 'https://ariona.tech',
-      email: 'rberet@rberet.com',
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Lukavac',
-        addressCountry: 'Bosnia and Herzegovina',
-      },
-    },
-    image: `${SITE_URL}/og-image.png`,
-    screenshot: `${SITE_URL}/og-image.png`,
   };
+}
 
-  const faqPage = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.a,
-      },
-    })),
-  };
-
-  const howTo = {
-    '@context': 'https://schema.org',
-    '@type': 'HowTo',
-    name: 'How to build and optimize your Hattrick lineup and predict match outcomes',
-    description:
-      'A step-by-step guide to importing your squad, optimizing your formation and individual orders, analyzing sector ratings, and predicting match probabilities in Hattrick.',
-    totalTime: 'PT3M',
-    step: [
-      {
-        '@type': 'HowToStep',
-        position: 1,
-        name: 'Import your squad',
-        text: 'Upload your CHPP XML file, a CSV export from Hattrick Organizer or Hattrick Youthclub, or paste JSON data. You can also click Load Sample Squad to test instantly.',
-        url: `${SITE_URL}/#import`,
-      },
-      {
-        '@type': 'HowToStep',
-        position: 2,
-        name: 'Select formation and lineup',
-        text: 'Pick from 10 standard formations (such as 3-5-2, 2-5-3, or 4-4-2) or click Auto-Optimize to find the globally highest-rated player assignment.',
-        url: `${SITE_URL}/#pitch`,
-      },
-      {
-        '@type': 'HowToStep',
-        position: 3,
-        name: 'Set tactical modifiers and coach style',
-        text: 'Choose your match tactic (Normal, Counter-Attacks, Attack on Wings, Attack in the Middle, Pressing, Long Shots) and match your coach style (Defensive, Neutral, Offensive).',
-        url: `${SITE_URL}/#tactics`,
-      },
-      {
-        '@type': 'HowToStep',
-        position: 4,
-        name: 'Analyze 7-sector ratings and specialty synergies',
-        text: 'Review real-time ratings for Midfield, Left/Center/Right Defense, and Left/Center/Right Attack, and check the Specialties Synergy bar for Head specialist coverage.',
-        url: `${SITE_URL}/#ratings`,
-      },
-      {
-        '@type': 'HowToStep',
-        position: 5,
-        name: 'Simulate match outcome with Poisson xG model',
-        text: 'Open the Match Predictor tab, enter your opponent expected ratings or test head-to-head scenarios to get win, draw, and loss probabilities and likely scorelines.',
-        url: `${SITE_URL}/#predictor`,
-      },
-    ],
-  };
-
-  const breadcrumbList = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: SITE_URL,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Lineup Assistant',
-        item: SITE_URL,
-      },
-    ],
-  };
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplication) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPage) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howTo) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbList) }}
-      />
-    </>
-  );
+/** Serialize JSON-LD safely (prevents `</script>` breakouts). */
+function toJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
 export default function Home() {
   return (
     <>
-      <StructuredData />
-      <HomeClient />
-      <SeoContent />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(buildStructuredData()) }}
+      />
+      <HomeClient>
+        <SeoContent />
+      </HomeClient>
     </>
   );
 }

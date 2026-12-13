@@ -1,6 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import {
+  AUTHOR,
+  OG_IMAGE,
+  PUBLISHER,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/lib/site";
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
@@ -8,15 +17,13 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400"],
 });
 
-const SITE_URL = "https://hattrick-lineup.vercel.app";
-const SITE_NAME = "Hattrick Lineup Assistant";
-const SITE_DESCRIPTION =
-  "Free Hattrick lineup builder with auto-optimize, real-time team ratings, match predictions and squad audit. Import players via CHPP XML, CSV or JSON, compare formations and export BBCode lineups.";
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Hattrick Lineup Assistant | Lineup Builder, Ratings & Match Predictor",
+    default: SITE_TITLE,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -45,68 +52,62 @@ export const metadata: Metadata = {
     "hattrick bbcode lineup",
     "hattrick midfield rating",
     "hattrick expected goals",
+    "hattrick training advisor",
+    "hattrick staff",
     "online football manager",
-    "online soccer manager",
     "football manager tool",
     "soccer lineup builder",
-    "football tactics board",
     "lineup optimizer",
-    "match simulator",
-    "4-4-2",
-    "3-5-2",
-    "4-3-3",
-    "5-3-2",
     "formation comparison",
     "free hattrick tool",
-    "hattrick lineupe",
+    "hattrick postava",
     "hattrick aufstellung",
     "hattrick composition",
     "hattrick alineación",
   ],
   authors: [
-    { name: "Adi Glibanović - Redberet", url: "https://rberet.com" },
-    { name: "Ariona RB", url: "https://ariona.tech" },
+    { name: AUTHOR.name, url: AUTHOR.url },
+    { name: PUBLISHER.name, url: PUBLISHER.url },
   ],
-  creator: "Adi Glibanović - Redberet",
-  publisher: "Ariona RB",
+  creator: AUTHOR.name,
+  publisher: PUBLISHER.name,
   applicationName: SITE_NAME,
   category: "sports",
   openGraph: {
-    title: "Hattrick Lineup Assistant | Lineup Builder, Ratings & Match Predictor",
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    url: SITE_URL,
+    url: "/",
     siteName: SITE_NAME,
     images: [
       {
-        url: "/og-image.png",
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Hattrick Lineup Assistant preview",
+        type: "image/png",
+        alt: "Hattrick Lineup Assistant - interactive football pitch lineup builder",
       },
     ],
     locale: "en_US",
-    alternateLocale: ["bs_BA", "de_DE", "es_ES", "fr_FR"],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hattrick Lineup Assistant | Lineup Builder, Ratings & Match Predictor",
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/og-image.png"],
+    images: [OG_IMAGE],
     creator: "@rberet",
   },
+  // The UI language is switched client-side on a single URL, so there are no
+  // per-language URLs to advertise with hreflang (alternates pointing at
+  // ?lang= variants that serve identical English HTML would conflict with
+  // the canonical). Only the canonical and the llms.txt hint are emitted.
   alternates: {
-    canonical: SITE_URL,
-    languages: {
-      en: `${SITE_URL}/?lang=en`,
-      bs: `${SITE_URL}/?lang=bs`,
-      de: `${SITE_URL}/?lang=de`,
-      es: `${SITE_URL}/?lang=es`,
-      fr: `${SITE_URL}/?lang=fr`,
-      'x-default': SITE_URL,
-    },
+    canonical: "/",
     types: {
-      'text/plain': `${SITE_URL}/llms.txt`,
+      "text/plain": [
+        { url: "/llms.txt", title: "LLM summary" },
+        { url: "/llms-full.txt", title: "LLM full reference" },
+      ],
     },
   },
   robots: {
@@ -128,10 +129,14 @@ export const metadata: Metadata = {
   formatDetection: {
     telephone: false,
   },
-  other: {
-    'llms-txt': `${SITE_URL}/llms.txt`,
-    'ai-crawler-friendly': 'true',
-  },
+  ...(googleVerification || bingVerification
+    ? {
+        verification: {
+          ...(googleVerification ? { google: googleVerification } : {}),
+          ...(bingVerification ? { other: { "msvalidate.01": bingVerification } } : {}),
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {

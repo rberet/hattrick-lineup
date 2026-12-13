@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Player, Lineup } from '@/types/hattrick';
 import { useI18n } from '@/lib/i18n';
 import { Badge } from '@/components/ui/badge';
-import { Zap, ShieldAlert, Sparkles, Flame, Brain, CloudRain } from 'lucide-react';
+import { Zap, ShieldAlert, Sparkles, Flame, Brain } from 'lucide-react';
 
 interface SpecialtiesSynergyBarProps {
   players: Player[];

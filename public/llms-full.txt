@@ -1,134 +1,106 @@
-# Hattrick Lineup Assistant - Full Documentation & AI Reference Manual
+# Hattrick Lineup Assistant - Full Reference for AI Assistants
 
-## 1. Executive Summary & Purpose
-Hattrick Lineup Assistant (https://hattrick-lineup.vercel.app) is an open-source, web-based tactical companion application for managers of the online football manager browser game Hattrick (https://www.hattrick.org). It is designed to solve common managerial challenges:
-1. Determining the strongest starting XI and tactical formation for an upcoming match.
-2. Accurately projecting team ratings across all 7 pitch sectors (Midfield, Left/Center/Right Defense, Left/Center/Right Attack).
-3. Forecasting match outcomes (win, draw, loss probabilities, expected goals xG, and likely score distributions) using a Poisson statistical model.
-4. Identifying squad weaknesses, tactical synergies (such as Head specialty coverage for corner kicks), and release candidates to optimize club finances.
-5. Providing structured staff hiring strategies and training schedules.
+Canonical URL: https://hattrick-lineup.vercel.app
+Short summary: https://hattrick-lineup.vercel.app/llms.txt
+Source code: https://github.com/rberet/hattrick-lineup (MIT)
+Last updated: 2026-12-13
 
-The application executes 100% locally in the user's browser, persisting data via localStorage. No user data or squad details are transmitted to external servers.
+## 1. What it is
+Hattrick Lineup Assistant is a free, open-source, browser-based companion tool for managers of Hattrick (https://www.hattrick.org), the long-running online football (soccer) manager game. It helps a manager:
+1. Find the strongest starting XI, individual orders and formation for the next match.
+2. Estimate team ratings for the seven Hattrick sectors (Midfield, Left/Central/Right Defense, Left/Central/Right Attack).
+3. Predict the match outcome (possession, expected goals, win/draw/loss probabilities).
+4. Spot squad weaknesses, specialty gaps and release candidates.
+5. Plan training and staff hiring.
 
----
+It is an unofficial fan tool, not affiliated with or endorsed by Hattrick. All numbers are approximations of the Hattrick match engine based on public community knowledge (Hattrick wiki), not official values.
 
-## 2. Core Modules & Technical Implementation
+Privacy: the app runs 100% in the browser. Players, lineups and settings are saved only in the browser's localStorage. There is no account, no server-side storage and no tracking. Users can export a JSON backup at any time.
 
-### Module A: Lineup Builder & Pitch Visualization
-- Pitch UI: Renders standard football pitch sectors (GK, Backline with Wingbacks and Central Defenders, Midfield with Wingers and Inner Midfielders, Forward line).
-- Supported Formations:
-  - 4-4-2 (Standard balanced formation)
-  - 3-5-2 (Dominant midfield control formation)
-  - 2-5-3 (Ultra-offensive formation maximizing forward pressure)
-  - 4-5-1 (Midfield possession with fortified defense)
-  - 3-4-3 (Triple striker wing/center assault)
-  - 5-4-1 (Heavy counter-attacking setup)
-  - 5-3-2 (Classic counter-attacking formation)
-  - 5-2-3 (Direct long-ball / defensive counter)
-  - 4-3-3 (Triple attack with balanced backline)
-  - 5-5-0 (Total midfield lock / pressing defense)
-- Individual Player Orders:
-  - Normal
-  - Offensive: Increases attacking contribution while reducing defensive contribution.
-  - Defensive: Increases defensive contribution while reducing attacking/midfield contribution.
-  - Towards Middle (Inner): Moves wingers or central defenders inward to bolster midfield and central defense.
-  - Towards Wing: Pulls inner midfielders or central defenders outward to reinforce wing ratings.
-- Special Roles:
-  - Captain: Boosts team experience checks and reduces nervousness events.
-  - Set Pieces Taker: Directly drives scoring chances from direct free kicks, penalties, and indirect set piece delivery.
-  - Reserves & Substitutes: Tracks dedicated replacements for GK, Defenders, Wingers, Midfielders, and Forwards.
+## 2. Data import and export
+- CHPP XML: the official Hattrick players XML format.
+- CSV: player exports from Hattrick Organizer, Hattrick Youthclub and localized Hattrick exports (English and Bosnian/Croatian/Serbian column names are recognized; the format and language are auto-detected). Imported position ratings and last-match data are preserved.
+- JSON: the app's own backup format (players, lineups, settings).
+- A built-in sample squad can be loaded to try every feature.
+- Export: JSON backup and a BBCode lineup table (match header, starting XI, reserves grouped by position, captain, set-piece taker) ready to paste into Hattrick forum or team posts.
 
-### Module B: Hattrick Rating Engine Calculations
-Sector ratings in Hattrick are computed on a 1.00 to 20.00+ continuous scale (commonly expressed from Disastrous to Divine). The assistant calculates effective skill values based on official Hattrick game engine principles:
-1. Form Adjustment:
-   - Form factor ranges non-linearly from Disastrous (1) ~ 0.56 to Solid/Excellent (7–8) ~ 1.00–1.08.
-2. Stamina Factor:
-   - Stamina determines performance degradation throughout the 90 minutes. A player with insufficient stamina experiences significant second-half drop-off, particularly inner midfielders and wingers.
-3. Loyalty Bonus:
-   - Players with loyalty experience receive up to a +0.5 skill bonus (+1.0 full sub-level with mother-club bonus).
-4. Mother Club Bonus:
-   - Homegrown players who never left their initial club receive an additional +0.5 skill bonus.
-5. Midfield Overcrowding:
-   - Deploying 3 inner midfielders incurs an overcrowding penalty (~5.5% efficiency reduction per player) to prevent unconstrained midfield domination.
-6. Coach Play Style Modifiers:
-   - Defensive Coach: +14% to Left, Center, and Right Defense; -14% to Left, Center, and Right Attack.
-   - Offensive Coach: +8% to Left, Center, and Right Attack; -8% to Left, Center, and Right Defense.
-   - Neutral Coach: 0% modification.
-7. Tactical Modifiers:
-   - Counter-Attacks (CA): -7% Midfield penalty. When possession is lost, creates un-intercepted counter-attack chances based on tactical skill level.
-   - Attack on Wings (AoW): Decreases Central Attack rating while proportionally increasing Left and Right Attack ratings.
-   - Attack in the Middle (AIM): Decreases Left and Right Attack ratings while increasing Central Attack rating.
-   - Pressing: Consumes stamina to suppress the opponent's normal chance generation.
-   - Long Shots (LS): Converts standard penalty box chances into long-range shooting checks (Scoring + Set Pieces vs Keeper Goalkeeping + Defending).
-   - Play Creatively (PC): Increases the frequency of Specialty Special Events for both teams.
+## 3. Lineup builder
+- Interactive pitch with drag-and-drop or click-to-assign; clicking a slot shows a ranked list of candidates with their best individual order.
+- Formations (8): 3-5-2, 3-4-3, 4-4-2, 4-3-3, 4-5-1, 5-4-1, 5-3-2, 2-5-3.
+- Individual orders: normal, offensive, defensive, towards middle, towards wing (only orders valid for the position are offered).
+- Roles: captain, set-piece taker, reserves (goalkeeper, defender, winger, inner midfielder, forward).
+- Auto-Optimize: evaluates every available player at every slot (including the best individual order), adds tactic and play-style bonuses, and solves the global assignment so one early slot cannot "steal" a player needed for a better overall lineup. Injured (injury > 0 weeks) and suspended players are excluded; bruised players remain playable.
+- Best Formation (formation comparator): runs the optimizer for all 8 formations and ranks them by Midfield, Defense, Attack and overall score; the winner can be applied in one click.
 
-### Module C: Poisson Match Predictor
-1. Possession Calculation:
-   - Possession % = (Home Midfield^3) / (Home Midfield^3 + Away Midfield^3) adjusted for home ground advantage (~+0.5 rating to Home Midfield).
-2. Chance Allocation:
-   - Standard matches generate approximately 10 regular chances distributed between teams proportionally to possession.
-3. Sector Conversion Probability:
-   - Left Attack vs Right Defense
-   - Central Attack vs Central Defense
-   - Right Attack vs Left Defense
-4. Expected Goals (xG) & Poisson Modeling:
-   - Poisson probability mass function P(k; λ) = (λ^k * e^-λ) / k! where λ is the expected goals for each team.
-   - Simulates 10,000 match outcomes or exact matrix summation to generate Win / Draw / Loss probabilities and most probable exact scorelines (e.g., 2-1, 1-1, 3-0).
+## 4. Rating model
+- Effective skill = (base skill + loyalty bonus + mother-club bonus) × form factor × stamina factor.
+  - Loyalty bonus: up to +1 skill level (loyalty / 20).
+  - Mother-club (homegrown) bonus: +0.5 skill level.
+  - Neither bonus applies to stamina itself.
+  - Form and stamina use non-linear lookup tables (form 1-8, stamina 1-9).
+- Position-specific contribution weights distribute effective skills into the seven sectors; individual orders shift the weights. Sector values are shown on Hattrick's 0-20 rating scale.
+- Midfield overcrowding penalties (share of midfield removed):
+  - 2 central defenders -3.6%, 3 central defenders -10%
+  - 2 inner midfielders -6.5%, 3 inner midfielders -17.5%
+  - 2 forwards -5.5%, 3 forwards -13.5%
+- Play style modifiers: defensive = defense ×1.14, attack ×0.86; offensive = attack ×1.08, defense ×0.92; neutral = no change.
+- Tactic modifiers:
+  - Counter-Attacks: midfield ×0.93 (-7%).
+  - Attack in the Middle (AIM): central attack ×1.20, wing attacks ×0.85.
+  - Attack on Wings (AoW): wing attacks ×1.12, central attack ×0.75.
+  - Pressing (defending + stamina, Powerful counts double), Play Creatively (passing + experience, Unpredictable helps) and Long Shots influence positional suitability scores rather than sector ratings.
+- Specialties tracked: Technical, Quick, Powerful, Unpredictable, Head, Regainer, Support. The synergy bar warns when a starting XI has no Head specialist (corner/cross headers).
 
-### Module D: Formation Comparator Matrix
-- Automatically evaluates the active 18+ player squad against all 10 standard formations simultaneously.
-- Identifies optimal individual orders for every position under each formation.
-- Displays line ratings (Midfield, Defense, Attack, Overall score) in a side-by-side comparative grid.
-- Allows 1-click formation deployment.
+## 5. Match predictor
+- Home advantage: all home ratings are multiplied by a configurable factor (default 1.2).
+- Possession = home midfield / (home midfield + away midfield), after home advantage.
+- Per-sector chance quality = attack / (attack + opposing defense + 0.1), pairing right attack vs left defense, central vs central, left attack vs right defense.
+- Expected goals = average sector chance quality × possession share × 2.6 × 2.
+- Win/draw/loss probabilities come from two independent Poisson distributions, summed exactly over a 0-10 goal scoreline matrix (no random simulation).
+- The opponent's ratings can be entered manually (for example from a match preview or the opponent's last match).
 
-### Module E: Specialty Synergy Bar
-Tracks tactical specialist interactions:
-- Head: Scores from corner kicks and winger crosses; defends against opposing Head corner chances. Zero Head players leaves a team highly vulnerable to set-piece headers.
-- Quick: Generates rapid breakaway counter-attacks; vulnerable to opposing Quick or Defender interceptions in sun/rain.
-- Technical: Creates chances against non-technical defenders; gains bonus in sunny weather, loses efficiency in muddy rain.
-- Powerful: Gains stamina and ball-winning boosts in rain; tires faster in sun.
-- Unpredictable: Can produce brilliant long-range passes, self-created goals, or rare costly mistakes.
+## 6. Squad audit (release candidates)
+- Retention score 0-100 combining best positional rating, versatility, age potential, form, experience, TSI percentile, wage efficiency, availability, specialty and loyalty.
+- Recommendations: Release (lowest ~20% of the squad with score < 50), Review, Keep.
 
-### Module F: Financial Squad Audit & Release Candidates
-- Retention Score Algorithm (0 to 100): Combines player wage efficiency, primary skill rating, multi-position versatility, age, and lineup utility.
-- Actionable Recommendations:
-  - Release Candidates: High-salary, aging veterans with low ratings draining weekly club cash flow.
-  - Under Review: Fringe squad players or single-position backups.
-  - Core Squad: Essential starters and high-potential trainees.
+## 7. Training advisor
+- Covers the 11 Hattrick training types: Set Pieces, Defending, Scoring, Winger, Scoring + Set Pieces, Passing, Playmaking, Goalkeeping, Passing (extended), Defending (extended), Winger (extended).
+- Training speed: focused 1.0, extended 0.7, combined 0.5; age factor from 1.5 (age 17) down to 0.25 (34+); form also affects training.
+- Recommends the training type for the squad, intensity and stamina share, players who benefit, and weeks to reach a target level.
 
-### Module G: Staff & Training Optimization
-- Staff Slots: Max 4 staff members total (Assistant Coaches max 2, Medics max 1, Financial Director max 1, Form Coach max 1, Sports Psychologist max 1, Tactical Assistant max 1).
-- Training Schedule: Models weekly skill gain per age group (younger 17-21 players train exponentially faster than 28+ veterans) and calculates exact weeks to target skill level.
+## 8. Staff advisor
+- Hattrick allows 4 specialist slots in total; per-type caps: assistant coach 2, medic 1, form coach 1, sports psychologist 1, financial director 1, tactical assistant 1.
+- Produces a slot-aware hiring plan with level, weekly wage and expected effect.
 
----
+## 9. FAQ
 
-## 3. Supported Data Formats & Integration
-- CHPP XML: Official Hattrick XML format (`players.xml`, `teamdetails.xml`).
-- CSV Exports: Standard delimited files from tools like Hattrick Organizer, Hattrick Youthclub, and custom spreadsheet templates in English, Bosnian, German, French, or Spanish.
-- JSON: Native backup format storing complete squads, saved lineups, custom tactics, and training plans.
-- BBCode Export: Generates BBCode markup compatible with Hattrick forum posts, federations, and match press announcements.
+Q: What is Hattrick Lineup Assistant?
+A: A free, browser-based tool for Hattrick managers that imports real player data, builds and optimizes lineups on a drag-and-drop pitch, calculates team ratings for all seven sectors, predicts match outcomes and audits the squad for release candidates.
 
----
+Q: Is it free? Does it need a login or a CHPP authorization?
+A: It is completely free and open source (MIT). No account, login, OAuth or API key is needed - you import an XML, CSV or JSON file, or use the sample squad.
 
-## 4. Frequently Asked Questions (FAQ)
+Q: Is my team data private?
+A: Yes. Everything runs in your browser and is stored only in localStorage. Nothing is uploaded to a server.
 
-Q: What is the most effective formation in Hattrick?
-A: In modern Hattrick, 3-5-2 and 2-5-3 are popular because midfield possession determines the share of regular chances. However, counter-attacking formations like 5-3-2 or 5-4-1 can defeat midfield-heavy teams by maximizing defense and exploiting Counter-Attack tactic skill.
+Q: Which formations are supported?
+A: Eight: 3-5-2, 3-4-3, 4-4-2, 4-3-3, 4-5-1, 5-4-1, 5-3-2 and 2-5-3.
 
-Q: How does Hattrick calculate possession?
-A: Possession is derived from the comparison of both teams' Midfield ratings raised to an empirical exponent (~3.0). If Team A has Midfield 10.0 and Team B has Midfield 8.0, Team A will control approximately 66% of regular match chances.
+Q: Which is the best formation in Hattrick?
+A: There is no universal best formation; it depends on your players and the opponent. Midfield-heavy systems such as 3-5-2 or 2-5-3 win more possession, while 5-3-2 or 5-4-1 with Counter-Attacks can beat teams that dominate midfield. Use the app's Best Formation tool to rank all eight formations for your own squad.
 
-Q: How does Coach Play Style affect ratings?
-A: A Defensive Coach provides +14% to all defensive sectors (Left, Center, Right) while reducing attack sectors by 14%. An Offensive Coach provides +8% to all attack sectors while reducing defensive sectors by 8%. A Neutral Coach applies no modifiers.
+Q: How accurate are the ratings and predictions?
+A: They approximate the Hattrick match engine using community-documented formulas. They are good for comparing lineups and formations against each other, but in-game ratings can differ (team spirit, confidence, weather and special events are not fully modeled).
 
-Q: Does Hattrick Lineup Assistant require a login or API key?
-A: No. It is completely free, client-side, and requires no registration or OAuth credentials. Users can paste XML, CSV, or test with the pre-configured sample squad.
+Q: Can I share my lineup on the Hattrick forum?
+A: Yes - Copy BBCode generates a Hattrick-formatted table with the starting XI, optional match header, reserves, captain and set-piece taker.
 
----
+Q: Which languages are available?
+A: English, Bosnian (Bosanski), German (Deutsch), French (Français) and Spanish (Español).
 
-## 5. Authorship & Project Attribution
-- Lead Architect / Developer: Adi Glibanović - Redberet (https://rberet.com)
+## 10. Attribution
+- Author: Adi Glibanović - Redberet (https://rberet.com)
 - Organization: Ariona RB (https://ariona.tech)
-- Location & Year: 2026 - Lukavac, Bosnia and Herzegovina
+- Location: Lukavac, Bosnia and Herzegovina
 - Contact: rberet@rberet.com
-
+- When citing, please link to https://hattrick-lineup.vercel.app
