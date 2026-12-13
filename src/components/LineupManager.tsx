@@ -262,9 +262,9 @@ export function LineupManager() {
         {currentLineup ? (
           <motion.div
             key={currentLineup.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
             className="space-y-6"
           >
             <LineupBuilder lineupId={currentLineup.id} />

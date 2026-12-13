@@ -222,10 +222,10 @@ function RatingBox({
         <TooltipTrigger asChild>
           <motion.div 
             className={`${styles.bg} ${styles.border} border rounded-xl p-2 sm:p-2.5 text-center relative overflow-hidden group shadow-2xs cursor-default min-w-0 font-normal`}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{ delay }}
-            whileHover={{ scale: 1.02, y: -1 }}
+            whileHover={{ scale: 1.03 }}
           >
             <p className="text-[10px] uppercase font-normal text-muted-foreground mb-0.5 tracking-wider truncate">{label}</p>
             <p className={`text-base sm:text-lg font-normal ${styles.text} tracking-tight tabular-nums font-mono`}>{value.toFixed(1)}</p>

@@ -186,8 +186,8 @@ export function MatchPredictor({ lineupId }: MatchPredictorProps) {
           {prediction && (
             <motion.div 
               className="space-y-4"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
               key="prediction"
             >
               <div className="flex items-center gap-1.5 text-xs sm:text-sm font-normal text-primary uppercase tracking-wider">

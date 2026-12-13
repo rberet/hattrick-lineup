@@ -80,8 +80,8 @@
     50% { opacity: 0.85; transform: scale(1.02); }
   }
   @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.03); opacity: 0.92; }
   }
 }
 

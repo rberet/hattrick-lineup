@@ -97,8 +97,11 @@ export function PlayerCard({
               {ratingValue.toFixed(1)}
             </span>
             {player.specialty !== 'none' && (
-              <span className={`text-[10px] uppercase font-normal px-1 py-0.5 rounded-xs border truncate max-w-16 ${SPECIALTY_COLORS[player.specialty]}`}>
-                {player.specialty.substring(0, 3)}
+              <span
+                className={`text-[10px] uppercase font-normal px-1 py-0.5 rounded-xs border truncate max-w-16 ${SPECIALTY_COLORS[player.specialty]}`}
+                title={t.specialty[player.specialty]}
+              >
+                {t.specialty[player.specialty].substring(0, 3)}
               </span>
             )}
             <div className="flex items-center gap-1 ml-auto shrink-0">
@@ -126,9 +129,9 @@ export function PlayerCard({
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -3, transition: { duration: 0.2 } }}
+      initial={{ opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
       className={`relative group overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs transition-all min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
         selected ? 'ring-2 ring-primary border-primary shadow-md' : 'hover:shadow-md hover:border-primary/50'
       } ${isUnavailable ? 'opacity-70' : ''}`}
@@ -182,7 +185,7 @@ export function PlayerCard({
             {player.specialty !== 'none' && (
               <Badge variant="outline" className={`text-[9px] sm:text-[10px] uppercase font-normal tracking-wider border px-1.5 py-0.5 ${SPECIALTY_COLORS[player.specialty]}`}>
                 <Star className="w-2.5 h-2.5 mr-1 shrink-0" />
-                <span className="truncate max-w-16 sm:max-w-none">{player.specialty}</span>
+                <span className="truncate max-w-16 sm:max-w-none">{t.specialty[player.specialty]}</span>
               </Badge>
             )}
             <div className="flex items-center gap-1">

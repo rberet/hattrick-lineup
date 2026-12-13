@@ -116,8 +116,8 @@ export function FormationComparatorDialog({ lineupId }: FormationComparatorDialo
                   <motion.div
                     key={rec.formation.id}
                     layout
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0, scale: 0.97 }}
+                    animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: index * 0.03 }}
                     className={`p-3.5 rounded-2xl border transition-all ${
                       isCurrent

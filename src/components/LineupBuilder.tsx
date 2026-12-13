@@ -840,8 +840,8 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
         {/* Position Orders / Individual Instructions Card */}
         {lineup.players.length > 0 && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.15 }}
           >
             <Card className="border-border/60 overflow-hidden shadow-xs">
@@ -908,8 +908,8 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
         {/* Team Ratings */}
         {teamRatings && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2 }}
           >
             <Card className="border-border/60 overflow-hidden shadow-xs">
@@ -989,9 +989,9 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
           {selectedPosition ? (
             <motion.div
               key="selection"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
               className="flex-1 flex flex-col"
             >
               <Card className="border-primary h-full flex flex-col shadow-md overflow-hidden">
@@ -1029,9 +1029,9 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
           ) : (
             <motion.div
               key="roster"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
               className="flex-1 flex flex-col"
             >
               <Card className="h-full flex flex-col overflow-hidden">
@@ -1050,7 +1050,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                             className="flex items-center gap-3 p-3 rounded-lg bg-card border hover:border-primary/50 hover:shadow-md cursor-grab active:cursor-grabbing transition-all group font-normal"
                             draggable
                             onDragStart={() => handleDragStart(player.id)}
-                            whileHover={{ scale: 1.02, x: 4 }}
+                            whileHover={{ scale: 1.025 }}
                           >
                             <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center group-hover:bg-primary/10 group-hover:text-primary transition-colors font-normal shrink-0">
                               <User className="w-4 h-4" />
@@ -1127,8 +1127,8 @@ function PlayerSelectItem({
           onSelect(player, order);
         }
       }}
-      initial={{ opacity: 0, y: 5 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: 1, scale: 1 }}
       className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:bg-accent hover:border-primary/30 transition-all cursor-pointer group font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       onClick={() => onSelect(player, order)}
     >
