@@ -1,8 +1,10 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 import {
   Tooltip,
   TooltipContent,
@@ -10,9 +12,32 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useAppStore } from '@/lib/store';
-import { calculateTeamRatings, calculateEffectiveTeamRatings, getSkillLevelName, getRatingColor, type SkillLevelDict } from '@/lib/ratings';
+import { useShallow } from 'zustand/react/shallow';
+import {
+  calculateTeamRatings,
+  calculateEffectiveTeamRatings,
+  calculateHatStats,
+  calculateLoddarStats,
+  calculateTacticLevel,
+  getSkillLevelName,
+  getRatingColor,
+  type SkillLevelDict,
+} from '@/lib/ratings';
 import { calculateIndirectSetPieces, calculateTeamExperience } from '@/lib/set-pieces';
-import { Shield, Swords, Target, TrendingUp, Users } from 'lucide-react';
+import { simulateLineupStaminaTimeline } from '@/lib/stamina-timeline';
+import type { MatchAttitude, MatchLocation } from '@/types/hattrick';
+import {
+  Shield,
+  Swords,
+  Target,
+  TrendingUp,
+  Users,
+  SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
+  Activity,
+  ArrowLeftRight,
+} from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { useI18n } from '@/lib/i18n';
@@ -21,21 +46,48 @@ interface TeamRatingsCardProps {
   lineupId?: string;
 }
 
+const ATTITUDE_OPTIONS: Array<{ value: MatchAttitude; label: string }> = [
+  { value: 'pic', label: 'PIC' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'mots', label: 'MOTS' },
+];
+
+const LOCATION_OPTIONS: Array<{ value: MatchLocation; label: string }> = [
+  { value: 'away', label: 'Away' },
+  { value: 'awayDerby', label: 'Derby' },
+  { value: 'home', label: 'Home' },
+];
+
 export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
-  const { players, lineups } = useAppStore();
+  const { players, lineups, matchWeather, matchContext, setMatchContext } = useAppStore(
+    useShallow((s) => ({
+      players: s.players,
+      lineups: s.lineups,
+      matchWeather: s.matchWeather,
+      matchContext: s.matchContext,
+      setMatchContext: s.setMatchContext,
+    }))
+  );
   const t = useI18n();
-  
+  const [showContext, setShowContext] = useState(false);
+  const [showStamina, setShowStamina] = useState(false);
+
   const lineup = lineupId ? lineups.find((l) => l.id === lineupId) : null;
-  
+
   const baseRatings = useMemo(() => {
     if (!lineup) return null;
-    return calculateTeamRatings(players, lineup.players);
-  }, [players, lineup]);
+    return calculateTeamRatings(players, lineup.players, matchWeather);
+  }, [players, lineup, matchWeather]);
 
   const { ratings, modifiers } = useMemo(() => {
     if (!baseRatings || !lineup) return { ratings: baseRatings, modifiers: null };
-    return calculateEffectiveTeamRatings(baseRatings, lineup.tacticType, lineup.playStyle);
-  }, [baseRatings, lineup]);
+    return calculateEffectiveTeamRatings(baseRatings, lineup.tacticType, lineup.playStyle, matchContext);
+  }, [baseRatings, lineup, matchContext]);
+
+  const tacticLevel = useMemo(() => {
+    if (!lineup) return 0;
+    return calculateTacticLevel(players, lineup.players, lineup.tacticType, matchWeather);
+  }, [players, lineup, matchWeather]);
 
   const isp = useMemo(() => {
     if (!lineup) return { attack: 0, defense: 0 };
@@ -48,6 +100,11 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
     const onField = players.filter((p) => onFieldIds.has(p.id) && p.injuryLevel <= 0 && p.cards < 2);
     const captain = lineup.captain ? onField.find((p) => p.id === lineup.captain) : undefined;
     return calculateTeamExperience(onField, captain);
+  }, [players, lineup]);
+
+  const staminaSummary = useMemo(() => {
+    if (!lineup) return null;
+    return simulateLineupStaminaTimeline(players, lineup.players, lineup.tacticType, 90);
   }, [players, lineup]);
 
   if (!lineup || !ratings) {
@@ -65,7 +122,8 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
   const totalAttack = ratings.rightAttack + ratings.centralAttack + ratings.leftAttack;
   // Weighted average across 9 effective units (3 defense + 3x midfield + 3 attack)
   const overallRating = (totalDefense + ratings.midfield * 3 + totalAttack) / 9;
-  const hatStats = Math.round((totalDefense + ratings.midfield * 3 + totalAttack) * 4);
+  const hatStats = calculateHatStats(ratings);
+  const loddarStats = calculateLoddarStats(ratings, lineup.tacticType, tacticLevel);
 
   return (
     <Card className="overflow-hidden border-border/60 shadow-xs hover:shadow-sm transition-shadow">
@@ -167,11 +225,17 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
           </div>
         </div>
 
-        {/* HatStats, Team Experience & Indirect Set Pieces */}
-        <div className="pt-2 border-t border-dashed grid grid-cols-3 gap-2 text-center">
+        {/* HatStats, LoddarStats & Indirect Set Pieces */}
+        <div className="pt-2 border-t border-dashed grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
           <div className="p-2 rounded-lg bg-muted/40 border border-border/50">
             <p className="text-[9px] uppercase font-normal text-muted-foreground">HatStats</p>
             <p className="text-sm font-normal text-foreground tabular-nums font-mono">{hatStats}</p>
+          </div>
+          <div className="p-2 rounded-lg bg-muted/40 border border-border/50">
+            <p className="text-[9px] uppercase font-normal text-muted-foreground">LoddarStats</p>
+            <p className="text-sm font-normal text-foreground tabular-nums font-mono">
+              {loddarStats.toFixed(1)}
+            </p>
           </div>
           <div className="p-2 rounded-lg bg-muted/40 border border-border/50">
             <p className="text-[9px] uppercase font-normal text-muted-foreground">{t.ispAttack}</p>
@@ -186,10 +250,191 @@ export function TeamRatingsCard({ lineupId }: TeamRatingsCardProps) {
             </p>
           </div>
         </div>
-        {teamExperience > 0 && (
-          <div className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-muted/30 border border-border/40 text-muted-foreground">
-            <span>{t.teamExperience}</span>
-            <span className="font-mono text-foreground">{teamExperience.toFixed(2)}</span>
+
+        {/* Tactic Level & Team Experience */}
+        {(tacticLevel > 0 || teamExperience > 0) && (
+          <div className="space-y-1.5">
+            {tacticLevel > 0 && (
+              <div className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-primary/5 border border-primary/20 text-muted-foreground">
+                <span>
+                  {t.tacticName[lineup.tacticType]} (Lvl)
+                </span>
+                <span className="font-mono text-primary">
+                  {tacticLevel.toFixed(1)} ({getSkillLevelName(tacticLevel, t)})
+                </span>
+              </div>
+            )}
+            {teamExperience > 0 && (
+              <div className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-muted/30 border border-border/40 text-muted-foreground">
+                <span>{t.teamExperience}</span>
+                <span className="font-mono text-foreground">{teamExperience.toFixed(2)}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Match Context (Team Spirit, Confidence, PIC/MOTS, Venue) */}
+        <div className="pt-2 border-t border-dashed space-y-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowContext((v) => !v)}
+            className="w-full h-7 px-2 justify-between text-xs text-muted-foreground hover:text-foreground font-normal"
+          >
+            <span className="flex items-center gap-1.5">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
+              Team Spirit / Confidence / PIC-MOTS
+            </span>
+            {showContext ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </Button>
+
+          {showContext && (
+            <div className="p-2.5 rounded-xl bg-muted/30 border border-border/50 space-y-3">
+              {/* Attitude */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] text-muted-foreground">Attitude</span>
+                <div className="flex gap-1">
+                  {ATTITUDE_OPTIONS.map((opt) => (
+                    <Button
+                      key={opt.value}
+                      type="button"
+                      size="sm"
+                      variant={matchContext.attitude === opt.value ? 'default' : 'outline'}
+                      onClick={() => setMatchContext({ attitude: opt.value })}
+                      className="h-6 px-2 text-[10px] font-normal"
+                    >
+                      {opt.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Venue */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] text-muted-foreground">Venue</span>
+                <div className="flex gap-1">
+                  {LOCATION_OPTIONS.map((opt) => (
+                    <Button
+                      key={opt.value}
+                      type="button"
+                      size="sm"
+                      variant={matchContext.location === opt.value ? 'default' : 'outline'}
+                      onClick={() => setMatchContext({ location: opt.value })}
+                      className="h-6 px-2 text-[10px] font-normal"
+                    >
+                      {opt.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Team Spirit */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-muted-foreground">Team Spirit</span>
+                  <span className="font-mono text-foreground">{matchContext.teamSpirit.toFixed(1)}</span>
+                </div>
+                <Slider
+                  aria-label="Team Spirit"
+                  value={[matchContext.teamSpirit]}
+                  onValueChange={([v]) => setMatchContext({ teamSpirit: v })}
+                  min={0}
+                  max={10}
+                  step={0.5}
+                />
+              </div>
+
+              {/* Confidence */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-muted-foreground">Confidence</span>
+                  <span className="font-mono text-foreground">{matchContext.confidence.toFixed(1)}</span>
+                </div>
+                <Slider
+                  aria-label="Confidence"
+                  value={[matchContext.confidence]}
+                  onValueChange={([v]) => setMatchContext({ confidence: v })}
+                  min={0}
+                  max={10}
+                  step={0.5}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Minute-by-Minute Stamina Curve & Substitution Planner */}
+        {staminaSummary && staminaSummary.points.length > 0 && (
+          <div className="pt-2 border-t border-dashed space-y-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowStamina((v) => !v)}
+              className="w-full h-7 px-2 justify-between text-xs text-muted-foreground hover:text-foreground font-normal"
+            >
+              <span className="flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-emerald-500" />
+                Stamina 0&apos;–90&apos; ({Math.round(staminaSummary.end90Retention * 100)}% @ 90&apos;)
+              </span>
+              {showStamina ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </Button>
+
+            {showStamina && (
+              <div className="p-2.5 rounded-xl bg-muted/30 border border-border/50 space-y-2.5">
+                <div className="flex items-end gap-0.5 h-14 px-1" aria-label="Stamina retention curve">
+                  {staminaSummary.points.map((pt) => {
+                    const pct = Math.round(pt.teamRetention * 100);
+                    const barColor =
+                      pct >= 90
+                        ? 'bg-emerald-500'
+                        : pct >= 80
+                        ? 'bg-amber-500'
+                        : 'bg-rose-500';
+                    return (
+                      <div
+                        key={pt.minute}
+                        title={`${pt.minute}' — Avg ${pct}% (Min ${Math.round(pt.minPlayerRetention * 100)}%)`}
+                        className={`flex-1 rounded-t-xs ${barColor} opacity-80 hover:opacity-100 transition-opacity`}
+                        style={{ height: `${Math.max(15, pct)}%` }}
+                      />
+                    );
+                  })}
+                </div>
+                <div className="flex justify-between text-[10px] font-mono text-muted-foreground px-1">
+                  <span>0&apos;</span>
+                  <span>45&apos; (HT)</span>
+                  <span>90&apos;</span>
+                </div>
+
+                {staminaSummary.suggestions.length > 0 ? (
+                  <div className="space-y-1 pt-1 border-t border-border/40">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                      <ArrowLeftRight className="w-3 h-3 text-amber-500" />
+                      Suggested Substitutions
+                    </p>
+                    {staminaSummary.suggestions.slice(0, 3).map((sub) => (
+                      <div
+                        key={sub.player.id}
+                        className="flex items-center justify-between text-[11px] px-2 py-1 rounded-md bg-background/60 border border-border/40"
+                      >
+                        <span className="truncate">
+                          {sub.player.firstName} {sub.player.lastName}
+                        </span>
+                        <span className="font-mono text-amber-600 dark:text-amber-400 shrink-0 ml-2">
+                          ~{sub.recommendedSubMinute}&apos; ({Math.round(sub.retentionAt90 * 100)}% @ 90&apos;)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                    All starters hold ≥85% stamina through 90&apos;.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
       </CardContent>

@@ -8,6 +8,8 @@ import {
   PlayStyle,
   Formation,
   ImportedRatingKey,
+  MatchContext,
+  DEFAULT_MATCH_CONTEXT,
 } from '@/types/hattrick';
 import { getValidOrdersForPosition } from '@/lib/formations';
 import {
@@ -16,6 +18,7 @@ import {
   factorFromTable,
 } from '@/lib/skill-factors';
 import { calculateMatchPrediction, DEFAULT_HOME_ADVANTAGE } from '@/lib/match-prediction';
+import { getWeatherSkillMultiplier, type MatchWeather } from '@/lib/weather';
 
 // Contribution weights for each position/order combination.
 // Percentages of the relevant skill contributed to each sector, based on the
@@ -67,76 +70,76 @@ const CONTRIBUTION_MATRIX: ContributionMatrix = {
     },
   },
   rightBack: {
-    normal: { midfield: 0.167, rightDefense: 0.919, centralDefense: 0.38, leftDefense: 0, rightAttack: { winger: 0.59 }, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
+    normal: { midfield: 0.15, rightDefense: 0.92, centralDefense: 0.38, leftDefense: 0, rightAttack: { winger: 0.59 }, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
     offensive: { midfield: 0.2, rightDefense: 0.74, centralDefense: 0.35, leftDefense: 0, rightAttack: { winger: 0.69 }, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
     defensive: { midfield: 0.1, rightDefense: 1.0, centralDefense: 0.43, leftDefense: 0, rightAttack: { winger: 0.45 }, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
-    towardsMiddle: { midfield: 0.2, rightDefense: 0.75, centralDefense: 0.683, leftDefense: 0, rightAttack: { winger: 0.35 }, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
+    towardsMiddle: { midfield: 0.2, rightDefense: 0.75, centralDefense: 0.7, leftDefense: 0, rightAttack: { winger: 0.35 }, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
   },
   leftBack: {
-    normal: { midfield: 0.167, rightDefense: 0, centralDefense: 0.38, leftDefense: 0.919, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: { winger: 0.59 } },
+    normal: { midfield: 0.15, rightDefense: 0, centralDefense: 0.38, leftDefense: 0.92, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: { winger: 0.59 } },
     offensive: { midfield: 0.2, rightDefense: 0, centralDefense: 0.35, leftDefense: 0.74, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: { winger: 0.69 } },
     defensive: { midfield: 0.1, rightDefense: 0, centralDefense: 0.43, leftDefense: 1.0, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: { winger: 0.45 } },
-    towardsMiddle: { midfield: 0.2, rightDefense: 0, centralDefense: 0.683, leftDefense: 0.75, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: { winger: 0.35 } },
+    towardsMiddle: { midfield: 0.2, rightDefense: 0, centralDefense: 0.7, leftDefense: 0.75, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: { winger: 0.35 } },
   },
   rightCentralDefender: {
-    normal: { midfield: 0.236, rightDefense: 0.516, centralDefense: 1.0, leftDefense: 0.08, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
-    offensive: { midfield: 0.398, rightDefense: 0.378, centralDefense: 0.725, leftDefense: 0.06, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
-    towardsWing: { midfield: 0.165, rightDefense: 0.81, centralDefense: 0.67, leftDefense: 0.05, rightAttack: { winger: 0.246 }, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
+    normal: { midfield: 0.25, rightDefense: 0.52, centralDefense: 1.0, leftDefense: 0, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
+    offensive: { midfield: 0.4, rightDefense: 0.4, centralDefense: 0.73, leftDefense: 0, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
+    towardsWing: { midfield: 0.15, rightDefense: 0.81, centralDefense: 0.67, leftDefense: 0, rightAttack: { winger: 0.26 }, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
   },
   centralDefender: {
-    normal: { midfield: 0.236, rightDefense: 0.258, centralDefense: 1.0, leftDefense: 0.258, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
-    offensive: { midfield: 0.398, rightDefense: 0.189, centralDefense: 0.725, leftDefense: 0.189, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
+    normal: { midfield: 0.25, rightDefense: 0.26, centralDefense: 1.0, leftDefense: 0.26, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
+    offensive: { midfield: 0.4, rightDefense: 0.2, centralDefense: 0.73, leftDefense: 0.2, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
   },
   leftCentralDefender: {
-    normal: { midfield: 0.236, rightDefense: 0.08, centralDefense: 1.0, leftDefense: 0.516, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
-    offensive: { midfield: 0.398, rightDefense: 0.06, centralDefense: 0.725, leftDefense: 0.378, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
-    towardsWing: { midfield: 0.165, rightDefense: 0.05, centralDefense: 0.67, leftDefense: 0.81, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: { winger: 0.246 } },
+    normal: { midfield: 0.25, rightDefense: 0, centralDefense: 1.0, leftDefense: 0.52, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
+    offensive: { midfield: 0.4, rightDefense: 0, centralDefense: 0.73, leftDefense: 0.4, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: NO_ATTACK },
+    towardsWing: { midfield: 0.15, rightDefense: 0, centralDefense: 0.67, leftDefense: 0.81, rightAttack: NO_ATTACK, centralAttack: NO_ATTACK, leftAttack: { winger: 0.26 } },
   },
   rightWinger: {
-    // Official Wiki Winger (midfielder) contribution percentages
-    normal: { midfield: 0.455, rightDefense: 0.349, centralDefense: 0.201, leftDefense: 0, rightAttack: { winger: 0.854, passing: 0.26 }, centralAttack: { passing: 0.104 }, leftAttack: NO_ATTACK },
-    offensive: { midfield: 0.3, rightDefense: 0.216, centralDefense: 0.125, leftDefense: 0, rightAttack: { winger: 1.0, passing: 0.29 }, centralAttack: { passing: 0.13 }, leftAttack: NO_ATTACK },
-    defensive: { midfield: 0.3, rightDefense: 0.61, centralDefense: 0.264, leftDefense: 0, rightAttack: { winger: 0.69, passing: 0.21 }, centralAttack: { passing: 0.052 }, leftAttack: NO_ATTACK },
-    towardsMiddle: { midfield: 0.55, rightDefense: 0.284, centralDefense: 0.25, leftDefense: 0, rightAttack: { winger: 0.74, passing: 0.21 }, centralAttack: { passing: 0.16 }, leftAttack: NO_ATTACK },
+    // Official Schum / HO / Hattrick Wiki Winger contribution percentages
+    normal: { midfield: 0.45, rightDefense: 0.35, centralDefense: 0.2, leftDefense: 0, rightAttack: { winger: 0.86, passing: 0.26 }, centralAttack: { passing: 0.11 }, leftAttack: NO_ATTACK },
+    offensive: { midfield: 0.3, rightDefense: 0.22, centralDefense: 0.13, leftDefense: 0, rightAttack: { winger: 1.0, passing: 0.29 }, centralAttack: { passing: 0.13 }, leftAttack: NO_ATTACK },
+    defensive: { midfield: 0.3, rightDefense: 0.61, centralDefense: 0.25, leftDefense: 0, rightAttack: { winger: 0.69, passing: 0.21 }, centralAttack: { passing: 0.05 }, leftAttack: NO_ATTACK },
+    towardsMiddle: { midfield: 0.55, rightDefense: 0.29, centralDefense: 0.25, leftDefense: 0, rightAttack: { winger: 0.74, passing: 0.15 }, centralAttack: { passing: 0.16 }, leftAttack: NO_ATTACK },
   },
   leftWinger: {
-    normal: { midfield: 0.455, rightDefense: 0, centralDefense: 0.201, leftDefense: 0.349, rightAttack: NO_ATTACK, centralAttack: { passing: 0.104 }, leftAttack: { winger: 0.854, passing: 0.26 } },
-    offensive: { midfield: 0.3, rightDefense: 0, centralDefense: 0.125, leftDefense: 0.216, rightAttack: NO_ATTACK, centralAttack: { passing: 0.13 }, leftAttack: { winger: 1.0, passing: 0.29 } },
-    defensive: { midfield: 0.3, rightDefense: 0, centralDefense: 0.264, leftDefense: 0.61, rightAttack: NO_ATTACK, centralAttack: { passing: 0.052 }, leftAttack: { winger: 0.69, passing: 0.21 } },
-    towardsMiddle: { midfield: 0.55, rightDefense: 0, centralDefense: 0.25, leftDefense: 0.284, rightAttack: NO_ATTACK, centralAttack: { passing: 0.16 }, leftAttack: { winger: 0.74, passing: 0.21 } },
+    normal: { midfield: 0.45, rightDefense: 0, centralDefense: 0.2, leftDefense: 0.35, rightAttack: NO_ATTACK, centralAttack: { passing: 0.11 }, leftAttack: { winger: 0.86, passing: 0.26 } },
+    offensive: { midfield: 0.3, rightDefense: 0, centralDefense: 0.13, leftDefense: 0.22, rightAttack: NO_ATTACK, centralAttack: { passing: 0.13 }, leftAttack: { winger: 1.0, passing: 0.29 } },
+    defensive: { midfield: 0.3, rightDefense: 0, centralDefense: 0.25, leftDefense: 0.61, rightAttack: NO_ATTACK, centralAttack: { passing: 0.05 }, leftAttack: { winger: 0.69, passing: 0.21 } },
+    towardsMiddle: { midfield: 0.55, rightDefense: 0, centralDefense: 0.25, leftDefense: 0.29, rightAttack: NO_ATTACK, centralAttack: { passing: 0.16 }, leftAttack: { winger: 0.74, passing: 0.15 } },
   },
   rightInnerMidfield: {
-    normal: { midfield: 1.0, rightDefense: 0.189, centralDefense: 0.4, leftDefense: 0.02, rightAttack: { passing: 0.26 }, centralAttack: { passing: 0.325, scoring: 0.22 }, leftAttack: NO_ATTACK },
-    offensive: { midfield: 0.944, rightDefense: 0.102, centralDefense: 0.16, leftDefense: 0.01, rightAttack: { passing: 0.36 }, centralAttack: { passing: 0.483, scoring: 0.31 }, leftAttack: NO_ATTACK },
-    defensive: { midfield: 0.944, rightDefense: 0.27, centralDefense: 0.594, leftDefense: 0.04, rightAttack: { passing: 0.14 }, centralAttack: { passing: 0.18, scoring: 0.13 }, leftAttack: NO_ATTACK },
-    towardsWing: { midfield: 0.881, rightDefense: 0.24, centralDefense: 0.348, leftDefense: 0.01, rightAttack: { passing: 0.271, winger: 0.59 }, centralAttack: { passing: 0.227 }, leftAttack: NO_ATTACK },
+    normal: { midfield: 1.0, rightDefense: 0.19, centralDefense: 0.4, leftDefense: 0, rightAttack: { passing: 0.26 }, centralAttack: { passing: 0.33, scoring: 0.22 }, leftAttack: NO_ATTACK },
+    offensive: { midfield: 0.95, rightDefense: 0.09, centralDefense: 0.16, leftDefense: 0, rightAttack: { passing: 0.36 }, centralAttack: { passing: 0.49, scoring: 0.31 }, leftAttack: NO_ATTACK },
+    defensive: { midfield: 0.95, rightDefense: 0.27, centralDefense: 0.58, leftDefense: 0, rightAttack: { passing: 0.14 }, centralAttack: { passing: 0.18, scoring: 0.13 }, leftAttack: NO_ATTACK },
+    towardsWing: { midfield: 0.9, rightDefense: 0.24, centralDefense: 0.33, leftDefense: 0, rightAttack: { passing: 0.31, winger: 0.59 }, centralAttack: { passing: 0.23 }, leftAttack: NO_ATTACK },
   },
   innerMidfield: {
-    normal: { midfield: 1.0, rightDefense: 0.095, centralDefense: 0.4, leftDefense: 0.095, rightAttack: { passing: 0.13 }, centralAttack: { passing: 0.325, scoring: 0.22 }, leftAttack: { passing: 0.13 } },
-    offensive: { midfield: 0.944, rightDefense: 0.051, centralDefense: 0.16, leftDefense: 0.051, rightAttack: { passing: 0.065 }, centralAttack: { passing: 0.483, scoring: 0.31 }, leftAttack: { passing: 0.065 } },
-    defensive: { midfield: 0.944, rightDefense: 0.135, centralDefense: 0.594, leftDefense: 0.135, rightAttack: { passing: 0.07 }, centralAttack: { passing: 0.18, scoring: 0.13 }, leftAttack: { passing: 0.07 } },
+    normal: { midfield: 1.0, rightDefense: 0.095, centralDefense: 0.4, leftDefense: 0.095, rightAttack: { passing: 0.13 }, centralAttack: { passing: 0.33, scoring: 0.22 }, leftAttack: { passing: 0.13 } },
+    offensive: { midfield: 0.95, rightDefense: 0.045, centralDefense: 0.16, leftDefense: 0.045, rightAttack: { passing: 0.18 }, centralAttack: { passing: 0.49, scoring: 0.31 }, leftAttack: { passing: 0.18 } },
+    defensive: { midfield: 0.95, rightDefense: 0.135, centralDefense: 0.58, leftDefense: 0.135, rightAttack: { passing: 0.07 }, centralAttack: { passing: 0.18, scoring: 0.13 }, leftAttack: { passing: 0.07 } },
   },
   leftInnerMidfield: {
-    normal: { midfield: 1.0, rightDefense: 0.02, centralDefense: 0.4, leftDefense: 0.189, rightAttack: NO_ATTACK, centralAttack: { passing: 0.325, scoring: 0.22 }, leftAttack: { passing: 0.26 } },
-    offensive: { midfield: 0.944, rightDefense: 0.01, centralDefense: 0.16, leftDefense: 0.102, rightAttack: NO_ATTACK, centralAttack: { passing: 0.483, scoring: 0.31 }, leftAttack: { passing: 0.36 } },
-    defensive: { midfield: 0.944, rightDefense: 0.04, centralDefense: 0.594, leftDefense: 0.27, rightAttack: NO_ATTACK, centralAttack: { passing: 0.18, scoring: 0.13 }, leftAttack: { passing: 0.14 } },
-    towardsWing: { midfield: 0.881, rightDefense: 0.01, centralDefense: 0.348, leftDefense: 0.24, rightAttack: NO_ATTACK, centralAttack: { passing: 0.227 }, leftAttack: { passing: 0.271, winger: 0.59 } },
+    normal: { midfield: 1.0, rightDefense: 0, centralDefense: 0.4, leftDefense: 0.19, rightAttack: NO_ATTACK, centralAttack: { passing: 0.33, scoring: 0.22 }, leftAttack: { passing: 0.26 } },
+    offensive: { midfield: 0.95, rightDefense: 0, centralDefense: 0.16, leftDefense: 0.09, rightAttack: NO_ATTACK, centralAttack: { passing: 0.49, scoring: 0.31 }, leftAttack: { passing: 0.36 } },
+    defensive: { midfield: 0.95, rightDefense: 0, centralDefense: 0.58, leftDefense: 0.27, rightAttack: NO_ATTACK, centralAttack: { passing: 0.18, scoring: 0.13 }, leftAttack: { passing: 0.14 } },
+    towardsWing: { midfield: 0.9, rightDefense: 0, centralDefense: 0.33, leftDefense: 0.24, rightAttack: NO_ATTACK, centralAttack: { passing: 0.23 }, leftAttack: { passing: 0.31, winger: 0.59 } },
   },
   rightForward: {
-    // Official Wiki Forward contribution percentages
-    normal: { midfield: 0.25, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.224, passing: 0.122, winger: 0.19 }, centralAttack: { scoring: 1.0, passing: 0.369 }, leftAttack: { scoring: 0.224, passing: 0.122, winger: 0.19 } },
-    defensive: { midfield: 0.406, rightDefense: 0.02, centralDefense: 0.02, leftDefense: 0, rightAttack: { scoring: 0.109, winger: 0.124, passing: 0.215 }, centralAttack: { scoring: 0.583, passing: 0.583 }, leftAttack: { scoring: 0.109, winger: 0.124, passing: 0.215 } },
-    towardsWing: { midfield: 0.15, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.451, passing: 0.18, winger: 0.522 }, centralAttack: { scoring: 0.607, passing: 0.261 }, leftAttack: { scoring: 0.182 } },
+    // Official Schum / HO / Hattrick Wiki Forward contribution percentages
+    // (Technical Defensive Forward +0.10 side-attack passing bonus is applied in calculatePlayerContribution)
+    normal: { midfield: 0.25, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.27, passing: 0.14, winger: 0.24 }, centralAttack: { scoring: 1.0, passing: 0.33 }, leftAttack: { scoring: 0.27, passing: 0.14, winger: 0.24 } },
+    defensive: { midfield: 0.35, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.13, winger: 0.13, passing: 0.31 }, centralAttack: { scoring: 0.56, passing: 0.53 }, leftAttack: { scoring: 0.13, winger: 0.13, passing: 0.31 } },
+    towardsWing: { midfield: 0.15, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.51, passing: 0.21, winger: 0.64 }, centralAttack: { scoring: 0.66, passing: 0.23 }, leftAttack: { scoring: 0.19, winger: 0.21, passing: 0.06 } },
   },
   centralForward: {
-    normal: { midfield: 0.25, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.224, passing: 0.122, winger: 0.19 }, centralAttack: { scoring: 1.0, passing: 0.369 }, leftAttack: { scoring: 0.224, passing: 0.122, winger: 0.19 } },
-    defensive: { midfield: 0.406, rightDefense: 0.01, centralDefense: 0.02, leftDefense: 0.01, rightAttack: { scoring: 0.109, winger: 0.124, passing: 0.215 }, centralAttack: { scoring: 0.583, passing: 0.583 }, leftAttack: { scoring: 0.109, winger: 0.124, passing: 0.215 } },
-    towardsWing: { midfield: 0.15, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.316, passing: 0.09, winger: 0.261 }, centralAttack: { scoring: 0.607, passing: 0.261 }, leftAttack: { scoring: 0.316, passing: 0.09, winger: 0.261 } },
+    normal: { midfield: 0.25, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.27, passing: 0.14, winger: 0.24 }, centralAttack: { scoring: 1.0, passing: 0.33 }, leftAttack: { scoring: 0.27, passing: 0.14, winger: 0.24 } },
+    defensive: { midfield: 0.35, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.13, winger: 0.13, passing: 0.31 }, centralAttack: { scoring: 0.56, passing: 0.53 }, leftAttack: { scoring: 0.13, winger: 0.13, passing: 0.31 } },
   },
   leftForward: {
-    normal: { midfield: 0.25, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.224, passing: 0.122, winger: 0.19 }, centralAttack: { scoring: 1.0, passing: 0.369 }, leftAttack: { scoring: 0.224, passing: 0.122, winger: 0.19 } },
-    defensive: { midfield: 0.406, rightDefense: 0, centralDefense: 0.02, leftDefense: 0.02, rightAttack: { scoring: 0.109, winger: 0.124, passing: 0.215 }, centralAttack: { scoring: 0.583, passing: 0.583 }, leftAttack: { scoring: 0.109, winger: 0.124, passing: 0.215 } },
-    towardsWing: { midfield: 0.15, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.182 }, centralAttack: { scoring: 0.607, passing: 0.261 }, leftAttack: { scoring: 0.451, passing: 0.18, winger: 0.522 } },
+    normal: { midfield: 0.25, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.27, passing: 0.14, winger: 0.24 }, centralAttack: { scoring: 1.0, passing: 0.33 }, leftAttack: { scoring: 0.27, passing: 0.14, winger: 0.24 } },
+    defensive: { midfield: 0.35, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.13, winger: 0.13, passing: 0.31 }, centralAttack: { scoring: 0.56, passing: 0.53 }, leftAttack: { scoring: 0.13, winger: 0.13, passing: 0.31 } },
+    towardsWing: { midfield: 0.15, rightDefense: 0, centralDefense: 0, leftDefense: 0, rightAttack: { scoring: 0.19, winger: 0.21, passing: 0.06 }, centralAttack: { scoring: 0.66, passing: 0.23 }, leftAttack: { scoring: 0.51, passing: 0.21, winger: 0.64 } },
   },
 };
 
@@ -187,8 +190,8 @@ export function getImportedRatingKey(position: Position, order: PlayerOrder = 'n
 }
 
 // Calculate effective skill based on form, stamina, loyalty, mother club bonus
-// and experience. Per the official Hattrick wiki:
-//   - Loyalty adds up to +1.0 skill level (loyalty / 20)
+// and experience. Per the official Hattrick wiki / HO! (Schum):
+//   - Loyalty adds (loyalty - 1) / 19 skill levels (0 at disastrous=1, +1.0 at divine=20)
 //   - Mother club bonus adds +0.5 skill level (excluded for stamina)
 //   - Experience adds log10(experience) * (4 / 3) skill levels
 export function calculateEffectiveSkill(
@@ -201,7 +204,7 @@ export function calculateEffectiveSkill(
 ): number {
   const formMultiplier = factorFromTable(FORM_FACTOR_BY_LEVEL, form);
   const staminaFactor = factorFromTable(STAMINA_FACTOR_BY_LEVEL, stamina);
-  const loyaltyBonus = Math.min(1, Math.max(0, loyalty) / 20);
+  const loyaltyBonus = loyalty >= 1 ? Math.min(1, (loyalty - 1) / 19) : 0;
   const mcBonus = motherClubBonus ? 0.5 : 0;
   const xpBonus = experience > 1 ? Math.log10(experience) * (4 / 3) : 0;
 
@@ -259,13 +262,16 @@ const EMPTY_CONTRIBUTION: SectorContribution = {
 export function calculatePlayerContribution(
   player: Player,
   position: Position,
-  order: PlayerOrder = 'normal'
+  order: PlayerOrder = 'normal',
+  weather?: MatchWeather
 ): SectorContribution {
   const contribution = CONTRIBUTION_MATRIX[position]?.[order] || CONTRIBUTION_MATRIX[position]?.['normal'];
 
   if (!contribution) {
     return { ...EMPTY_CONTRIBUTION };
   }
+
+  const weatherMult = getWeatherSkillMultiplier(player.specialty, weather);
 
   // Effective skills; stamina itself gets no loyalty/mother-club/experience bonus (wiki).
   const withBonus = (skill: number) =>
@@ -276,7 +282,7 @@ export function calculatePlayerContribution(
       player.loyalty,
       player.motherClubBonus,
       player.experience
-    );
+    ) * weatherMult;
   const effectiveSkills = {
     keeper: withBonus(player.skills.keeper),
     defending: withBonus(player.skills.defending),
@@ -296,19 +302,30 @@ export function calculatePlayerContribution(
     );
   };
 
-  const attackValue = (coeffs: AttackCoeffs) =>
-    (coeffs.winger ?? 0) * effectiveSkills.winger +
-    (coeffs.passing ?? 0) * effectiveSkills.passing +
-    (coeffs.scoring ?? 0) * effectiveSkills.scoring;
+  // Official Hattrick Technical Defensive Forward (TDF) specialty bonus:
+  // Passing contribution to each side attack increases from 31% to 41% (+10%).
+  const isTechDefensiveForward =
+    order === 'defensive' &&
+    player.specialty === 'technical' &&
+    (position === 'rightForward' || position === 'centralForward' || position === 'leftForward');
+
+  const attackValue = (coeffs: AttackCoeffs, isSideAttack: boolean) => {
+    const passingCoeff = (coeffs.passing ?? 0) + (isTechDefensiveForward && isSideAttack ? 0.1 : 0);
+    return (
+      (coeffs.winger ?? 0) * effectiveSkills.winger +
+      passingCoeff * effectiveSkills.passing +
+      (coeffs.scoring ?? 0) * effectiveSkills.scoring
+    );
+  };
 
   return {
     midfield: contribution.midfield * effectiveSkills.playmaking,
     rightDefense: defenseValue(contribution.rightDefense),
     centralDefense: defenseValue(contribution.centralDefense),
     leftDefense: defenseValue(contribution.leftDefense),
-    rightAttack: attackValue(contribution.rightAttack),
-    centralAttack: attackValue(contribution.centralAttack),
-    leftAttack: attackValue(contribution.leftAttack),
+    rightAttack: attackValue(contribution.rightAttack, true),
+    centralAttack: attackValue(contribution.centralAttack, false),
+    leftAttack: attackValue(contribution.leftAttack, true),
   };
 }
 
@@ -343,7 +360,8 @@ const DISPLAY_SCALE_DIVISOR = 4;
 // Calculate team ratings from lineup
 export function calculateTeamRatings(
   players: Player[],
-  lineup: LineupPlayer[]
+  lineup: LineupPlayer[],
+  weather?: MatchWeather
 ): TeamRatings {
   const ratings: TeamRatings = {
     midfield: 0,
@@ -382,7 +400,12 @@ export function calculateTeamRatings(
   };
 
   for (const { player, lineupPlayer, group } of activeEntries) {
-    const contribution = calculatePlayerContribution(player, lineupPlayer.position, lineupPlayer.order);
+    const contribution = calculatePlayerContribution(
+      player,
+      lineupPlayer.position,
+      lineupPlayer.order,
+      weather
+    );
     const mult = groupMultiplier(group);
 
     ratings.midfield += contribution.midfield * mult;
@@ -412,10 +435,28 @@ export interface TacticalRatingModifiers {
   notes: string[];
 }
 
+// Official HO! / Schum Team Spirit and Confidence curves normalized around the
+// neutral baselines (4.5 = Composed TS, 4.5 = Decent Confidence) so default
+// match context yields a 1.00x multiplier.
+export function calculateTeamSpiritMultiplier(teamSpirit: number): number {
+  const clamped = Math.min(10, Math.max(0, teamSpirit));
+  const raw = 0.1 + 0.425 * Math.sqrt(clamped);
+  const baseline = 0.1 + 0.425 * Math.sqrt(DEFAULT_MATCH_CONTEXT.teamSpirit);
+  return raw / baseline;
+}
+
+export function calculateConfidenceMultiplier(confidence: number): number {
+  const clamped = Math.min(10, Math.max(0, confidence));
+  const raw = 0.8 + 0.05 * (clamped + 0.5);
+  const baseline = 0.8 + 0.05 * (DEFAULT_MATCH_CONTEXT.confidence + 0.5);
+  return raw / baseline;
+}
+
 export function calculateEffectiveTeamRatings(
   base: TeamRatings,
   tactic: TacticType = 'normal',
-  playStyle: PlayStyle = 'neutral'
+  playStyle: PlayStyle = 'neutral',
+  matchContext?: Partial<MatchContext>
 ): { ratings: TeamRatings; modifiers: TacticalRatingModifiers } {
   let defMod = 1;
   let centerDefMod = 1;
@@ -439,23 +480,70 @@ export function calculateEffectiveTeamRatings(
     notes.push('Offensive Coach: +8% Att, −11% Def');
   }
 
-  // Official Hattrick Tactics rating penalties:
+  // Official Hattrick Tactics rating penalties (HO! / Schum RatingPredictionModel):
   //   Counter-Attacks: −7% Midfield
-  //   AIM: weakens side defenses (~−10%), redirects wing chances to center (no attack rating boost)
-  //   AoW: weakens central defense (~−10%), redirects central chances to wings (no attack rating boost)
-  //   Play Creatively: weakens all defense (~−7.5%), increases Special Events
+  //   AIM: −15% Side Defenses (redirects wing chances to center)
+  //   AoW: −15% Central Defense (redirects central chances to wings)
+  //   Play Creatively: −7% Defense (increases Special Events)
+  //   Long Shots: −4% Midfield, −4% Attack
   if (tactic === 'counterAttacks') {
     midMod *= 0.93;
     notes.push('Counter-Attacks: −7% Midfield');
   } else if (tactic === 'attackInTheMiddle') {
-    sideDefMod *= 0.9;
-    notes.push('AIM: −10% Side Def (redirects chances to center)');
+    sideDefMod *= 0.85;
+    notes.push('AIM: −15% Side Def (redirects chances to center)');
   } else if (tactic === 'attackOnWings') {
-    centerDefMod *= 0.9;
-    notes.push('AoW: −10% Central Def (redirects chances to wings)');
+    centerDefMod *= 0.85;
+    notes.push('AoW: −15% Central Def (redirects chances to wings)');
   } else if (tactic === 'playCreatively') {
-    defMod *= 0.925;
-    notes.push('Play Creatively: −7.5% Defense (+Special Events)');
+    defMod *= 0.93;
+    notes.push('Play Creatively: −7% Defense (+Special Events)');
+  } else if (tactic === 'longShots') {
+    midMod *= 0.96;
+    attMod *= 0.96;
+    notes.push('Long Shots: −4% Midfield, −4% Attack');
+  }
+
+  // Official HO! / Schum Match Context modifiers (optional):
+  //   PIC: ×0.83945 Midfield | MOTS: ×1.1149 Midfield
+  //   Home: ×1.19892 Midfield | Away Derby: ×1.11493 Midfield
+  //   Team Spirit -> Midfield | Confidence -> Attack
+  if (matchContext) {
+    if (matchContext.attitude === 'pic') {
+      midMod *= 0.83945;
+      notes.push('PIC: −16% Midfield');
+    } else if (matchContext.attitude === 'mots') {
+      midMod *= 1.1149;
+      notes.push('MOTS: +11.5% Midfield');
+    }
+
+    if (matchContext.location === 'home') {
+      midMod *= 1.19892;
+      notes.push('Home: +19.9% Midfield');
+    } else if (matchContext.location === 'awayDerby') {
+      midMod *= 1.11493;
+      notes.push('Away Derby: +11.5% Midfield');
+    }
+
+    if (
+      typeof matchContext.teamSpirit === 'number' &&
+      Math.abs(matchContext.teamSpirit - DEFAULT_MATCH_CONTEXT.teamSpirit) > 1e-6
+    ) {
+      const tsMult = calculateTeamSpiritMultiplier(matchContext.teamSpirit);
+      midMod *= tsMult;
+      const pct = Math.round((tsMult - 1) * 100);
+      notes.push(`Team Spirit (${matchContext.teamSpirit.toFixed(1)}): ${pct >= 0 ? '+' : ''}${pct}% Mid`);
+    }
+
+    if (
+      typeof matchContext.confidence === 'number' &&
+      Math.abs(matchContext.confidence - DEFAULT_MATCH_CONTEXT.confidence) > 1e-6
+    ) {
+      const confMult = calculateConfidenceMultiplier(matchContext.confidence);
+      attMod *= confMult;
+      const pct = Math.round((confMult - 1) * 100);
+      notes.push(`Confidence (${matchContext.confidence.toFixed(1)}): ${pct >= 0 ? '+' : ''}${pct}% Att`);
+    }
   }
 
   const effective: TeamRatings = {
@@ -486,6 +574,193 @@ export function calculateEffectiveTeamRatings(
 export interface RatingContext {
   tacticType?: TacticType;
   playStyle?: PlayStyle;
+  weather?: MatchWeather;
+}
+
+/**
+ * Official Hattrick HatStats metric:
+ * 4 * (3 * Midfield + LeftDef + CentralDef + RightDef + LeftAtt + CentralAtt + RightAtt)
+ */
+export function calculateHatStats(ratings: TeamRatings): number {
+  const sum =
+    ratings.midfield * 3 +
+    ratings.leftDefense +
+    ratings.centralDefense +
+    ratings.rightDefense +
+    ratings.leftAttack +
+    ratings.centralAttack +
+    ratings.rightAttack;
+  return Math.round(sum * 4);
+}
+
+/**
+ * Official Hattrick LoddarStats metric (HO! RatingPredictionModel.calcLoddarStats).
+ */
+export function calculateLoddarStats(
+  ratings: TeamRatings,
+  tacticType: TacticType = 'normal',
+  tacticLevel: number = 0
+): number {
+  const DEFENSE_WEIGHT = 0.47;
+  const ATTACK_WEIGHT = 1 - DEFENSE_WEIGHT;
+  const CENTRAL_WEIGHT = 0.37;
+  const COUNTERATTACK_WEIGHT = 0.25;
+
+  let correctedCentralWeight = CENTRAL_WEIGHT;
+  let counterCorrection = 0;
+  const clampedTacticLevel = Math.max(1, tacticLevel);
+
+  if (tacticType === 'attackInTheMiddle' && tacticLevel > 0) {
+    correctedCentralWeight = CENTRAL_WEIGHT + ((0.2 * (clampedTacticLevel - 1)) / 19 + 0.2);
+  } else if (tacticType === 'attackOnWings' && tacticLevel > 0) {
+    correctedCentralWeight = Math.max(
+      0.05,
+      CENTRAL_WEIGHT - ((0.2 * (clampedTacticLevel - 1)) / 19 + 0.2)
+    );
+  } else if (tacticType === 'counterAttacks' && tacticLevel > 0) {
+    counterCorrection = (COUNTERATTACK_WEIGHT * 2 * clampedTacticLevel) / (clampedTacticLevel + 20);
+  }
+
+  const correctedWingerWeight = (1 - correctedCentralWeight) / 2;
+  const baseWingerWeight = (1 - CENTRAL_WEIGHT) / 2;
+
+  const hq = (value: number): number => {
+    const x = Math.max(0, Math.floor((Math.max(0, value) - 1) * 4 + 1));
+    return (2 * x) / (x + 80);
+  };
+
+  const attackStrength =
+    (ATTACK_WEIGHT + counterCorrection) *
+    (correctedCentralWeight * hq(ratings.centralAttack) +
+      correctedWingerWeight * (hq(ratings.leftAttack) + hq(ratings.rightAttack)));
+
+  const defenseStrength =
+    DEFENSE_WEIGHT *
+    (CENTRAL_WEIGHT * hq(ratings.centralDefense) +
+      baseWingerWeight * (hq(ratings.leftDefense) + hq(ratings.rightDefense)));
+
+  const midfieldFactor = hq(ratings.midfield);
+
+  return Math.round(80 * midfieldFactor * (defenseStrength + attackStrength) * 100) / 100;
+}
+
+/**
+ * Official Hattrick Tactic Level calculation (HO! / Schum RatingPredictionModel):
+ * - AIM / AoW: sum(outfield passing + loyalty) / 5 - 2
+ * - Counter-Attacks: 0.017272 * (sum(defenders: 2*passing + defending) * avgForm) + 1.042313
+ * - Pressing: 0.085 * sum(outfield effective defending, 2x if Powerful) + 0.075
+ * - Long Shots: (1.66 * avgScoring + 0.55 * avgSetPieces) - 7.6
+ * - Play Creatively: sum(outfield: (4 * effPassing + exp) * (2 if Unpredictable)) / 50
+ */
+export function calculateTacticLevel(
+  players: Player[],
+  lineup: LineupPlayer[],
+  tacticType: TacticType,
+  weather?: MatchWeather
+): number {
+  if (tacticType === 'normal') return 0;
+
+  const byId = new Map(players.map((p) => [p.id, p]));
+  const active = lineup
+    .map((lp) => ({ lp, player: byId.get(lp.playerId) }))
+    .filter(
+      (entry): entry is { lp: LineupPlayer; player: Player } =>
+        Boolean(entry.player) && entry.player!.injuryLevel <= 0 && entry.player!.cards < 2
+    );
+
+  if (active.length === 0) return 0;
+
+  const skillRating = (v: number) => Math.max(0, v - 1);
+  const loyaltyAdd = (p: Player) =>
+    (p.loyalty >= 1 ? Math.min(1, (p.loyalty - 1) / 19) : 0) + (p.motherClubBonus ? 0.5 : 0);
+
+  if (tacticType === 'attackInTheMiddle' || tacticType === 'attackOnWings') {
+    const sumPassing = active.reduce(
+      (sum, { player }) => sum + skillRating(player.skills.passing) + loyaltyAdd(player),
+      0
+    );
+    return Math.max(0, Math.round((sumPassing / 5 - 2) * 10) / 10);
+  }
+
+  if (tacticType === 'counterAttacks') {
+    const defenders = active.filter(({ lp }) =>
+      [
+        'rightBack',
+        'rightCentralDefender',
+        'centralDefender',
+        'leftCentralDefender',
+        'leftBack',
+      ].includes(lp.position)
+    );
+    if (defenders.length === 0) return 0;
+    let a = 0;
+    let formSum = 0;
+    for (const { player } of defenders) {
+      const loy = loyaltyAdd(player);
+      const passing = skillRating(player.skills.passing) + loy;
+      const defending = skillRating(player.skills.defending) + loy;
+      a += 2 * passing + defending;
+      formSum += player.form;
+    }
+    const avgForm = formSum / defenders.length;
+    return Math.max(0, Math.round((0.017272 * (a * avgForm) + 1.042313) * 10) / 10);
+  }
+
+  if (tacticType === 'pressing') {
+    let sumDef = 0;
+    for (const { player } of active) {
+      const wMult = getWeatherSkillMultiplier(player.specialty, weather);
+      let effDef =
+        calculateEffectiveSkill(
+          skillRating(player.skills.defending),
+          player.form,
+          player.skills.stamina,
+          player.loyalty,
+          player.motherClubBonus,
+          player.experience
+        ) * wMult;
+      if (player.specialty === 'powerful') effDef *= 2;
+      sumDef += effDef;
+    }
+    return Math.max(0, Math.round((0.085 * sumDef + 0.075) * 10) / 10);
+  }
+
+  const outfield = active.filter(({ lp }) => lp.position !== 'keeper');
+  if (outfield.length === 0) return 0;
+
+  if (tacticType === 'longShots') {
+    let sumScoring = 0;
+    let sumSp = 0;
+    for (const { player } of outfield) {
+      const loy = loyaltyAdd(player);
+      sumScoring += skillRating(player.skills.scoring) + loy;
+      sumSp += skillRating(player.skills.setPieces) + loy;
+    }
+    const level = (1.66 * sumScoring + 0.55 * sumSp) / outfield.length - 7.6;
+    return Math.max(0, Math.round(level * 10) / 10);
+  }
+
+  if (tacticType === 'playCreatively') {
+    let sum = 0;
+    for (const { player } of outfield) {
+      const wMult = getWeatherSkillMultiplier(player.specialty, weather);
+      const effPass =
+        calculateEffectiveSkill(
+          skillRating(player.skills.passing),
+          player.form,
+          player.skills.stamina,
+          player.loyalty,
+          player.motherClubBonus,
+          1
+        ) * wMult;
+      let contrib = 4 * effPass + skillRating(player.experience);
+      if (player.specialty === 'unpredictable') contrib *= 2;
+      sum += contrib;
+    }
+    return Math.max(0, Math.round((sum / 50) * 10) / 10);
+  }
+
+  return 0;
 }
 
 export interface SuitabilityBreakdown {
@@ -547,7 +822,8 @@ function getPositionSkillWeights(position: Position, order: PlayerOrder): SkillW
   return { scoring: 0.55, passing: 0.25, playmaking: 0.2 };
 }
 
-function getEffectiveSkills(player: Player): Player['skills'] {
+function getEffectiveSkills(player: Player, weather?: MatchWeather): Player['skills'] {
+  const weatherMult = getWeatherSkillMultiplier(player.specialty, weather);
   // Loyalty, mother club bonus and experience apply to all skills except stamina (wiki)
   return Object.fromEntries(
     Object.entries(player.skills).map(([skill, value]) => [
@@ -561,7 +837,7 @@ function getEffectiveSkills(player: Player): Player['skills'] {
             player.loyalty,
             player.motherClubBonus,
             player.experience
-          ),
+          ) * weatherMult,
     ])
   ) as unknown as Player['skills'];
 }
@@ -656,7 +932,7 @@ export function getPlayerSuitabilityBreakdown(
 ): SuitabilityBreakdown {
   const tacticType = context.tacticType ?? 'normal';
   const playStyle = context.playStyle ?? 'neutral';
-  const skills = getEffectiveSkills(player);
+  const skills = getEffectiveSkills(player, context.weather);
   const baseRating = calculateBasePositionRating(player, position, order, skills);
   const tacticBonus = calculateTacticBonus(player, position, order, tacticType, skills);
   const playStyleBonus = calculatePlayStyleBonus(player, order, playStyle, skills);
@@ -950,7 +1226,7 @@ export function optimizeLineupByObjective(
   const playStyle = context.playStyle ?? 'neutral';
 
   const evaluate = (lineup: LineupPlayer[]): number => {
-    const base = calculateTeamRatings(players, lineup);
+    const base = calculateTeamRatings(players, lineup, context.weather);
     const { ratings } = calculateEffectiveTeamRatings(base, tactic, playStyle);
     const totalDef = ratings.rightDefense + ratings.centralDefense + ratings.leftDefense;
     const totalAtt = ratings.rightAttack + ratings.centralAttack + ratings.leftAttack;

@@ -4,43 +4,43 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseHattrickCSV } from '../src/lib/parser';
 
-const csvPath = join(__dirname, '..', 'players_8_5_2026, 1_13_27 PM.csv');
+const csvPath = join(__dirname, '..', 'players_12_13_2026, 2_25_57 AM.csv');
 const csv = readFileSync(csvPath, 'utf-8');
 
 test('real CSV import: all players parsed with correct field coverage', () => {
   const players = parseHattrickCSV(csv);
 
-  assert.equal(players.length, 28, 'Should parse all 28 players');
+  assert.equal(players.length, 23, 'Should parse all 23 players');
 
   const zanSitin = players.find((p) => p.id === '487203685')!;
   assert.ok(zanSitin, 'Žan Šitin should exist');
   assert.equal(zanSitin.firstName, 'Žan');
   assert.equal(zanSitin.lastName, 'Šitin');
   assert.equal(zanSitin.nationality, 'Njemačka');
-  assert.equal(zanSitin.age, 26);
-  assert.equal(zanSitin.ageDays, 9);
-  assert.equal(zanSitin.tsi, 5800);
-  assert.equal(zanSitin.salary, 3768);
+  assert.equal(zanSitin.age, 27);
+  assert.equal(zanSitin.ageDays, 27);
+  assert.equal(zanSitin.tsi, 8640);
+  assert.equal(zanSitin.salary, 3960);
   assert.equal(zanSitin.cards, 1);
-  assert.equal(zanSitin.lastMatchDate, '01.08.2026.');
-  assert.equal(zanSitin.lastMatchRating, 3.5);
+  assert.equal(zanSitin.lastMatchDate, '25.11.2026.');
+  assert.equal(zanSitin.lastMatchRating, 3);
   assert.equal(zanSitin.lastMatchPosition, 'SV');
   assert.equal(zanSitin.shirtNumber, undefined, 'Empty shirt number should be undefined');
 
-  const janiPoutanen = players.find((p) => p.id === '456186454')!;
-  assert.equal(janiPoutanen.injuryLevel, 6, 'Injured player should have injuryLevel > 0');
-  assert.equal(janiPoutanen.specialty, 'unpredictable');
+  const kiavash = players.find((p) => p.id === '455564250')!;
+  assert.equal(kiavash.specialty, 'unpredictable');
+  assert.equal(kiavash.skills.defending, 10);
 
   const draganPaskov = players.find((p) => p.id === '513600386')!;
   assert.equal(draganPaskov.motherClubBonus, true);
   assert.equal(draganPaskov.loyalty, 20);
   assert.equal(draganPaskov.shirtNumber, 15);
-  assert.equal(draganPaskov.weeksInClub, 3);
+  assert.equal(draganPaskov.weeksInClub, 21);
 
   const moritz = players.find((p) => p.id === '458469860')!;
   assert.equal(moritz.skills.keeper, 8);
-  assert.equal(moritz.skills.scoring, 6);
-  assert.equal(moritz.age, 35);
+  assert.equal(moritz.skills.scoring, 5);
+  assert.equal(moritz.age, 36);
 
   const mateoMazurkijevic = players.find((p) => p.id === '482210666')!;
   assert.equal(mateoMazurkijevic.specialty, 'technical');

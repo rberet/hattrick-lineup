@@ -2,6 +2,27 @@ import type { Player, Specialty } from '@/types/hattrick';
 
 export type MatchWeather = 'sunny' | 'partlyCloudy' | 'overcast' | 'rain';
 
+/**
+ * Official Hattrick weather skill multiplier for a player's specialty:
+ * - Sunny: Technical +5% (1.05), Powerful -5% (0.95), Quick -5% (0.95)
+ * - Rain:  Powerful +5% (1.05), Technical -5% (0.95), Quick -5% (0.95)
+ * - Partly Cloudy / Overcast: neutral (1.0)
+ */
+export function getWeatherSkillMultiplier(
+  specialty: Specialty,
+  weather?: MatchWeather
+): number {
+  if (!weather || weather === 'partlyCloudy' || weather === 'overcast') return 1;
+  if (weather === 'sunny') {
+    if (specialty === 'technical') return 1.05;
+    if (specialty === 'powerful' || specialty === 'quick') return 0.95;
+  } else if (weather === 'rain') {
+    if (specialty === 'powerful') return 1.05;
+    if (specialty === 'technical' || specialty === 'quick') return 0.95;
+  }
+  return 1;
+}
+
 export interface WeatherPlayerImpact {
   player: Player;
   specialty: Specialty;

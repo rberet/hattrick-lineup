@@ -1,9 +1,18 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Player, Lineup, LineupPlayer, TacticType, TeamRatings } from '@/types/hattrick';
+import {
+  Player,
+  Lineup,
+  LineupPlayer,
+  TacticType,
+  TeamRatings,
+  MatchContext,
+  DEFAULT_MATCH_CONTEXT,
+} from '@/types/hattrick';
 import type { TrainingBlock } from '@/lib/training';
 import type { HiredStaff } from '@/lib/staff';
 import type { YouthPlayer } from '@/lib/youth';
+import type { MatchWeather } from '@/lib/weather';
 import { DEFAULT_HOME_ADVANTAGE } from '@/lib/match-prediction';
 import type { Locale } from '@/lib/i18n';
 
@@ -17,7 +26,11 @@ interface AppState {
   hiredStaff: HiredStaff[];
   clubCash: number | null;
   opponentRatings: TeamRatings;
+  opponentTactic: TacticType;
+  opponentTacticLevel: number;
   homeAdvantage: number;
+  matchWeather: MatchWeather;
+  matchContext: MatchContext;
   currentLineupId: string | null;
   teamName: string;
   locale: Locale;
@@ -29,9 +42,13 @@ interface AppState {
   setYouthPlayers: (youthPlayers: YouthPlayer[]) => void;
   clearYouthPlayers: () => void;
 
-  // Match Predictor shared opponent state
+  // Match Predictor & Context shared state
   setOpponentRatings: (ratings: TeamRatings) => void;
+  setOpponentTactic: (tactic: TacticType) => void;
+  setOpponentTacticLevel: (level: number) => void;
   setHomeAdvantage: (homeAdvantage: number) => void;
+  setMatchWeather: (weather: MatchWeather) => void;
+  setMatchContext: (updates: Partial<MatchContext>) => void;
   
   // Player actions
   setPlayers: (players: Player[]) => void;
@@ -131,7 +148,11 @@ export const useAppStore = create<AppState>()(
         centralAttack: 9,
         leftAttack: 7,
       },
+      opponentTactic: 'normal',
+      opponentTacticLevel: 10,
       homeAdvantage: DEFAULT_HOME_ADVANTAGE,
+      matchWeather: 'partlyCloudy',
+      matchContext: { ...DEFAULT_MATCH_CONTEXT },
       currentLineupId: null,
       teamName: 'My Squad',
       locale: 'en',
@@ -141,7 +162,14 @@ export const useAppStore = create<AppState>()(
       setYouthPlayers: (youthPlayers) => set({ youthPlayers }),
       clearYouthPlayers: () => set({ youthPlayers: [] }),
       setOpponentRatings: (opponentRatings) => set({ opponentRatings }),
+      setOpponentTactic: (opponentTactic) => set({ opponentTactic }),
+      setOpponentTacticLevel: (opponentTacticLevel) => set({ opponentTacticLevel }),
       setHomeAdvantage: (homeAdvantage) => set({ homeAdvantage }),
+      setMatchWeather: (matchWeather) => set({ matchWeather }),
+      setMatchContext: (updates) =>
+        set((state) => ({
+          matchContext: { ...state.matchContext, ...updates },
+        })),
       
       // Player actions
       setPlayers: (players) => set((state) => {
@@ -373,7 +401,11 @@ export const useAppStore = create<AppState>()(
         hiredStaff: state.hiredStaff,
         clubCash: state.clubCash,
         opponentRatings: state.opponentRatings,
+        opponentTactic: state.opponentTactic,
+        opponentTacticLevel: state.opponentTacticLevel,
         homeAdvantage: state.homeAdvantage,
+        matchWeather: state.matchWeather,
+        matchContext: state.matchContext,
         teamName: state.teamName,
         locale: state.locale,
         theme: state.theme,

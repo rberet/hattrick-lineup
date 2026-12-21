@@ -138,28 +138,73 @@ export const FORMATIONS: Formation[] = [
       { position: 'leftForward', x: 75, y: 78, label: 'FW' },
     ],
   },
+  {
+    id: '523',
+    name: '5-2-3',
+    slots: [
+      { position: 'keeper', x: 50, y: 8, label: 'GK' },
+      { position: 'rightBack', x: 10, y: 22, label: 'WB' },
+      { position: 'rightCentralDefender', x: 30, y: 22, label: 'CD' },
+      { position: 'centralDefender', x: 50, y: 22, label: 'CD' },
+      { position: 'leftCentralDefender', x: 70, y: 22, label: 'CD' },
+      { position: 'leftBack', x: 90, y: 22, label: 'WB' },
+      { position: 'rightInnerMidfield', x: 38, y: 50, label: 'IM' },
+      { position: 'leftInnerMidfield', x: 62, y: 50, label: 'IM' },
+      { position: 'rightForward', x: 25, y: 78, label: 'FW' },
+      { position: 'centralForward', x: 50, y: 78, label: 'FW' },
+      { position: 'leftForward', x: 75, y: 78, label: 'FW' },
+    ],
+  },
+  {
+    id: '550',
+    name: '5-5-0',
+    slots: [
+      { position: 'keeper', x: 50, y: 8, label: 'GK' },
+      { position: 'rightBack', x: 10, y: 22, label: 'WB' },
+      { position: 'rightCentralDefender', x: 30, y: 22, label: 'CD' },
+      { position: 'centralDefender', x: 50, y: 22, label: 'CD' },
+      { position: 'leftCentralDefender', x: 70, y: 22, label: 'CD' },
+      { position: 'leftBack', x: 90, y: 22, label: 'WB' },
+      { position: 'rightWinger', x: 10, y: 50, label: 'RW' },
+      { position: 'rightInnerMidfield', x: 32, y: 50, label: 'IM' },
+      { position: 'innerMidfield', x: 50, y: 50, label: 'IM' },
+      { position: 'leftInnerMidfield', x: 68, y: 50, label: 'IM' },
+      { position: 'leftWinger', x: 90, y: 50, label: 'LW' },
+    ],
+  },
 ];
 
 export const getFormationById = (id: string): Formation | undefined => {
   return FORMATIONS.find((f) => f.id === id);
 };
 
-// Valid orders per position type in Hattrick
+// Valid orders per position type in Hattrick.
+// Official rule: middle slots (centralDefender, innerMidfield, centralForward)
+// cannot be ordered towardsWing because they have no assigned flank.
 export function getValidOrdersForPosition(position: Position): PlayerOrder[] {
   if (position === 'keeper') return ['normal'];
   if (position === 'rightBack' || position === 'leftBack') {
     return ['normal', 'offensive', 'defensive', 'towardsMiddle'];
   }
-  if (position === 'rightCentralDefender' || position === 'centralDefender' || position === 'leftCentralDefender') {
+  if (position === 'centralDefender') {
+    return ['normal', 'offensive'];
+  }
+  if (position === 'rightCentralDefender' || position === 'leftCentralDefender') {
     return ['normal', 'offensive', 'towardsWing'];
   }
   if (position === 'rightWinger' || position === 'leftWinger') {
     return ['normal', 'offensive', 'defensive', 'towardsMiddle'];
   }
-  if (position === 'rightInnerMidfield' || position === 'innerMidfield' || position === 'leftInnerMidfield') {
+  if (position === 'innerMidfield') {
+    return ['normal', 'offensive', 'defensive'];
+  }
+  if (position === 'rightInnerMidfield' || position === 'leftInnerMidfield') {
     return ['normal', 'offensive', 'defensive', 'towardsWing'];
   }
-  if (position === 'rightForward' || position === 'centralForward' || position === 'leftForward') {
+  if (position === 'centralForward') {
+    return ['normal', 'defensive'];
+  }
+  if (position === 'rightForward' || position === 'leftForward') {
     return ['normal', 'defensive', 'towardsWing'];
   }
   return ['normal'];

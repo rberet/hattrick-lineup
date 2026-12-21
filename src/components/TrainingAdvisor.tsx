@@ -12,6 +12,7 @@ import {
   type SquadTrainingRecommendation,
 } from '@/lib/training';
 import { getSkillLevelName } from '@/lib/ratings';
+import { combinedAssistantCoachBonus } from '@/lib/staff';
 import { useAppStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
 import { useI18n } from '@/lib/i18n';
@@ -57,17 +58,26 @@ function SelectHint({ rec }: { rec: SquadTrainingRecommendation }) {
 
 export function TrainingAdvisor() {
   const t = useI18n();
-  const { players, trainingSchedule, addTrainingBlock, removeTrainingBlock } =
+  const { players, hiredStaff, trainingSchedule, addTrainingBlock, removeTrainingBlock } =
     useAppStore(
       useShallow((s) => ({
         players: s.players,
+        hiredStaff: s.hiredStaff,
         trainingSchedule: s.trainingSchedule,
         addTrainingBlock: s.addTrainingBlock,
         removeTrainingBlock: s.removeTrainingBlock,
       }))
     );
 
-  const recommendations = useMemo(() => recommendSquadTraining(players), [players]);
+  const assistantCoachBonus = useMemo(
+    () => combinedAssistantCoachBonus(hiredStaff),
+    [hiredStaff]
+  );
+
+  const recommendations = useMemo(
+    () => recommendSquadTraining(players, { assistantCoachBonus }),
+    [players, assistantCoachBonus]
+  );
   const top = recommendations[0];
   const scheduledKeys = useMemo(
     () => new Set(trainingSchedule.map((block) => block.typeKey)),
@@ -120,6 +130,11 @@ export function TrainingAdvisor() {
               <Badge variant="outline" className="bg-card border-border/60 text-muted-foreground text-[10px] px-1.5 py-0 font-normal">
                 ~{formatWeeks(top.estimatedWeeks, t.trainingWeeksShort)}
               </Badge>
+              {assistantCoachBonus > 0 && (
+                <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[10px] px-1.5 py-0 font-normal font-mono">
+                  +{Math.round(assistantCoachBonus * 100)}% Staff
+                </Badge>
+              )}
             </div>
 
             <p className="text-xs font-normal text-muted-foreground flex items-center gap-1.5">

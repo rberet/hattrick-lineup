@@ -1,4 +1,4 @@
-import { TeamRatings, MatchPrediction } from '@/types/hattrick';
+import { TeamRatings, MatchPrediction, TacticType } from '@/types/hattrick';
 
 // Match prediction constants aligned with official Hattrick engine mechanics:
 // - Home advantage (~+19.89%, default 1.2) applies ONLY to midfield.
@@ -17,6 +17,44 @@ export const SECTOR_WEIGHTS = {
   center: 35 / 85,
   right: 25 / 85,
 } as const;
+
+export interface MatchPredictionOptions {
+  homeTactic?: TacticType;
+  homeTacticLevel?: number;
+  awayTactic?: TacticType;
+  awayTacticLevel?: number;
+}
+
+/**
+ * Compute sector chance weights after applying AIM (redirects wing -> center)
+ * or AoW (redirects center -> wings) according to tactic level.
+ */
+function getEffectiveSectorWeights(
+  tactic: TacticType = 'normal',
+  tacticLevel: number = 0
+): { left: number; center: number; right: number } {
+  const level = Math.max(0, tacticLevel);
+  if (tactic === 'attackInTheMiddle') {
+    const redirectShare = Math.min(0.45, 0.12 + level * 0.018);
+    const shiftedLeft = SECTOR_WEIGHTS.left * redirectShare;
+    const shiftedRight = SECTOR_WEIGHTS.right * redirectShare;
+    return {
+      left: SECTOR_WEIGHTS.left - shiftedLeft,
+      center: SECTOR_WEIGHTS.center + shiftedLeft + shiftedRight,
+      right: SECTOR_WEIGHTS.right - shiftedRight,
+    };
+  }
+  if (tactic === 'attackOnWings') {
+    const redirectShare = Math.min(0.45, 0.12 + level * 0.018);
+    const shiftedCenter = SECTOR_WEIGHTS.center * redirectShare;
+    return {
+      left: SECTOR_WEIGHTS.left + shiftedCenter / 2,
+      center: SECTOR_WEIGHTS.center - shiftedCenter,
+      right: SECTOR_WEIGHTS.right + shiftedCenter / 2,
+    };
+  }
+  return { ...SECTOR_WEIGHTS };
+}
 
 /** Poisson probability mass function: P(X = k | λ). */
 export function poissonPmf(lambda: number, k: number): number {
@@ -55,8 +93,16 @@ export function computeOutcomeProbabilities(
 export function calculateMatchPrediction(
   homeRatings: TeamRatings,
   awayRatings: TeamRatings,
-  homeAdvantage: number = DEFAULT_HOME_ADVANTAGE
+  homeAdvantage: number = DEFAULT_HOME_ADVANTAGE,
+  options: MatchPredictionOptions = {}
 ): MatchPrediction {
+  const {
+    homeTactic = 'normal',
+    homeTacticLevel = 0,
+    awayTactic = 'normal',
+    awayTacticLevel = 0,
+  } = options;
+
   // Official Hattrick rule: home advantage applies ONLY to midfield.
   const adjustedHomeRatings: TeamRatings = {
     ...homeRatings,
@@ -66,6 +112,7 @@ export function calculateMatchPrediction(
   // Displayed ball possession based on midfield ratings
   const totalMidfield = adjustedHomeRatings.midfield + awayRatings.midfield;
   const homePossession = totalMidfield > 0 ? adjustedHomeRatings.midfield / totalMidfield : 0.5;
+  const awayPossession = 1 - homePossession;
 
   // Non-linear sector conversion probability: 0.92 * att^3.5 / (att^3.5 + def^3.5)
   const sectorProb = (attack: number, defense: number) => {
@@ -77,20 +124,65 @@ export function calculateMatchPrediction(
     return CONVERSION_SCALE * (aPow / (aPow + dPow + SECTOR_EPSILON));
   };
 
-  // Weighted average across field chance distribution (35% center, 25% left, 25% right)
+  // Effective chance distribution per team (accounts for AIM / AoW redirection)
+  const homeWeights = getEffectiveSectorWeights(homeTactic, homeTacticLevel);
+  const awayWeights = getEffectiveSectorWeights(awayTactic, awayTacticLevel);
+
   const avgHome =
-    sectorProb(adjustedHomeRatings.rightAttack, awayRatings.leftDefense) * SECTOR_WEIGHTS.right +
-    sectorProb(adjustedHomeRatings.centralAttack, awayRatings.centralDefense) * SECTOR_WEIGHTS.center +
-    sectorProb(adjustedHomeRatings.leftAttack, awayRatings.rightDefense) * SECTOR_WEIGHTS.left;
+    sectorProb(adjustedHomeRatings.rightAttack, awayRatings.leftDefense) * homeWeights.right +
+    sectorProb(adjustedHomeRatings.centralAttack, awayRatings.centralDefense) * homeWeights.center +
+    sectorProb(adjustedHomeRatings.leftAttack, awayRatings.rightDefense) * homeWeights.left;
 
   const avgAway =
-    sectorProb(awayRatings.rightAttack, adjustedHomeRatings.leftDefense) * SECTOR_WEIGHTS.right +
-    sectorProb(awayRatings.centralAttack, adjustedHomeRatings.centralDefense) * SECTOR_WEIGHTS.center +
-    sectorProb(awayRatings.leftAttack, adjustedHomeRatings.rightDefense) * SECTOR_WEIGHTS.left;
+    sectorProb(awayRatings.rightAttack, adjustedHomeRatings.leftDefense) * awayWeights.right +
+    sectorProb(awayRatings.centralAttack, adjustedHomeRatings.centralDefense) * awayWeights.center +
+    sectorProb(awayRatings.leftAttack, adjustedHomeRatings.rightDefense) * awayWeights.left;
 
-  // Expected goals: weighted sector conversion × possession × regular chances per match
-  const expectedHomeGoals = Math.max(0, avgHome * homePossession * REGULAR_CHANCES_PER_MATCH);
-  const expectedAwayGoals = Math.max(0, avgAway * (1 - homePossession) * REGULAR_CHANCES_PER_MATCH);
+  // Pressing reduces regular chances for BOTH sides
+  let chanceMultiplier = 1;
+  if (homeTactic === 'pressing') {
+    chanceMultiplier *= 1 - Math.min(0.3, 0.06 + Math.max(0, homeTacticLevel) * 0.012);
+  }
+  if (awayTactic === 'pressing') {
+    chanceMultiplier *= 1 - Math.min(0.3, 0.06 + Math.max(0, awayTacticLevel) * 0.012);
+  }
+
+  const totalChances = REGULAR_CHANCES_PER_MATCH * chanceMultiplier;
+  const homeRegularChances = homePossession * totalChances;
+  const awayRegularChances = awayPossession * totalChances;
+
+  // Counter-Attacks: when the CA side has <50% possession, missed opponent chances
+  // can trigger bonus counter-attacks proportional to CA tactic level.
+  let homeCaChances = 0;
+  let awayCaChances = 0;
+  if (homeTactic === 'counterAttacks' && homePossession < 0.5) {
+    const awayMissed = awayRegularChances * (1 - avgAway);
+    const caTriggerRate = Math.min(0.5, 0.1 + Math.max(0, homeTacticLevel) * 0.02);
+    homeCaChances = awayMissed * caTriggerRate;
+  }
+  if (awayTactic === 'counterAttacks' && awayPossession < 0.5) {
+    const homeMissed = homeRegularChances * (1 - avgHome);
+    const caTriggerRate = Math.min(0.5, 0.1 + Math.max(0, awayTacticLevel) * 0.02);
+    awayCaChances = homeMissed * caTriggerRate;
+  }
+
+  // Long Shots: converts up to 30% of regular chances into long-shot attempts
+  // whose conversion depends on the team's Long Shots tactic level.
+  const applyLongShots = (regularChances: number, avgSectorConv: number, tactic: TacticType, level: number) => {
+    if (tactic !== 'longShots') return regularChances * avgSectorConv;
+    const lsShare = 0.3;
+    const lsConversion = Math.min(0.55, Math.max(0.08, 0.12 + Math.max(0, level) * 0.022));
+    return regularChances * ((1 - lsShare) * avgSectorConv + lsShare * lsConversion);
+  };
+
+  const expectedHomeGoals = Math.max(
+    0,
+    applyLongShots(homeRegularChances, avgHome, homeTactic, homeTacticLevel) + homeCaChances * avgHome
+  );
+  const expectedAwayGoals = Math.max(
+    0,
+    applyLongShots(awayRegularChances, avgAway, awayTactic, awayTacticLevel) + awayCaChances * avgAway
+  );
 
   // Poisson-based outcome probabilities
   const { homeWin, draw, awayWin } = computeOutcomeProbabilities(

@@ -110,6 +110,28 @@ export interface MatchInfo {
 
 export type PlayStyle = 'defensive' | 'neutral' | 'offensive';
 
+export type MatchAttitude = 'pic' | 'normal' | 'mots';
+
+export type MatchLocation = 'home' | 'away' | 'awayDerby';
+
+export interface MatchContext {
+  /** Team Spirit (0..10, 4.5 = Composed baseline) */
+  teamSpirit: number;
+  /** Team Confidence (0..10, 4.5 = Decent baseline) */
+  confidence: number;
+  /** Match attitude: Play It Cool, Normal, or Match of the Season */
+  attitude: MatchAttitude;
+  /** Match venue: Home, Away, or Away Derby */
+  location: MatchLocation;
+}
+
+export const DEFAULT_MATCH_CONTEXT: MatchContext = {
+  teamSpirit: 4.5,
+  confidence: 4.5,
+  attitude: 'normal',
+  location: 'away',
+};
+
 export interface Lineup {
   id: string;
   name: string;

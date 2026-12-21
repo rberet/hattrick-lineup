@@ -14,7 +14,14 @@ import { Badge } from '@/components/ui/badge';
 import { useAppStore, retainValidLineupReferences } from '@/lib/store';
 import { useI18n } from '@/lib/i18n';
 import { FORMATIONS } from '@/lib/formations';
-import { rankFormationsForPlayers, calculateTeamRatings, calculateEffectiveTeamRatings } from '@/lib/ratings';
+import {
+  rankFormationsForPlayers,
+  calculateTeamRatings,
+  calculateEffectiveTeamRatings,
+  calculateHatStats,
+  calculateLoddarStats,
+  calculateTacticLevel,
+} from '@/lib/ratings';
 import { Columns3, Check, Trophy, Sparkles, Shield, Swords } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -25,7 +32,7 @@ interface FormationComparatorDialogProps {
 export function FormationComparatorDialog({ lineupId }: FormationComparatorDialogProps) {
   const t = useI18n();
   const [open, setOpen] = useState(false);
-  const { players, lineups, updateLineup } = useAppStore();
+  const { players, lineups, updateLineup, matchWeather, matchContext } = useAppStore();
 
   const lineup = lineups.find((l) => l.id === lineupId);
 
@@ -40,26 +47,33 @@ export function FormationComparatorDialog({ lineupId }: FormationComparatorDialo
     const results = rankFormationsForPlayers(players, FORMATIONS, {
       tacticType: lineup.tacticType,
       playStyle: lineup.playStyle,
+      weather: matchWeather,
     });
 
     return results.map((rec) => {
-      const baseRatings = calculateTeamRatings(players, rec.lineup);
+      const baseRatings = calculateTeamRatings(players, rec.lineup, matchWeather);
       const { ratings: effectiveRatings } = calculateEffectiveTeamRatings(
         baseRatings,
         lineup.tacticType,
-        lineup.playStyle
+        lineup.playStyle,
+        matchContext
       );
       const totalDef = effectiveRatings.leftDefense + effectiveRatings.centralDefense + effectiveRatings.rightDefense;
       const totalAtt = effectiveRatings.leftAttack + effectiveRatings.centralAttack + effectiveRatings.rightAttack;
-      const overall = (totalDef + effectiveRatings.midfield * 3 + totalAtt) / 7;
+      const overall = (totalDef + effectiveRatings.midfield * 3 + totalAtt) / 9;
+      const hatStats = calculateHatStats(effectiveRatings);
+      const tacticLevel = calculateTacticLevel(players, rec.lineup, lineup.tacticType, matchWeather);
+      const loddarStats = calculateLoddarStats(effectiveRatings, lineup.tacticType, tacticLevel);
 
       return {
         ...rec,
         ratings: effectiveRatings,
         overall,
+        hatStats,
+        loddarStats,
       };
     });
-  }, [players, lineup, availableCount]);
+  }, [players, lineup, availableCount, matchWeather, matchContext]);
 
   if (!lineup) return null;
 
@@ -183,9 +197,19 @@ export function FormationComparatorDialog({ lineupId }: FormationComparatorDialo
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/40">
-                      <span className="text-[11px] text-muted-foreground font-normal">
-                        {t.averageFit}: <span className="font-mono text-foreground font-normal">{rec.averageScore.toFixed(1)}</span>
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground font-normal">
+                        <span>
+                          {t.averageFit}: <span className="font-mono text-foreground">{rec.averageScore.toFixed(1)}</span>
+                        </span>
+                        <span className="text-border">·</span>
+                        <span>
+                          Hat: <span className="font-mono text-foreground">{rec.hatStats}</span>
+                        </span>
+                        <span className="text-border">·</span>
+                        <span>
+                          Loddar: <span className="font-mono text-foreground">{rec.loddarStats.toFixed(1)}</span>
+                        </span>
+                      </div>
                       <Button
                         size="sm"
                         variant={isCurrent ? 'ghost' : 'outline'}

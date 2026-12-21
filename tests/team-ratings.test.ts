@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { calculateTeamRatings, calculateEffectiveTeamRatings } from '../src/lib/ratings';
+import { calculateTeamRatings, calculateEffectiveTeamRatings, calculateEffectiveSkill } from '../src/lib/ratings';
+import { FORMATIONS, getValidOrdersForPosition } from '../src/lib/formations';
 import type { Player, LineupPlayer, Position, PlayerOrder } from '../src/types/hattrick';
 
 function player(
@@ -79,9 +80,9 @@ test('overcrowding penalty applies per central group to all skills of that group
   );
 
   // 2 CD => −3.6% on CDs' midfield AND defense; 3 CD => −10%
-  approx(twoCd.midfield, (2 * 0.236 * 4 * (1 - 0.036)) / 4);
+  approx(twoCd.midfield, (2 * 0.25 * 4 * (1 - 0.036)) / 4);
   approx(twoCd.centralDefense, (2 * 1.0 * 8 * (1 - 0.036)) / 4);
-  approx(threeCd.midfield, (3 * 0.236 * 4 * (1 - 0.1)) / 4);
+  approx(threeCd.midfield, (3 * 0.25 * 4 * (1 - 0.1)) / 4);
   approx(threeCd.centralDefense, (3 * 1.0 * 8 * (1 - 0.1)) / 4);
 
   // Adding 2 CDs must NOT penalize an IM's midfield contribution
@@ -104,7 +105,7 @@ test('injured and suspended players contribute nothing', () => {
 
   assert.equal(injuredOnly.midfield, 0);
   assert.equal(suspendedOnly.midfield, 0);
-  approx(healthyOnly.midfield, (0.236 * 4) / 4);
+  approx(healthyOnly.midfield, (0.25 * 4) / 4);
 });
 
 test('keeper loyalty, mother-club bonus and experience apply to defensive contribution', () => {
@@ -145,16 +146,56 @@ test('coach play styles and tactics match official Hattrick modifiers', () => {
   assert.equal(offCoach.centralDefense, 8.9); // -11% (not -8%)
 
   const aim = calculateEffectiveTeamRatings(base, 'attackInTheMiddle', 'neutral').ratings;
-  assert.equal(aim.leftDefense, 9.0);
-  assert.equal(aim.rightDefense, 9.0);
+  assert.equal(aim.leftDefense, 8.5);
+  assert.equal(aim.rightDefense, 8.5);
   assert.equal(aim.centralDefense, 10.0);
   assert.equal(aim.centralAttack, 10.0); // AIM redirects chances, does not inflate attack rating
 
   const aow = calculateEffectiveTeamRatings(base, 'attackOnWings', 'neutral').ratings;
-  assert.equal(aow.centralDefense, 9.0);
+  assert.equal(aow.centralDefense, 8.5);
   assert.equal(aow.leftDefense, 10.0);
   assert.equal(aow.rightAttack, 10.0);
 
   const pc = calculateEffectiveTeamRatings(base, 'playCreatively', 'neutral').ratings;
-  assert.equal(pc.centralDefense, 9.3); // 10 * 0.925 = 9.25 -> 9.3
+  assert.equal(pc.centralDefense, 9.3); // 10 * 0.93 = 9.3
+
+  const ls = calculateEffectiveTeamRatings(base, 'longShots', 'neutral').ratings;
+  assert.equal(ls.midfield, 9.6); // -4% midfield
+  assert.equal(ls.centralAttack, 9.6); // -4% attack
+  assert.equal(ls.leftAttack, 9.6);
+  assert.equal(ls.rightAttack, 9.6);
+});
+
+test('all 10 official Hattrick formations have 11 players (1 GK + 10 outfield) and valid middle orders', () => {
+  assert.equal(FORMATIONS.length, 10);
+  for (const formation of FORMATIONS) {
+    assert.equal(formation.slots.length, 11, `${formation.name} must have 11 slots`);
+    assert.equal(
+      formation.slots.filter((s) => s.position === 'keeper').length,
+      1,
+      `${formation.name} must have 1 keeper`
+    );
+  }
+  assert.ok(!getValidOrdersForPosition('centralDefender').includes('towardsWing'));
+  assert.ok(!getValidOrdersForPosition('innerMidfield').includes('towardsWing'));
+  assert.ok(!getValidOrdersForPosition('centralForward').includes('towardsWing'));
+  assert.ok(getValidOrdersForPosition('rightCentralDefender').includes('towardsWing'));
+  assert.ok(getValidOrdersForPosition('rightInnerMidfield').includes('towardsWing'));
+  assert.ok(getValidOrdersForPosition('rightForward').includes('towardsWing'));
+});
+
+test('Technical Defensive Forward (TDF) gains +10% side-attack passing and loyalty=1 gives 0 bonus', () => {
+  const normalDf = player('df', { specialty: 'none', skills: { passing: 10, scoring: 0, winger: 0 } });
+  const techDf = player('tdf', { specialty: 'technical', skills: { passing: 10, scoring: 0, winger: 0 } });
+
+  const normalRatings = calculateTeamRatings([normalDf], [slot('centralForward', 'df', 'defensive')]);
+  const techRatings = calculateTeamRatings([techDf], [slot('centralForward', 'tdf', 'defensive')]);
+
+  approx(normalRatings.rightAttack, (0.31 * 10) / 4);
+  approx(techRatings.rightAttack, (0.41 * 10) / 4);
+  assert.equal(normalRatings.centralDefense, 0, 'Defensive forwards do not contribute to defense');
+
+  // Loyalty 1 (disastrous) gives 0 bonus; loyalty 20 (divine) gives +1.0
+  approx(calculateEffectiveSkill(10, 8, 9, 1, false, 1), 10);
+  approx(calculateEffectiveSkill(10, 8, 9, 20, false, 1), 11);
 });

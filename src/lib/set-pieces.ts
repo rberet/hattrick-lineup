@@ -24,7 +24,10 @@ export interface SetPiecesCandidate {
   player: Player;
   /** Direct free kick & corner effectiveness */
   directScore: number;
-  /** Penalty shootout effectiveness (Set Pieces + 0.5 * Scoring + 0.25 * Experience) */
+  /**
+   * Official Hattrick Penalty shootout effectiveness (HO! / Schum):
+   * (1.5 * Experience + 0.7 * Set Pieces + 0.3 * Scoring) * (1.1 if Technical)
+   */
   penaltyScore: number;
 }
 
@@ -72,8 +75,9 @@ export function rankSetPiecesCandidates(onFieldPlayers: Player[]): SetPiecesCand
     .map((player) => {
       const sp = player.skills.setPieces;
       const directScore = Math.round((sp + player.experience * 0.25) * 100) / 100;
-      const penaltyScore =
-        Math.round((sp + player.skills.scoring * 0.5 + player.experience * 0.25) * 100) / 100;
+      const rawPenalty = player.experience * 1.5 + sp * 0.7 + player.skills.scoring * 0.3;
+      const penaltyWithSpec = player.specialty === 'technical' ? rawPenalty * 1.1 : rawPenalty;
+      const penaltyScore = Math.round(penaltyWithSpec * 100) / 100;
       return { player, directScore, penaltyScore };
     })
     .sort((a, b) => b.directScore - a.directScore || b.penaltyScore - a.penaltyScore);

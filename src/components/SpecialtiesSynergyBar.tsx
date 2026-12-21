@@ -1,7 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Player, Lineup } from '@/types/hattrick';
+import { useAppStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 import { useI18n } from '@/lib/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,7 +35,12 @@ const WEATHER_OPTIONS: Array<{ value: MatchWeather; icon: typeof Sun }> = [
 
 export function SpecialtiesSynergyBar({ players, lineup }: SpecialtiesSynergyBarProps) {
   const t = useI18n();
-  const [weather, setWeather] = useState<MatchWeather>('partlyCloudy');
+  const { weather, setWeather } = useAppStore(
+    useShallow((s) => ({
+      weather: s.matchWeather,
+      setWeather: s.setMatchWeather,
+    }))
+  );
 
   const startingPlayers = useMemo(() => {
     const onFieldIds = new Set(lineup.players.map((lp) => lp.playerId));

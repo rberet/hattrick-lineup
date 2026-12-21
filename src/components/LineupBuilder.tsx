@@ -92,6 +92,8 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
     teamName,
     opponentRatings,
     homeAdvantage,
+    matchWeather,
+    matchContext,
     setLineupPlayer,
     setLineupPlayers,
     removeLineupPlayer,
@@ -105,6 +107,8 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
         teamName: s.teamName,
         opponentRatings: s.opponentRatings,
         homeAdvantage: s.homeAdvantage,
+        matchWeather: s.matchWeather,
+        matchContext: s.matchContext,
         setLineupPlayer: s.setLineupPlayer,
         setLineupPlayers: s.setLineupPlayers,
         removeLineupPlayer: s.removeLineupPlayer,
@@ -139,6 +143,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
     const ratingContext: RatingContext = {
       tacticType: lineup.tacticType,
       playStyle: lineup.playStyle,
+      weather: matchWeather,
     };
     const lineupPlayerIds = new Set(lineup.players.map((p) => p.playerId));
     const availableById = new Map(availablePlayers.map((p) => [p.id, p]));
@@ -220,13 +225,13 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
       .sort((a, b) => b.rating - a.rating || b.player.tsi - a.player.tsi);
 
     return [...assignedEntries, ...remainingEntries];
-  }, [availablePlayers, lineup, players]);
+  }, [availablePlayers, lineup, players, matchWeather]);
 
   const teamRatingsData = useMemo(() => {
     if (!lineup) return null;
-    const base = calculateTeamRatings(players, lineup.players);
-    return calculateEffectiveTeamRatings(base, lineup.tacticType, lineup.playStyle);
-  }, [players, lineup]);
+    const base = calculateTeamRatings(players, lineup.players, matchWeather);
+    return calculateEffectiveTeamRatings(base, lineup.tacticType, lineup.playStyle, matchContext);
+  }, [players, lineup, matchWeather, matchContext]);
 
   const teamRatings = teamRatingsData?.ratings;
   const ratingModifiers = teamRatingsData?.modifiers;
@@ -237,6 +242,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
     const ratingContext: RatingContext = {
       tacticType: lineup.tacticType,
       playStyle: lineup.playStyle,
+      weather: matchWeather,
     };
 
     return availablePlayers
@@ -250,7 +256,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
           b.player.tsi - a.player.tsi ||
           a.player.lastName.localeCompare(b.player.lastName)
       );
-  }, [availablePlayers, lineup, selectedPosition]);
+  }, [availablePlayers, lineup, selectedPosition, matchWeather]);
 
   if (!lineup || !formation) {
     return (
@@ -282,6 +288,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
       context: {
         tacticType: lineup.tacticType,
         playStyle: lineup.playStyle,
+        weather: matchWeather,
       },
       opponentRatings,
       homeAdvantage,
@@ -307,6 +314,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
     const [best] = rankFormationsForPlayers(players, FORMATIONS, {
       tacticType: lineup.tacticType,
       playStyle: lineup.playStyle,
+      weather: matchWeather,
     });
     if (!best || best.filledSlots === 0) return;
 
@@ -736,6 +744,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                                   : calculatePlayerRating(player, slot.position, order, {
                                       tacticType: lineup.tacticType,
                                       playStyle: lineup.playStyle,
+                                      weather: matchWeather,
                                     }).toFixed(1)}
                               </span>
                             </div>
@@ -803,6 +812,7 @@ export function LineupBuilder({ lineupId }: LineupBuilderProps) {
                             const breakdown = getPlayerSuitabilityBreakdown(player, slot.position, order, {
                               tacticType: lineup.tacticType,
                               playStyle: lineup.playStyle,
+                              weather: matchWeather,
                             });
                             return (
                               <p className="text-xs text-slate-400 mt-0.5 font-normal">

@@ -102,6 +102,11 @@ test('Captain, Team Experience, Set Pieces Taker and Indirect Set Pieces match o
 
   const rankedSp = rankSetPiecesCandidates([gk, cap, sp]);
   assert.equal(rankedSp[0].player.id, 'sp');
+  // Official penalty formula: 1.5*exp + 0.7*sp + 0.3*scoring (* 1.1 if Technical)
+  // sp: 1.5*6 + 0.7*15 + 0.3*10 = 9 + 10.5 + 3 = 22.5
+  assert.equal(rankedSp[0].penaltyScore, 22.5);
+  const techSp = makePlayer('tsp', { experience: 6, specialty: 'technical', skills: { scoring: 10, setPieces: 15 } });
+  assert.equal(rankSetPiecesCandidates([techSp])[0].penaltyScore, 24.75);
 
   const isp = calculateIndirectSetPieces(
     [gk, cap, sp],

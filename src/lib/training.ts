@@ -96,7 +96,9 @@ export function inferPlayerRole(player: Player): PlayerRole {
   if (s.defending > s.playmaking + 1 && s.defending > s.winger + 1 && s.defending >= s.scoring) {
     return 'centralDefender';
   }
-  if (s.defending >= 5 || s.winger >= s.playmaking) return 'winger';
+  // Wing Back: solid defending paired with winger skill (defending >= winger - 1)
+  if (s.defending >= 5 && s.defending >= s.winger - 1) return 'wingBack';
+  if (s.winger >= s.playmaking) return 'winger';
   return 'wingBack';
 }
 
@@ -162,16 +164,20 @@ export function calculateWeeklyGain(opts: {
   form?: number;
   mode: TrainingMode;
   skill?: SkillKey;
+  /** Optional combined assistant coach bonus (e.g. 0.35 for two level-5 coaches). */
+  assistantCoachBonus?: number;
 }): number {
   const base = opts.skill ? SKILL_BASE_WEEKLY_GAIN[opts.skill] : 0.25;
   const staminaShare = clamp(opts.staminaSharePercent ?? 15, 0, 100);
   const effectiveSkillShare = (100 - staminaShare) / 100;
+  const staffMultiplier = 1 + Math.max(0, opts.assistantCoachBonus ?? 0);
   return (
     base *
     (opts.intensityPercent / 100) *
     effectiveSkillShare *
     getAgeTrainingFactor(opts.age, opts.skill) *
-    MODE_FACTOR[opts.mode]
+    MODE_FACTOR[opts.mode] *
+    staffMultiplier
   );
 }
 
@@ -265,11 +271,19 @@ function computeGap(players: Player[], type: HattrickTrainingType): { totalGap: 
   };
 }
 
+export interface RecommendTrainingOptions {
+  /** Combined assistant coach speed bonus (e.g. 0.35 for two level-5 coaches) */
+  assistantCoachBonus?: number;
+}
+
 /**
  * Rank the 11 Hattrick training types by how much they'd move the squad,
  * producing the sequence of types to select (best first).
  */
-export function recommendSquadTraining(players: Player[]): SquadTrainingRecommendation[] {
+export function recommendSquadTraining(
+  players: Player[],
+  options: RecommendTrainingOptions = {}
+): SquadTrainingRecommendation[] {
   const intensityPercent = recommendIntensityPercent(players);
   const staminaSharePercent = recommendStaminaSharePercent(players);
 
@@ -288,6 +302,7 @@ export function recommendSquadTraining(players: Player[]): SquadTrainingRecommen
       age: representativeAge || 24,
       mode: type.mode,
       skill: type.mainSkill,
+      assistantCoachBonus: options.assistantCoachBonus,
     });
 
     const estimatedWeeks =
